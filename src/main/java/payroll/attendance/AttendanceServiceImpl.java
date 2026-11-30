@@ -3,6 +3,8 @@ package payroll.attendance;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -84,6 +86,15 @@ public class AttendanceServiceImpl implements AttendanceService {
             throw new IllegalArgumentException("사원을 선택해주세요");
         }
 
+        if(!requestDTO.getStatus().equals("휴가") && !requestDTO.getStatus().equals("결근") && !requestDTO.getStatus().equals("병가")){
+            if(requestDTO.getCheckIn() == null){
+                throw new IllegalArgumentException("출근 시간을 입력해주세요");
+            }
+            if(requestDTO.getCheckOut() == null){
+                throw new IllegalArgumentException("퇴근 시간을 입력해주세요");
+            }
+        }
+
         Employee emp = employeeRepository.findByCode(requestDTO.getEmpCode())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
@@ -111,7 +122,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                     .deductionMinutes(work.get("deductionMinutes"))
                     .status("휴일 근로")
                     .build();
-        }else {
+        } else {
             attendance = AttendanceRecord.builder()
                     .empId(emp.getId())
                     .workDate(requestDTO.getWorkDate())
@@ -150,13 +161,27 @@ public class AttendanceServiceImpl implements AttendanceService {
 
                 AttendanceRequestDTO dto = new AttendanceRequestDTO();
 
+                System.out.println("행 번호: " + rowNum);
+                System.out.println("출근 시간: " + v.get(2));
+                System.out.println("퇴근 시간: " + v.get(3));
+
                 dto.setEmpCode(v.get(0));
                 dto.setWorkDate(LocalDate.parse(v.get(1)));
-                dto.setCheckIn(LocalTime.parse(v.get(2)));
-                dto.setCheckOut(LocalTime.parse(v.get(3)));
+                dto.setCheckIn(StringUtils.hasText(v.get(2)) ? LocalTime.parse(v.get(2)) : null);
+                dto.setCheckOut(StringUtils.hasText(v.get(3)) ? LocalTime.parse(v.get(3)) : null);
                 dto.setStatus(v.get(4));
 
                 excelValidator.validateDTO(dto);
+
+                if(!dto.getStatus().equals("휴가") && !dto.getStatus().equals("결근") && !dto.getStatus().equals("병가")){
+                    if(dto.getCheckIn() == null){
+                        throw new IllegalArgumentException("출근 시간을 입력해주세요");
+                    }
+                    if(dto.getCheckOut() == null){
+                        throw new IllegalArgumentException("퇴근 시간을 입력해주세요");
+                    }
+                }
+
                 saveAttendance(dto);
             }
             catch(IllegalArgumentException e){
@@ -214,10 +239,10 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     @Transactional
-    public ResultDTO deleteAttendanceAll(List<Long> id) {
-        List<AttendanceRecord> attendances = attendanceRecordRepository.findAllById(id);
+    public ResultDTO deleteAttendanceAll(List<Long> ids) {
+        List<AttendanceRecord> attendances = attendanceRecordRepository.findAllById(ids);
 
-        if (attendances.size() != Set.copyOf(id).size()) {
+        if (attendances.size() != Set.copyOf(ids).size()) {
             throw new EntityNotFoundException("존재하지 않은 근로 정보입니다");
         }
 
@@ -239,13 +264,21 @@ public class AttendanceServiceImpl implements AttendanceService {
         }
 
 
-        return new ResultDTO("success", "근로 정보 다중 삭제 성공");
+        return new ResultDTO("success", "근태 " + ids.size() + "건 삭제 성공");
     }
 
 
     private Specification<AttendanceRecord> createSpec(AttendanceSearchDTO searchDTO) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+
+            Subquery<Long> subquery = query.subquery(Long.class);
+            Root<Employee> emp = subquery.from(Employee.class);
+
+            subquery.select(emp.get("id"))
+                    .where(cb.equal(emp.get("deleteYn"), "N"));
+
+            predicates.add(root.get("empId").in(subquery));
 
             if(StringUtils.hasText(searchDTO.getKeyword())) {
                 String keyword = searchDTO.getKeyword().trim();
@@ -272,20 +305,19 @@ public class AttendanceServiceImpl implements AttendanceService {
         int holidayWorkMinutes = 0;
         int deductionMinutes = 0;
 
-        if(requestDTO.getStatus().equals("조퇴") || requestDTO.getStatus().equals("지각")){
-            deductionMinutes = (int) ChronoUnit.MINUTES.between(requestDTO.getCheckIn(), requestDTO.getCheckOut());
-        }
-        if(requestDTO.getStatus().equals("결근")){
+        int totalWorkMinutes = 0;
+
+        if(requestDTO.getStatus().equals("결근") || requestDTO.getStatus().equals("휴가") || requestDTO.getStatus().equals("병가")){
             deductionMinutes = emp.getContractDailyWorkMinutes();
+        } else{
+            totalWorkMinutes = (int) ChronoUnit.MINUTES.between(requestDTO.getCheckIn(), requestDTO.getCheckOut());
+
+            if(totalWorkMinutes <= 0){
+                throw new IllegalArgumentException("출퇴근 시간을 확인해주세요");
+            }
         }
 
         LocalDate workDate = requestDTO.getWorkDate();
-
-        int totalWorkMinutes = (int) ChronoUnit.MINUTES.between(requestDTO.getCheckIn(), requestDTO.getCheckOut());
-
-        if(totalWorkMinutes <= 0){
-            throw new IllegalArgumentException("출퇴근 시간을 확인해주세요");
-        }
 
         int breakMinutes = 0;
 

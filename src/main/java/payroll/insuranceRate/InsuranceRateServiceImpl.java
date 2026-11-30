@@ -91,7 +91,7 @@ public class InsuranceRateServiceImpl implements InsuranceRateService{
 
     @Override
     @Transactional
-    public ResultDTO deleteInsuranceRates(List<Long> ids){
+    public ResultDTO deleteSelectedInsuranceRate(List<Long> ids){
         List<InsuranceRateHistory> insurances = insuranceRateHistoryRepository.findAllById(ids);
 
         if(insurances.size() != Set.copyOf(ids).size()){
@@ -100,7 +100,7 @@ public class InsuranceRateServiceImpl implements InsuranceRateService{
 
         insuranceRateHistoryRepository.deleteAll(insurances);
 
-        return new ResultDTO("success", "공제율 삭제 성공");
+        return new ResultDTO("success", "공제율 " + ids.size() +"개 삭제 성공");
     }
 
 

@@ -1,13 +1,12 @@
 package payroll.leave.dto;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
+import lombok.Setter;
 import payroll.entity.LeaveRecord;
 
 @Getter
+@Setter
 public class LeaveRequestDTO {
     @NotBlank(message = "사원 코드를 입력해주세요")
     private String empCode;
@@ -22,16 +21,16 @@ public class LeaveRequestDTO {
     private String deleteYn;
     @NotNull(message = "발생 월차를 입력해주세요")
     @Max(value = 70, message = "발생 월차를 다시 입력해주세요")
-    @Min(value = 0, message = "발생 월차는 음수가 될 수 없습니다")
+    @PositiveOrZero(message="발생 월차는 음수가 될 수 없습니다")
     private int accruedLeave;
 
-    public LeaveRecord toEntity(Long empId, double previousTotalLeave){
+    public LeaveRecord toEntity(Long empId, double carriedLeave) {
         return LeaveRecord.builder()
                 .empId(empId)
                 .year(this.year)
                 .month(this.month)
+                .totalLeave(carriedLeave + this.accruedLeave)
                 .accruedLeave(this.accruedLeave)
-                .totalLeave(previousTotalLeave + this.accruedLeave)
                 .build();
     }
 }

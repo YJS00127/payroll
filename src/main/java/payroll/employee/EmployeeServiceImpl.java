@@ -161,17 +161,17 @@ public class EmployeeServiceImpl implements EmployeeService{
 
     @Override
     @Transactional
-    public ResultDTO delSelectedEmp(List<Long> id){
-        List<Employee> employees = employeeRepository.findAllById(id);
+    public ResultDTO delSelectedEmp(List<Long> ids){
+        List<Employee> employees = employeeRepository.findAllById(ids);
 
-        if(employees.size() != Set.copyOf(id).size()
+        if(employees.size() != Set.copyOf(ids).size()
         || employees.stream().allMatch(emp -> emp.getDeleteYn().equals("Y"))){
             throw new IllegalArgumentException("존재하지 않는 사원이 포함되어있습니다");
         }
 
         employees.forEach(Employee::delete);
 
-        return new ResultDTO("success", "사원 삭제 성공");
+        return new ResultDTO("success", "사원 " + ids.size() + "명 삭제 성공");
     }
 
     private Specification<Employee> createSpec(EmpSearchDTO searchDTO){

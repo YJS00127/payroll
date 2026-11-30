@@ -10,10 +10,6 @@
     font-weight: 700;
 }
 
-@page {
-    size: A4 portrait;
-    margin: 10mm;
-}
 body {
     margin: 0;
 }
@@ -181,4 +177,20 @@ table tr > :last-child {
 .company-info{
     font-weight: bold;
     font-size: 25px;
+}
+
+@page {
+    size: A4 portrait;
+    margin: 10mm;
+}
+
+@media print {
+    html, body {
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        zoom: 0.9;
+    }
 }

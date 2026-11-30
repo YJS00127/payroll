@@ -11,8 +11,8 @@ async function loadHourlyWageData(page=searchHourlyWageParams.get("page") ?? 0, 
     const hourlyWageData = await response.json();
 
     renderTable(".salary-edit-list", hourlyWageData.content, [
-        {name: "name", label: "사원명"},
         {name: "code", label: "사원코드"},
+        {name: "name", label: "사원명"},
         {name: "joiningDate", label: "입사일"},
         {name: "hourlyWage", label: "시급"},
         {
@@ -80,8 +80,8 @@ async function loadSalaryData(page=searchSalaryParams.get("page") ?? 0, params =
 
     renderTable(".salary-history-list", salaryData.content, [
         {name: "id", type: "checkbox", className: "salary-checkbox"},
-        {name: "empName", label: "사원명"},
         {name: "empCode", label: "사원코드"},
+        {name: "empName", label: "사원명"},
         {name: "effectiveDate", label: "변경일"},
         {name: "previousHourlyWage", label: "변경 전 시급"},
         {name: "newHourlyWage", label: "변경 후 시급"},

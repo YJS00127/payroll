@@ -100,7 +100,7 @@ public class DepartmentServiceImpl implements DepartmentService{
 
         departments.forEach(Department::delete);
 
-        return new ResultDTO("success", "부서 삭제 성공");
+        return new ResultDTO("success", "부서 " + ids.size() + "개 삭제 성공");
     }
 
     private Specification<Department> createSpec(DeptSearchDTO searchDTO){

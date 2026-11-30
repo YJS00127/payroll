@@ -26,8 +26,8 @@ async function loadPayslipData(page = searchParams.get("page") ?? 0, params = se
     renderTable(".payslip-list", paySlipData, [
         {name: "id", type: "checkbox", className: "payslip-checkbox"},
         {name: "yearMonth"},
-        {name: "empName"},
         {name: "empCode"},
+        {name: "empName"},
         {name: "paymentDate"},
         {name: "payrollStatus"},
         {

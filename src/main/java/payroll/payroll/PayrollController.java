@@ -77,4 +77,9 @@ public class PayrollController {
     public ResponseEntity<ResultDTO> deleteSelectedPayroll(@RequestBody List<Long> ids){
         return ResponseEntity.ok(payrollService.deleteSelectedPayroll(ids));
     }
+
+    @PutMapping("/recalculation")
+    public ResponseEntity<ResultDTO> recalculationPayroll(@RequestBody List<Long> ids){
+        return ResponseEntity.ok(payrollService.recalculation(ids));
+    }
 }

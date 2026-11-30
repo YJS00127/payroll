@@ -2,6 +2,8 @@ package payroll.salaryHistory;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -111,13 +113,21 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
 
         salaryHistories.forEach(SalaryHistory::delete);
 
-        return new ResultDTO("success", "급여 변경 기록 삭제 성공");
+        return new ResultDTO("success", "급여 변경 기록 " + ids.size() + "건 삭제 성공");
     }
 
 
     private Specification<SalaryHistory> createSpec(SalaryHistorySearchDTO searchDTO){
         return(root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+
+            Subquery<Long> subquery = query.subquery(Long.class);
+            Root<Employee> emp = subquery.from(Employee.class);
+
+            subquery.select(emp.get("id"))
+                    .where(cb.equal(emp.get("deleteYn"), "N"));
+
+            predicates.add(root.get("empId").in(subquery));
 
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 

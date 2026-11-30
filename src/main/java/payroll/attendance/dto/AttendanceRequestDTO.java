@@ -18,9 +18,7 @@ public class AttendanceRequestDTO {
 //    @Future(message = "근태를 미리 등록할 수 없습니다")
     @NotNull(message = "근로일을 입력해주세요")
     private LocalDate workDate;
-    @NotNull(message = "출근 시간을 입력해주세요")
     private LocalTime checkIn;
-    @NotNull(message = "퇴근 시간을 입력해주세요")
     private LocalTime checkOut;
     @NotBlank(message = "근로 상태를 입력해주세요")
     private String status;

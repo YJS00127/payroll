@@ -1,11 +1,13 @@
 let searchParams = new URLSearchParams();
+
 async function loadWorkData(page=searchParams.get("page") ?? 0,params = searchParams){
     searchParams = new URLSearchParams(params);
+    searchParams.set("page", page);
 
     const response = await fetch(`/api/work-history?${searchParams.toString()}`);
-    const data = await response.json();
+    const pageData = await response.json();
 
-    const workData = data.map(work => {
+    const workData = pageData.content.map(work => {
         const totalMinutes = work.totalWorkMinutes + work.overtimeWorkMinutes + work.holidayWorkMinutes;
         return {
             ...work,
@@ -21,8 +23,8 @@ async function loadWorkData(page=searchParams.get("page") ?? 0,params = searchPa
 
     renderTable(".work-list", workData, [
         {name: "workYearMonth"},
-        {name: "empName"},
         {name: "empCode"},
+        {name: "empName"},
         {name: "workDays"},
         {name: "totalWorkHour"},
         {name: "overtimeWorkHour"},
@@ -30,7 +32,9 @@ async function loadWorkData(page=searchParams.get("page") ?? 0,params = searchPa
         {name: "weeklyHolidayDays"}
     ]);
 
-    createPagination(data, nextPage => loadWorkData(nextPage))
+    document.getElementById("totalCount").innerText = `총 ${pageData.totalElements}건`;
+
+    createPagination(pageData, nextPage => loadWorkData(nextPage))
 }
 
 document.addEventListener("DOMContentLoaded", () => {

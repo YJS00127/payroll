@@ -3,6 +3,8 @@ package payroll.leaveUsage;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -283,13 +285,21 @@ public class LeaveUsageServiceImpl implements LeaveUsageService{
         leaveUsages.forEach(leaveUsage ->
                 deleteLeaveUsage(leaveUsage.getId()));
 
-        return new ResultDTO("success", "휴가 정보 삭제 성공");
+        return new ResultDTO("success", "신청 휴가 " + ids.size() +"개 삭제 성공");
     }
 
 
     private Specification<LeaveUsage> createSpec(LeaveUsageSearchDTO searchDTO){
         return((root, query, cb) ->{
             List<Predicate> predicates = new ArrayList<>();
+
+            Subquery<Long> subquery = query.subquery(Long.class);
+            Root<Employee> emp = query.from(Employee.class);
+
+            subquery.select(emp.get("id"))
+                            .where(cb.equal(emp.get("deleteYn"), "N"));
+
+            predicates.add(root.get("empId").in(subquery));
 
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 

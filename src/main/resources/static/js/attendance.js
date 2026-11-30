@@ -36,8 +36,8 @@ async function loadAttendanceData(page = searchParams.get("page") ?? 0, params =
 
     renderTable(".attendance-list", attendanceList, [
         {name: "id", type: "checkbox", className: "attendance-checkbox"},
-        {name: "empName", label: "사원명"},
         {name: "empCode", label: "사원코드"},
+        {name: "empName", label: "사원명"},
         {name: "workDate", label: "근로 날짜"},
         {name: "workTime", label: "근로 시간"},
         {name: "totalWorkHour", label: "총 근로 시간"},
@@ -51,7 +51,7 @@ async function loadAttendanceData(page = searchParams.get("page") ?? 0, params =
         }]
     );
 
-    document.getElementById("totalAttendanceCount").textContent =
+    document.getElementById("totalCount").textContent =
         `총 ${pageData.totalElements}건`;
 
     createPagination(pageData, nextPage => loadAttendanceData(nextPage));

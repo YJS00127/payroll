@@ -20,8 +20,8 @@
         <div id="leaveUsageSearchBox"></div>
         <div class="list-header">
             <div class="top-button">
-                <a href="/api/leave-usage/excel" id="excelDownload">엑셀 양식 다운로드</a>
-                <button id="excelUpload" onclick="uploadLeaveUsageExcel()">엑셀 업로드</button>
+                <a href="/api/leave-usage/excel" id="leaveUsageExcelDownload">엑셀 양식 다운로드</a>
+                <button id="leaveUsageExcelUpload" onclick="uploadLeaveUsageExcel()">엑셀 업로드</button>
                 <button id="deleteSelectedUsageBtn" onclick="delSelectedLeaveUsage()">일괄 삭제</button>
                 <button id="addUsageBtn" onclick="addLeaveUsage()">등록</button>
             </div>
@@ -30,8 +30,8 @@
             <thead>
             <tr>
                 <th><input type="checkbox" class="selectAll"></th>
-                <th>사원명</th>
                 <th>사원코드</th>
+                <th>사원명</th>
                 <th>휴가 날짜</th>
                 <th>사용 휴가일수</th>
                 <th>휴가 종류</th>
@@ -45,6 +45,8 @@
         <div id="leaveRecordSearchBox"></div>
         <div class="list-header">
             <div class="top-button">
+                <a href="/api/leave-record/excel" id="leaveRecordExcelDownload">엑셀 양식 다운로드</a>
+                <button id="leaveRecordExcelUpload" onclick="uploadLeaveRecordExcel()">엑셀 업로드</button>
                 <button id="deleteSelectedRecordBtn" onclick="delSelectedLeaveRecord()">일괄 삭제</button>
                 <button id="addRecordBtn" onclick="addLeaveRecord()">등록</button>
             </div>
@@ -53,8 +55,8 @@
             <thead>
             <tr>
                 <th><input type="checkbox" class="selectAll"></th>
-                <th>사원명</th>
                 <th>사원코드</th>
+                <th>사원명</th>
                 <th>기준 연월</th>
                 <th>총 휴가</th>
                 <th>발생 휴가</th>

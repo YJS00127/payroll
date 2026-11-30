@@ -10,12 +10,15 @@ async function loadPayrollData(page=searchParams.get("page") ?? 0, params = sear
     const payrollData = pageData.content.map(payroll => ({
         ...payroll,
         payrollYearMonth: `${payroll.year}.${payroll.month<10 ? `0${payroll.month}` : `${payroll.month}`}`,
+        grossSalary: `${payroll.grossSalary.toLocaleString("ko-KR")}원`,
+        totalDeduction: `${payroll.totalDeduction.toLocaleString("ko-KR")}원`,
+        netSalary: `${payroll.netSalary.toLocaleString("ko-KR")}원`
     }))
 
     renderTable(".payroll-list", payrollData, [
         {name: "id", type: "checkbox", className: "payroll-checkbox"},
-        {name: "empName"},
         {name: "empCode"},
+        {name: "empName"},
         {name: "payrollYearMonth"},
         {name: "grossSalary"},
         {name: "totalDeduction"},
@@ -69,7 +72,24 @@ async function uploadPayrollExcelData(file){
     alert(result.message);
 }
 
+async function recalculation() {
+    const ids = [...document.querySelectorAll(".payroll-checkbox:checked")]
+        .map(checkbox => Number(checkbox.value));
 
+    const response = await fetch(`/api/payroll/recalculation`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(ids)
+    });
+    const result = await response.json();
+
+    if(!response.ok){
+        throw new Error(result.message)
+    }
+
+    alert(result.message);
+    await loadPayrollData(searchParams);
+}
 
 function addPayroll(){
     openModal({

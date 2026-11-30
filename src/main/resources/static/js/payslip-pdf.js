@@ -78,15 +78,16 @@ async function loadPayslipData(id){
             data.pensionBase===0 ? "계약직평균급여" : "기준소득월액",
             data.nationalPensionRate),
         createDeduction("건강보험", payrollData.healthInsurance,
-            data.pensionBase===0 ? "급여합계" : "보수총액",
+            data.healthBase===0 ? "급여합계" : "보수총액",
             data.healthInsuranceRate),
         createDeduction("노인장기요양", payrollData.longTermCareInsurance, "건강보험공제금", data.longTermCareInsuranceRate),
         createDeduction("고용보험", payrollData.employmentInsurance, "급여합계", data.employmentInsuranceRate),
-        createDeduction("건강보험정산", payrollData.healthInsuranceAdjustment,
-            data.isRetirement ? "퇴직정산" : ""),
         // 퇴직으로 인한 건강보험정산 발생 시 "퇴직정산" 출력
+        createDeduction("건강보험정산", payrollData.healthInsuranceAdjustment,
+            payrollData.healthInsuranceAdjustment ? "건강보험정산" : data.isRetirement ? "퇴직정산" : ""),
         createDeduction("요양보험정산", payrollData.longTermCareAdjustment,
-            data.isRetirement ? "퇴직정산" : ""),
+            payrollData.longTermCareAdjustment ? "건강보험 정산" : data.isRetirement ? "퇴직정산" : "",
+            payrollData.longTermCareAdjustment ? data.longTermCareInsuranceRate : ""),
         createDeduction("퇴직정산소득세", payrollData.retirementIncomeTax),
         createDeduction("퇴직정산주민세", payrollData.retirementLocalIncomeTax, "퇴직정산소득세공제금", data.localIncomeTaxRate),
         createDeduction("소득세(사업소세)", payrollData.incomeTax),
@@ -106,7 +107,6 @@ async function loadPayslipData(id){
 
     document.getElementById("paymentDate").innerText =
         `${payrollData.paymentDate.split("-")[0]}년 ${payrollData.paymentDate.split("-")[1]}월 ${payrollData.paymentDate.split("-")[2]}일`
-
 }
 
 function getNumByGender(birth, gender){

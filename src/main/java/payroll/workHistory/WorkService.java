@@ -1,16 +1,13 @@
 package payroll.workHistory;
 
-import payroll.common.dto.ResultDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import payroll.entity.AttendanceRecord;
-import payroll.workHistory.dto.WorkRequestDTO;
 import payroll.workHistory.dto.WorkResponseDTO;
 import payroll.workHistory.dto.WorkSearchDTO;
-import payroll.workHistory.dto.WorkUpdateRequestDTO;
-
-import java.util.List;
 
 public interface WorkService {
-    List<WorkResponseDTO> findWork(WorkSearchDTO searchDTO);
+    Page<WorkResponseDTO> findWork(WorkSearchDTO searchDTO, Pageable pageable);
 
     void autoSaveWork(AttendanceRecord attendanceRecord);
 

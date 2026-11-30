@@ -15,8 +15,8 @@ async function loadLeaveUsageData(page= searchUsageParams.get("page") ?? 0, para
 
     renderTable(".leave-usage-list", leaveUsageData, [
         {name: "id", type: "checkbox", className: "leave-usage-checkbox"},
-        {name: "empName", label: "사원명"},
         {name: "empCode", label: "사원코드"},
+        {name: "empName", label: "사원명"},
         {name: "leaveDate", label: "휴가 날짜"},
         {name: "usedDays", label: "사용 휴가일수"},
         {name: "leaveType", label: "휴가 종류"},
@@ -226,8 +226,8 @@ async function loadLeaveRecordData(page=searchRecordParams.get("page") ?? 0, par
 
     renderTable(".leave-record-list", leaveRecordData, [
         {name: "id", type: "checkbox", className: "leave-record-checkbox"},
-        {name: "empName", label: "사원명"},
         {name: "empCode", label: "사원코드"},
+        {name: "empName", label: "사원명"},
         {name: "yearMonth", label: "기준연월"},
         {name: "totalLeave", label: "총 휴가"},
         {name: "accruedLeave", label: "발생 휴가"},
@@ -245,12 +245,48 @@ async function loadLeaveRecordData(page=searchRecordParams.get("page") ?? 0, par
     createPagination(pageData, nextPage => loadLeaveRecordData(nextPage))
 }
 
+function uploadLeaveRecordExcel(){
+    openModal({
+        title: "엑셀 업로드",
+        fields: [{
+            name: "file",
+            label: "엑셀 파일",
+            type: "file",
+            accept: ".xlsx"
+        }],
+        onSubmit: async data => {
+            await uploadLeaveRecordExcelData(data.file)
+            await loadLeaveRecordData();
+        }
+    })
+}
+
+async function uploadLeaveRecordExcelData(file){
+    if(!file){
+        throw new Error("선택한 파일이 없습니다");
+    }
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch(`/api/leave-record/excel`, {
+        method: "POST",
+        body: formData
+    })
+    const result = await response.json();
+
+    if(!response.ok){
+        throw new Error(result.message);
+    }
+
+    alert(result.message);
+}
+
 async function addLeaveRecord(){
     openModal({
         title: "휴가 정보 등록",
         fields: [
             {name: "empCode", label: "사원코드"},
-            {name: "accruedLeave", label: "발생 휴가", type: "number"},
+            {name: "accruedLeave", label: "발생 휴가 수", type: "number"},
             {name: "year", label: "연도", type: "number"},
             {name: "month", label: "월", type: "number"}
         ],

@@ -147,7 +147,7 @@
     border-color: #dc2626;
 }
 
-#excelDownload {
+#excelDownload, #leaveUsageExcelDownload, #leaveRecordExcelDownload {
     display: inline-block;
     padding: 9px 16px;
     border: 1px solid #15803d;
@@ -158,11 +158,12 @@
     cursor: pointer;
 }
 
-#excelDownload:hover {
+#excelDownload:hover, #leaveUsageExcelDownload:hover, #leaveRecordExcelDownload:hover {
     background-color: #f1f5f9;
 }
 
-#excelUpload, #excelDownload {
+#excelUpload, #excelDownload, #leaveUsageExcelUpload, #leaveUsageExcelDownload,
+#leaveRecordExcelUpload, #leaveRecordExcelDownload {
     color: #67C167FF;
     border-color: #15803d;
 }

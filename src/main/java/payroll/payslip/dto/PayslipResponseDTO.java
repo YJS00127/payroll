@@ -8,6 +8,7 @@ import java.time.LocalDate;
 
 @Getter
 public class PayslipResponseDTO {
+    private Long id;
     private int year;
     private int month;
     private String empName;
@@ -16,6 +17,7 @@ public class PayslipResponseDTO {
     private LocalDate paymentDate;
 
     public PayslipResponseDTO(PayrollHistory payrollHistory, Employee emp){
+        this.id = payrollHistory.getId();
         this.year = payrollHistory.getYear();
         this.month = payrollHistory.getMonth();
         this.empName = emp.getName();

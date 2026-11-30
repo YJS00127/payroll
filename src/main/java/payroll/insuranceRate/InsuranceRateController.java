@@ -45,6 +45,6 @@ public class InsuranceRateController {
 
     @DeleteMapping("/insurance-rate")
     public ResponseEntity<ResultDTO> deleteInsuranceRates(@RequestBody List<Long> ids){
-        return ResponseEntity.ok(insuranceRateService.deleteInsuranceRates(ids));
+        return ResponseEntity.ok(insuranceRateService.deleteSelectedInsuranceRate(ids));
     }
 }

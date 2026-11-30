@@ -57,7 +57,7 @@ public class PayrollHistory {
     @Column(name = "monthly_leave_pay")
     private int monthlyLeavePay;
 
-    @Comment("식대")
+    @Comment("일일 식대")
     @Column(name = "daily_meal_allowance")
     private int dailyMealAllowance;
 
@@ -152,7 +152,7 @@ public class PayrollHistory {
         this.weeklyHolidayPay = payment.getWeeklyHolidayPay();
         this.retroactivePay = payment.getRetroactivePay();
         this.deductionAmount = payment.getDeductionAmount();
-        this.monthlyLeavePay = payment.getRetroactivePay();
+        this.monthlyLeavePay = payment.getMonthlyLeavePay();
         this.dailyMealAllowance = payment.getDailyMealAllowance();
         this.overtimePay = payment.getOverTimePay();
         this.unpaidAllowance = payment.getUnpaidAllowance();

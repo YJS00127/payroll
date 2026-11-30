@@ -31,4 +31,6 @@ public interface PayrollService {
     ResultDTO deletePayroll(Long id);
 
     ResultDTO deleteSelectedPayroll(List<Long> ids);
+
+    ResultDTO recalculation(List<Long> ids);
 }

@@ -98,8 +98,11 @@ public class LeaveRecord {
     }
 
     // 월차 수당 정산 후 휴가 초기화
-    public void settleLeave() {
-        this.totalLeave = this.usedLeave;
+    public void restLeave() {
         this.remainingLeave = 0;
+    }
+
+    public void cancelRestLeave(){
+        this.remainingLeave = this.totalLeave - this.usedLeave;
     }
 }

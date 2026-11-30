@@ -15,7 +15,7 @@
     <div id="attendanceList">
         <div class="list-container">
             <div class="list-header">
-                <span id="totalAttendanceCount">총 0건</span>
+                <span id="totalCount">총 0건</span>
                 <div class="top-button">
                     <a href="/api/attendance/excel" id="excelDownload">엑셀 양식 다운로드</a>
                     <button id="excelUpload" onclick="uploadAttendanceExcel()">엑셀 업로드</button>
@@ -28,8 +28,8 @@
             <thead>
             <tr>
                 <th><input type="checkbox" id="selectAll"></th>
-                <th>사원명</th>
                 <th>사원코드</th>
+                <th>사원명</th>
                 <th>근태 날짜</th>
                 <th>근로 시간</th>
                 <th>총 근로 시간</th>

@@ -3,6 +3,8 @@ package payroll.payroll;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -117,17 +119,19 @@ public class PayrollServiceImpl implements PayrollService {
             throw new EntityExistsException("이미 존재하는 급여 기록입니다");
         }
 
-        LocalDate resignationDate = emp.getRetirementDate();
+        LocalDate retirementDate = emp.getRetirementDate();
 
-        LocalDate startDate = LocalDate.of(
+        LocalDate requestDate = LocalDate.of(
                 requestDTO.getYear(), requestDTO.getMonth(), 1);
 
-        if (resignationDate != null && startDate.isAfter(resignationDate)) {
+        if (retirementDate != null && requestDate.isAfter(retirementDate.plusMonths(1))) {
             throw new IllegalArgumentException("퇴사 이후의 급여는 생성할 수 없습니다");
         }
+
+        // 시급
         int hourlyWage = emp.getHourlyWage();
         // 지급항목
-        PayrollHistoryPaymentDTO payment = calculatePayment(requestDTO, emp);
+        PayrollHistoryPaymentDTO payment = calculatePayment(requestDTO, emp, null);
         // 급여합계
         int grossSalary = payment.grossSalary();
         // 공제항목
@@ -155,6 +159,25 @@ public class PayrollServiceImpl implements PayrollService {
                 .build();
 
         payrollHistoryRepository.save(payroll);
+
+        // 월차수당 발생 시 잔여휴가 초기화
+        if (payment.getMonthlyLeavePay() > 0) {
+            LocalDate previousDate = LocalDate.of(
+                    requestDTO.getYear(),
+                    requestDTO.getMonth(),
+                    1
+            ).minusMonths(1);
+
+            LeaveRecord leaveRecord = leaveRecordRepository
+                    .findByEmpIdAndYearAndMonth(
+                            emp.getId(),
+                            previousDate.getYear(),
+                            previousDate.getMonthValue())
+                    .orElseThrow(() -> new EntityNotFoundException(
+                            "휴가 정보가 존재하지 않습니다"));
+
+            leaveRecord.restLeave();
+        }
 
         return new ResultDTO("success", "급여 정보 저장 성공");
     }
@@ -205,10 +228,11 @@ public class PayrollServiceImpl implements PayrollService {
     public ResultDTO updatePayroll(PayrollRequestDTO requestDTO, Long id) {
         Employee emp = employeeRepository.findByCode(requestDTO.getEmpCode())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
+        PayrollHistory payroll = payrollHistoryRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 기록입니다"));
 
-        Long empId = emp.getId();
         // 지급항목
-        PayrollHistoryPaymentDTO payment = calculatePayment(requestDTO, emp);
+        PayrollHistoryPaymentDTO payment = calculatePayment(requestDTO, emp, payroll);
         // 급여합계
         int grossSalary = payment.grossSalary();
         // 공제항목
@@ -217,10 +241,7 @@ public class PayrollServiceImpl implements PayrollService {
         int totalDeduction = deduction.totalDeduction();
         int netSalary = grossSalary - totalDeduction;
 
-        PayrollHistory payrollHistory = payrollHistoryRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 정보입니다"));
-
-        payrollHistory.update(payment, deduction, grossSalary, totalDeduction, netSalary);
+        payroll.update(payment, deduction, grossSalary, totalDeduction, netSalary);
 
         return new ResultDTO("success", "급여 정보 수정 성공");
     }
@@ -231,6 +252,15 @@ public class PayrollServiceImpl implements PayrollService {
         PayrollHistory payroll = payrollHistoryRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 정보입니다"));
 
+        if(payroll.getMonthlyLeavePay() > 0){
+            LocalDate previousDate = LocalDate.of(payroll.getYear(), payroll.getMonth(), 1).minusDays(1);
+
+            LeaveRecord leaveRecord = leaveRecordRepository.findByEmpIdAndYearAndMonth(payroll.getEmpId(), previousDate.getYear(), previousDate.getMonthValue())
+                    .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 휴가 기록입니다"));
+
+            leaveRecord.cancelRestLeave();
+        }
+
         payroll.delete();
 
         return new ResultDTO("success", "급여 삭제 성공");
@@ -239,14 +269,50 @@ public class PayrollServiceImpl implements PayrollService {
     @Override
     @Transactional
     public ResultDTO deleteSelectedPayroll(List<Long> ids) {
-        List<PayrollHistory> payrolls = payrollHistoryRepository.findAllById(ids);
-
-        for (PayrollHistory payroll : payrolls) {
-            payroll.delete();
+        for (Long id:ids){
+            deletePayroll(id);
         }
 
-        return new ResultDTO("success", "급여 삭제 성공");
+        return new ResultDTO("success", "급여 " + ids.size() + "건 삭제 성공");
     }
+
+    @Override
+    @Transactional
+    public ResultDTO recalculation(List<Long> ids){
+        for(Long id:ids){
+            PayrollHistory payroll = payrollHistoryRepository.findById(id)
+                    .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 정보입니다"));
+
+            if(payroll.getDeleteYn().equals("Y")){
+                throw new IllegalArgumentException("삭제된 급여는 재집계할 수 없습니다");
+            }
+
+            if(payroll.getConfirmedAt() != null || payroll.getPaymentDate() != null){
+                throw new IllegalArgumentException("확정되거나 지급된 급여는 재집계 할 수 없습니다");
+            }
+
+            Employee emp = employeeRepository.findById(payroll.getEmpId())
+                    .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
+
+            PayrollRequestDTO requestDTO = new PayrollRequestDTO();
+
+            requestDTO.setEmpCode(emp.getCode());
+            requestDTO.setYear(requestDTO.getYear());
+            requestDTO.setMonth(requestDTO.getMonth());
+            requestDTO.setRetroactivePay(requestDTO.getRetroactivePay());
+            requestDTO.setUnpaidAllowance(requestDTO.getUnpaidAllowance());
+            requestDTO.setUnpaidAllowanceReason(requestDTO.getUnpaidAllowanceReason());
+            requestDTO.setDailyMealAllowance(requestDTO.getDailyMealAllowance());
+            requestDTO.setOtherAllowance(requestDTO.getOtherAllowance());
+            requestDTO.setRetirementIncomeTax(requestDTO.getRetirementIncomeTax());
+            requestDTO.setIncomeTax(requestDTO.getIncomeTax());
+
+            updatePayroll(requestDTO, id);
+        }
+        return new ResultDTO("success", "급여 " + ids.size() + "건 재집계 완료");
+    }
+
+
 
     private boolean isRetirement(LocalDate retirementDate,int year, int month){
         if(retirementDate == null){
@@ -261,6 +327,14 @@ public class PayrollServiceImpl implements PayrollService {
     private Specification<PayrollHistory> createSpec(PayrollSearchDTO searchDTO) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+
+            Subquery<Long> subquery = query.subquery(Long.class);
+            Root<Employee> emp = subquery.from(Employee.class);
+
+            subquery.select(emp.get("id"))
+                            .where(cb.equal(emp.get("deleteYn"), "N"));
+
+            predicates.add(root.get("empId").in(subquery));
 
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
@@ -278,12 +352,13 @@ public class PayrollServiceImpl implements PayrollService {
             if (searchDTO.getMonth() != null) {
                 predicates.add(cb.equal(root.get("month"), searchDTO.getMonth()));
             }
+
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }
 
     // 지급항목 계산
-    private PayrollHistoryPaymentDTO calculatePayment(PayrollRequestDTO requestDTO, Employee emp) {
+    private PayrollHistoryPaymentDTO calculatePayment(PayrollRequestDTO requestDTO, Employee emp, PayrollHistory payroll) {
         Long empId = emp.getId();
 
         int year = requestDTO.getYear();
@@ -298,7 +373,7 @@ public class PayrollServiceImpl implements PayrollService {
         // 휴일 근로 수당 계산을 위한 특정 사원, 특정 달의 일단위 근로 정보
         List<AttendanceRecord> attendance = attendanceRecordRepository.findByEmpIdPeriod(empId, start, end);
 
-        int hourlyWage = emp.getHourlyWage();
+        int hourlyWage = payroll == null ? emp.getHourlyWage() : payroll.getHourlyWage();
         int contractDailyMinutes = emp.getContractDailyWorkMinutes();
         int totalWorkMinutes = workHistory.getTotalWorkMinutes();
         int weeklyHolidayDays = workHistory.getWeeklyHolidayDays();
@@ -313,8 +388,16 @@ public class PayrollServiceImpl implements PayrollService {
                 .path("items")
                 .path("item");
 
+        List<JsonNode> holidayList = new ArrayList<>();
+
+        if(holidays.isArray()){
+            holidays.forEach(holidayList::add);
+        } else if(holidays.isObject()){
+            holidayList.add(holidays);
+        }
+
         // 평일 공휴일 존재할 시 일당 추가
-        for (JsonNode holiday : holidays) {
+        for (JsonNode holiday : holidayList) {
             LocalDate holidayDate = LocalDate.parse(
                     holiday.path("locdate").asString(),
                     DateTimeFormatter.BASIC_ISO_DATE
@@ -359,9 +442,9 @@ public class PayrollServiceImpl implements PayrollService {
         // 월차수당
         int monthlyLeavePay = 0;
 
-        LocalDate requestDate = LocalDate.of(year, month, 1);
         LocalDate oneYearDate = joiningDate.plusYears(1);
-        LocalDate previousDate = requestDate.minusMonths(1);
+        LocalDate previousDate = start.minusMonths(1);
+        LocalDate retirementDate = emp.getRetirementDate();
 
         // 입사 1주년 다음 달
         boolean isFirstYear =
@@ -373,22 +456,24 @@ public class PayrollServiceImpl implements PayrollService {
                 month == 1 && !previousDate.withDayOfMonth(
                         previousDate.lengthOfMonth()).isBefore(oneYearDate);
 
-        if (isFirstYear || isYearEnd) {
-            double remainingLeave = leaveRecordRepository
-                    .findRemainingLeaveByEmpIdAndYearAndMonth(
-                            empId,
-                            previousDate.getYear(),
-                            previousDate.getMonthValue())
-                    .orElseThrow(() -> new EntityNotFoundException(
-                            "휴가 정보가 존재하지 않습니다"));
+        // 퇴직 여부 확인
+        boolean isRetirement = retirementDate != null &&
+                previousDate.getYear() == retirementDate.getYear() &&
+                previousDate.getMonthValue() == retirementDate.getMonthValue();
 
-            monthlyLeavePay = (int) (
-                    remainingLeave * hourlyWage * contractDailyMinutes / 60
-            );
+
+        if(payroll != null){
+            monthlyLeavePay = payroll.getMonthlyLeavePay();
+        } else if(isFirstYear || isYearEnd || isRetirement){
+            double remainingLeave = leaveRecordRepository
+                    .findRemainingLeaveByEmpIdAndYearAndMonth(empId, previousDate.getYear(), previousDate.getMonthValue())
+                    .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 휴가 정보입니다"));
+
+            monthlyLeavePay = (int)(remainingLeave * hourlyWage * contractDailyMinutes / 60);
         }
 
         // 식대
-        int dailyMealAllowance = requestDTO.getDailyMealAllowance() * workHistory.getWorkDays();
+        int dailyMealAllowance = requestDTO.getDailyMealAllowance();
         // 연장근로수당
         int overtimePay = (int) (workHistory.getOvertimeWorkMinutes() * hourlyWage * 1.5 / 60);
         // 미지급수당
@@ -400,8 +485,8 @@ public class PayrollServiceImpl implements PayrollService {
         int otherAllowance = requestDTO.getOtherAllowance();
         // 휴일근로수당
         int holidayWorkPay = attendance.stream()
-                .mapToInt(wh -> {
-                    int minutes = wh.getHolidayWorkMinutes();
+                .mapToInt(record -> {
+                    int minutes = record.getHolidayWorkMinutes();
 
                     int normalMinutes = Math.min(minutes, emp.getContractDailyWorkMinutes());
                     int overtimeWorkMinutes = Math.max(minutes - emp.getContractDailyWorkMinutes(), 0);
@@ -423,7 +508,6 @@ public class PayrollServiceImpl implements PayrollService {
                 .otherAllowance(otherAllowance)
                 .build();
     }
-
 
 
     // 미지급수당 사유 검증
@@ -612,7 +696,11 @@ public class PayrollServiceImpl implements PayrollService {
         int insuranceMonths = insuranceEnd.getMonthValue() - insuranceStart.getMonthValue() + 1;
 
         int previousSumHealthInsurance = payrollHistoryRepository.sumYearHealthInsurance(empId, baseYear)
-                .orElseThrow(() -> new EntityNotFoundException("건강보험 총액을 구할 수 없습니다"));
+                .orElse(0);
+
+        if(previousSumHealthInsurance == 0){
+            return 0;
+        }
 
         int healthAdjustmentBase = calcHealthBase(emp, year, month, joiningDate);
 

@@ -18,5 +18,5 @@ public interface InsuranceRateService {
 
     ResultDTO deleteInsuranceRate(Long id);
 
-    ResultDTO deleteInsuranceRates(List<Long> ids);
+    ResultDTO deleteSelectedInsuranceRate(List<Long> ids);
 }

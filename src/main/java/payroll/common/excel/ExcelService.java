@@ -8,6 +8,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -69,16 +70,21 @@ public class ExcelService {
                     Cell cell = row.getCell(j);
                     String value;
 
-                    if(cell != null
+                    if (cell != null
                             && cell.getCellType() == CellType.NUMERIC
-                            && DateUtil.isCellDateFormatted(cell)){
-                        value = cell.getLocalDateTimeCellValue()
-                                .toLocalDate()
-                                .toString();
-                    } else{
+                            && DateUtil.isCellDateFormatted(cell)) {
+                        if (cell.getNumericCellValue() < 1) {
+                            value = cell.getLocalDateTimeCellValue()
+                                    .toLocalTime()
+                                    .format(DateTimeFormatter.ofPattern("HH:mm"));
+                        } else {
+                            value = cell.getLocalDateTimeCellValue()
+                                    .toLocalDate()
+                                    .toString();
+                        }
+                    } else {
                         value = formatter.formatCellValue(cell);
                     }
-
                     values.add(value);
                 }
 

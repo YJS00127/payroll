@@ -1,16 +1,14 @@
 package payroll.workHistory;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import payroll.common.dto.ResultDTO;
-import payroll.workHistory.dto.WorkRequestDTO;
 import payroll.workHistory.dto.WorkResponseDTO;
 import payroll.workHistory.dto.WorkSearchDTO;
-import payroll.workHistory.dto.WorkUpdateRequestDTO;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -20,7 +18,8 @@ public class WorkController {
     private final WorkService workService;
 
     @GetMapping("/work-history")
-    public ResponseEntity<List<WorkResponseDTO>> findWorkAll(@ModelAttribute WorkSearchDTO searchDTO){
-        return ResponseEntity.ok(workService.findWork(searchDTO));
+    public ResponseEntity<Page<WorkResponseDTO>> findWorkAll(@ModelAttribute WorkSearchDTO searchDTO,
+                                                             @PageableDefault(size=10, sort= {"year", "month"}, direction = Sort.Direction.DESC) Pageable pageable){
+        return ResponseEntity.ok(workService.findWork(searchDTO, pageable));
     }
 }

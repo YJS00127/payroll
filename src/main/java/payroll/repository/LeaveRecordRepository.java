@@ -11,6 +11,7 @@ import java.util.Optional;
 public interface LeaveRecordRepository extends JpaRepository<LeaveRecord, Long>, JpaSpecificationExecutor<LeaveRecord> {
     Optional<LeaveRecord> findByEmpIdAndYearAndMonth(@Param("empId") Long empId, @Param("year") int year, @Param("month") int month);
 
+    @Query("SELECT  l.remainingLeave FROM LeaveRecord l WHERE l.empId= :empId AND l.year= :year AND l.month= :month")
     Optional<Double> findRemainingLeaveByEmpIdAndYearAndMonth(@Param("empId")Long empId, @Param("year")int year, @Param("month")int month);
 
     @Query(value = """

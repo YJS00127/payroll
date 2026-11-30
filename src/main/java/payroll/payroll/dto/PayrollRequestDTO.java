@@ -18,17 +18,16 @@ public class PayrollRequestDTO {
     @Min(value = 1, message = "기준월을 다시 입력해주세요")
     private int month;
     private int retroactivePay;
-    @Negative(message = "미지급수당은 음수가 될 수 없습니다")
+    @PositiveOrZero(message = "미지급수당은 음수가 될 수 없습니다")
     private int unpaidAllowance;
     private String unpaidAllowanceReason;
-    @Negative(message = "식대는 음수가 될 수 없습니다")
+    @PositiveOrZero(message = "식대는 음수가 될 수 없습니다")
     private int dailyMealAllowance;
-    @Negative(message = "기타수당은 음수가 될 수 없습니다")
+    @PositiveOrZero(message = "기타수당은 음수가 될 수 없습니다")
     private int otherAllowance;
 
-
-    @Min(value = 0, message = "퇴직정산소득세는 음수가 될 수 없습니다")
+    @PositiveOrZero(message = "퇴직정산소득세는 음수가 될 수 없습니다")
     private int retirementIncomeTax;
-    @Min(value = 0, message = "소득세는 음수가 될 수 없습니다")
+    @PositiveOrZero(message = "소득세는 음수가 될 수 없습니다")
     private int incomeTax;
 }

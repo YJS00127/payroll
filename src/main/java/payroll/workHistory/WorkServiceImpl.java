@@ -1,9 +1,14 @@
 package payroll.workHistory;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.Query;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -21,6 +26,7 @@ import payroll.workHistory.dto.WorkSearchDTO;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -38,17 +44,16 @@ public class WorkServiceImpl implements WorkService {
     private final HolidayService holidayService;
 
     @Override
-    public List<WorkResponseDTO> findWork(WorkSearchDTO searchDTO) {
+    public Page<WorkResponseDTO> findWork(WorkSearchDTO searchDTO, Pageable pageable) {
         Specification<WorkHistory> spec = createSpec(searchDTO);
 
-        return workHistoryRepository.findAll(spec, Sort.by("year", "month"))
-                .stream()
+        return workHistoryRepository.findAll(spec, pageable)
                 .map(workHistory -> {
                     Employee emp = employeeRepository.findById(workHistory.getEmpId())
                             .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
                     return new WorkResponseDTO(workHistory, emp);
-                }).toList();
+                });
     }
 
     @Override
@@ -101,9 +106,18 @@ public class WorkServiceImpl implements WorkService {
         );
     }
 
+
     private Specification<WorkHistory> createSpec(WorkSearchDTO searchDTO) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+
+            Subquery<Long> subquery = query.subquery(Long.class);
+            Root<Employee> emp = subquery.from(Employee.class);
+
+            subquery.select(emp.get("id"))
+                    .where(cb.equal(emp.get("deleteYn"), "N"));
+
+            predicates.add(root.get("empId").in(subquery));
 
             if (StringUtils.hasText(searchDTO.getKeyword())) {
                 String keyword = searchDTO.getKeyword().trim();
@@ -130,8 +144,10 @@ public class WorkServiceImpl implements WorkService {
         LocalDate start = LocalDate.of(year, month, 1);
         LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
 
+        LocalDate weekStart = start.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+
         List<AttendanceRecord> records =
-                attendanceRecordRepository.findByEmpIdPeriod(empId, start.minusDays(6), end);
+                attendanceRecordRepository.findByEmpIdPeriod(empId, weekStart, end);
 
         List<AttendanceRecord> monthlyRecords = records.stream()
                 .filter(record -> !record.getWorkDate().isBefore(start))
@@ -186,15 +202,13 @@ public class WorkServiceImpl implements WorkService {
                         record -> record
                 ));
 
-        log.info("집계 시작일: {}, 집계 종료일: {}", start, end);
-
         return (int) start.datesUntil(end.plusDays(1))
                 .filter(date -> date.getDayOfWeek() == DayOfWeek.SUNDAY)
                 .filter(sunday -> !sunday.isAfter(LocalDate.now()))
                 .filter(sunday -> {
                         boolean result = isExistWeeklyHoliday(attendanceMap, sunday.minusDays(6));
 
-                        log.info("주휴일: {}, 발생여부: {}", sunday, result);
+//                        log.info("주휴일: {}, 발생여부: {}", sunday, result);
 
                         return result;
                 }).count();
@@ -206,14 +220,9 @@ public class WorkServiceImpl implements WorkService {
                 .mapToObj(monday::plusDays)
                 .allMatch(date -> {
                     if (holidayService.isHoliday(date)) {
-                        log.info("날짜: {}, 공휴일", date);
                         return true;
                     }
                     AttendanceRecord record = attendanceMap.get(date);
-
-                    log.info("날짜: {}, 근태상태: {}",
-                            date,
-                            record == null ? "기록 없음" : record.getStatus());
 
                     return record != null && !record.getStatus().equals("결근");
                 });
