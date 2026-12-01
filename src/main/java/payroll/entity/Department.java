@@ -9,6 +9,7 @@ import org.hibernate.annotations.Comment;
 import payroll.department.dto.DeptRequestDTO;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Entity
@@ -36,7 +37,7 @@ public class Department {
 
     @Comment("부서 등록일")
     @Column(name = "created_at", insertable = false, updatable = false)
-    private LocalDate createdAt;
+    private LocalDateTime createdAt;
 
     @Comment("부서 생성일")
     @Column(name="created_dept_date")

@@ -8,13 +8,15 @@ import payroll.entity.Employee;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSpecificationExecutor<Employee> {
     Optional<Employee> findByCode(@Param("code") String code);
 
     @Query("SELECT e.id FROM Employee e WHERE e.code = :code")
     Optional<Long> findIdByCode(@Param("code") String code);
+
+    @Query("SELECT e.code FROM Employee e WHERE e.id = :id")
+    Optional<String> findCodeById(@Param("id") Long id);
 
     boolean existsByCode(@Param("code") String code);
 

@@ -52,6 +52,8 @@ async function confirmedPayroll(){
         throw new Error("선택된 급여내역이 없습니다")
     }
 
+    if(!confirm(`${ids.length}건의 급여를 확정하시겠습니까?`)) return;
+
     const confirmedAt = new Date().toLocaleDateString("sv-SE");
 
     const requestData = {
@@ -83,6 +85,8 @@ async function cancelConfirmed(){
         throw new Error("선택된 급여내역이 없습니다")
     }
 
+    if(!confirm(`${ids.length}건의 급여 확정을 취소하시겠습니까?`)) return;
+
     const response = await fetch(`/api/payslip/cancel`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
@@ -99,24 +103,25 @@ async function cancelConfirmed(){
 }
 
 // 급여 지급 확정
-function confirmedPayment(){
+function confirmedPayment() {
     const ids = [...document.querySelectorAll(".payslip-checkbox:checked")]
         .map(checkbox => Number(checkbox.value));
 
-    if(ids.length === 0){
+    if (ids.length === 0) {
         throw new Error("선택된 급여내역이 없습니다")
     }
 
     openModal({
-        title: "급여 지급 확정",
-        fields: [
-            {name: "paymentDate", label: "급여지급일", type: "date"}
-        ], values: {
-            paymentDate: new Date().toLocaleDateString("sv-SE")
-        }, onSubmit: async data => {
-            await updatePaymentDate(data, ids);
-            await loadPayslipData();
-    }}
+            title: "급여 지급 확정",
+            fields: [
+                {name: "paymentDate", label: "급여지급일", type: "date"}
+            ], values: {
+                paymentDate: new Date().toLocaleDateString("sv-SE")
+            }, onSubmit: async data => {
+                await updatePaymentDate(data, ids);
+                await loadPayslipData();
+            }
+        }
     )
 }
 
@@ -140,9 +145,42 @@ async function updatePaymentDate(data, ids){
     alert(result.message);
 }
 
-function previewPayslip(id){
-    window.open(`/payslip-pdf/${id}`, "_self");
+
+// 선택된 급여 정보 pdf 출력
+async function printPayslipPdf(){
+    const ids = [...document.querySelectorAll(".payslip-checkbox:checked")]
+        .map(checkbox => Number(checkbox.value));
+
+    if(ids.length === 0){
+        throw new Error("선택된 급여내역이 없습니다")
+    }
+
+    const pdfWindow = window.open("", "_blank");
+
+    if(!pdfWindow){
+        throw new Error("팝업 차단을 해제해주세요")
+    }
+
+    const response = await fetch(`/api/payroll/pdf`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(ids)
+    });
+
+    if(!response.ok){
+        throw new Error("급여명세서 PDF 생성 실패");
+    }
+
+    const blob = await response.blob();
+    pdfWindow.location.href = URL.createObjectURL(blob);
 }
+
+
+// 급여명세서 미리보기
+function previewPayslip(id){
+    window.open(`/preview-payslip/${id}`, "_self");
+}
+
 
 document.addEventListener("DOMContentLoaded", async () => {
     const response = await fetch(`/api/dept`);

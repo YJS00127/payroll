@@ -1,43 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <title>급여 명세서</title>
-    <link href="/css/payslip-pdf.css" rel="stylesheet">
+    <meta charset="UTF-8" />
+    <title>급여 명세서 pdf 출력</title>
+    <link href="css/payslip-pdf.css" rel="stylesheet" />
 </head>
 <body>
-<div class="payslip">
-    <h1 id="yearMonth">0000년 0월 급여명세서</h1>
+
+<div th:each="data, stat : ${payslips}"
+     th:with="p=${data.payroll},
+              birth=${data.empBirth.toString()},
+              paymentDate=${p.paymentDate != null ? p.paymentDate.toString() : ''}"
+     class="payslip"
+     th:classappend="${stat.last} ? 'last' : ''">
+
+    <h1 class="yearMonth"
+        th:text="|${p.year}년 ${p.month}월 급여명세서|">
+    </h1>
+
     <table class="basic-info-num">
         <tr>
-            <th rowspan="2" class="info-title">기본정보</th>
+            <th class="info-title">기본정보</th>
             <td class="info-no">
                 <div>no</div>
-                <div id="empNo"></div>
+                <div th:text="${data.empId}"></div>
             </td>
         </tr>
     </table>
+
     <table class="basic-info">
         <tr>
             <th>귀속연월</th>
-            <td id="payslipYearMonth">0000년 00일</td>
+            <td th:text="|${p.year}년 ${#numbers.formatInteger(p.month, 2)}월|"></td>
+
             <th>지급일</th>
-            <td id="paymentDay">00일</td>
+            <td th:text="${paymentDate != '' ?
+                #strings.substring(paymentDate, 8, 10) + '일' : ''}"></td>
         </tr>
         <tr>
             <th>성명</th>
-            <td id="empName">000</td>
+            <td th:text="|${p.empName}(${data.deptName})|"></td>
+
             <th>생년월일</th>
-            <td id="empBirth">000000-0******</td>
+            <td th:with="birthYear=${#strings.substring(birth, 0, 4)},
+                         genderNum=${birthYear.compareTo('2000') lt 0
+                            ? (data.empGender == '남' ? '1' : '2')
+                            : (data.empGender == '남' ? '3' : '4')}"
+                th:text="|${#strings.replace(#strings.substring(birth, 2), '-', '')}-${genderNum}******|">
+            </td>
         </tr>
         <tr>
             <th>부서명</th>
-            <td id="deptName">0000</td>
+            <td th:text="${data.deptName}"></td>
+
             <th>직위</th>
-            <td id="empRank">00</td>
+            <td th:text="${data.empRank}"></td>
         </tr>
     </table>
-    <br>
+
+    <br />
+
+    <!-- 근로정보 -->
     <table class="work-info">
         <thead>
         <tr>
@@ -48,10 +71,23 @@
             <th>주차시간</th>
         </tr>
         </thead>
-        <tbody class="work-info-list"></tbody>
+
+        <tbody class="work-info-list">
+        <tr>
+            <td th:text="${data.workDays == 0 ? '' : data.workDays}"></td>
+            <td th:text="${data.weeklyHolidayDays == 0 ? '' : data.weeklyHolidayDays}"></td>
+            <td th:text="${data.totalWorkHour == 0 ? '' : data.totalWorkHour}"></td>
+            <td th:text="${data.deductionHour == 0 ? '' : data.deductionHour}"></td>
+            <td th:text="${data.weeklyHolidayHour == 0 ? '' : data.weeklyHolidayHour}"></td>
+        </tr>
+        </tbody>
     </table>
-    <br>
+
+    <br />
+
+    <!-- 지급내역 -->
     <span>지급내역</span>
+
     <table class="payment-info">
         <thead class="payment-head">
         <tr>
@@ -60,10 +96,60 @@
             <th colspan="5">산출식 또는 산출방법</th>
         </tr>
         </thead>
-        <tbody class="payment-list"></tbody>
+
+        <tbody class="payment-list">
+        <tr th:replace="~{::paymentRow(
+            '기본급', ${p.basicSalary}, '총 근로시간', '시급', '')}">
+        </tr>
+
+        <tr th:replace="~{::paymentRow(
+            '주차수당', ${p.weeklyHolidayPay}, '주차시간', '시급', '')}">
+        </tr>
+
+        <tr th:replace="~{::paymentRow(
+            '전월소급분', ${p.retroactivePay}, '', '', '')}">
+        </tr>
+
+        <tr th:replace="~{::paymentRow(
+            '공제금', ${p.deductionAmount}, '', '', '')}">
+        </tr>
+
+        <tr th:replace="~{::paymentRow(
+            '월차수당', ${p.monthlyLeavePay}, '미사용월차', '일급', '')}">
+        </tr>
+
+        <tr th:replace="~{::paymentRow(
+            '식대', ${p.dailyMealAllowance}, '일일 식대', '근로일수', '')}">
+        </tr>
+
+        <tr th:replace="~{::paymentRow(
+            '연장근로수당', ${p.overtimePay}, '연장근로시간', '시급', '1.5')}">
+        </tr>
+
+        <tr th:replace="~{::paymentRow(
+            '미지급수당', ${p.unpaidAllowance}, ${p.unpaidAllowanceReason}, '', '')}">
+        </tr>
+
+        <tr th:replace="~{::paymentRow(
+            '기타수당', ${p.otherAllowance}, '', '', '')}">
+        </tr>
+
+        <tr th:replace="~{::paymentRow(
+            '휴일근로수당', ${p.holidayWorkPay}, '휴일근로시간', '시급', '1.5')}">
+        </tr>
+
+        <tr th:replace="~{::paymentRow(
+            '지급합계', ${p.grossSalary}, '', '', '')}">
+        </tr>
+
+        </tbody>
     </table>
-    <br>
+
+    <br />
+
+    <!-- 공제내역 -->
     <span>공제내역</span>
+
     <table class="deduction-info">
         <thead class="deduction-head">
         <tr>
@@ -72,27 +158,159 @@
             <th colspan="3">산출식 또는 산출방법(공단 고지 금액)</th>
         </tr>
         </thead>
-        <tbody class="deduction-list"></tbody>
+
+        <tbody class="deduction-list">
+        <tr th:replace="~{::deductionRow(
+            '국민연금',
+            ${p.nationalPension},
+            ${data.pensionBase == 0 ? '계약직평균급여' : '기준소득월액'},
+            ${data.nationalPensionRate})}">
+        </tr>
+
+        <tr th:replace="~{::deductionRow(
+            '건강보험',
+            ${p.healthInsurance},
+            ${data.healthBase == 0 ? '급여합계' : '보수월액'},
+            ${data.healthInsuranceRate})}">
+        </tr>
+
+        <tr th:replace="~{::deductionRow(
+            '노인장기요양',
+            ${p.longTermCareInsurance},
+            '건강보험공제금',
+            ${data.longTermCareInsuranceRate})}">
+        </tr>
+
+        <tr th:replace="~{::deductionRow(
+            '고용보험',
+            ${p.employmentInsurance},
+            '급여합계',
+            ${data.employmentInsuranceRate})}">
+        </tr>
+
+        <tr th:replace="~{::deductionRow(
+            '건강보험정산',
+            ${p.healthInsuranceAdjustment},
+            ${p.healthInsuranceAdjustment != 0
+                ? '건강보험정산'
+                : (data.isRetirement ? '퇴직정산' : '')},
+            null)}">
+        </tr>
+
+        <tr th:replace="~{::deductionRow(
+            '요양보험정산',
+            ${p.longTermCareAdjustment},
+            ${p.longTermCareAdjustment != 0
+                ? '건강보험 정산'
+                : (data.isRetirement ? '퇴직정산' : '')},
+            ${p.longTermCareAdjustment != 0
+                ? data.longTermCareInsuranceRate : null})}">
+        </tr>
+
+        <tr th:replace="~{::deductionRow(
+            '퇴직정산소득세',
+            ${p.retirementIncomeTax},
+            '',
+            null)}">
+        </tr>
+
+        <tr th:replace="~{::deductionRow(
+            '퇴직정산주민세',
+            ${p.retirementLocalIncomeTax},
+            '퇴직정산소득세공제금',
+            ${data.localIncomeTaxRate})}">
+        </tr>
+
+        <tr th:replace="~{::deductionRow(
+            '소득세(사업소세)',
+            ${p.incomeTax},
+            '',
+            null)}">
+        </tr>
+
+        <tr th:replace="~{::deductionRow(
+            '주민세(사업소세)',
+            ${p.localIncomeTax},
+            '소득세공제금',
+            ${data.localIncomeTaxRate})}">
+        </tr>
+
+        <tr th:replace="~{::deductionRow(
+            '공제합계',
+            ${p.totalDeduction},
+            '',
+            null)}">
+        </tr>
+
+        </tbody>
     </table>
-    <br>
+    <br/>
     <div class="net-salary">
-        <span class="">실 지급액</span>
-        <span id="netSalary"></span>
+        <span>실 지급액</span>
+        <span class="netSalary"
+              th:text="${#numbers.formatInteger(p.netSalary, 1, 'COMMA')}">
+        </span>
     </div>
     <div class="payslip-footer">
         <div class="footer-top">
             <div>귀하의 노고에 감사드립니다.</div>
-            <div id="paymentDate">0000년 00월 00일</div>
+            <div th:text="${paymentDate != '' ?
+                #strings.substring(paymentDate, 0, 4) + '년 ' +
+                #strings.substring(paymentDate, 5, 7) + '월 ' +
+                #strings.substring(paymentDate, 8, 10) + '일' : ''}">
+            </div>
         </div>
-        <br>
+        <br />
         <div class="company-info">
             <div>XXXXXXXXX</div>
             <div>XXXXX</div>
         </div>
     </div>
 </div>
-<script src="/js/common.js"></script>
-<script src="/js/common/table.js"></script>
-<script src="/js/payslip-pdf.js"></script>
+
+<!-- 공통 지급내역 및 공제내역 행 -->
+<table th:remove="all">
+    <tbody>
+    <!--  지급내역 산출식  -->
+    <tr th:fragment="paymentRow(name, payment, leftDes, rightDes, rate)"
+        th:with="hasPayment=${payment != null and payment != 0},
+                 checkReason=${hasPayment and name != '미지급수당'}">
+
+        <td th:text="${name}"></td>
+
+        <td th:text="${hasPayment ?
+            #numbers.formatInteger(payment, 1, 'COMMA') : ''}"></td>
+
+        <td th:text="${hasPayment ? leftDes : ''}"></td>
+
+        <td th:text="${checkReason and !#strings.isEmpty(leftDes) ? 'x' : ''}"></td>
+
+        <td th:text="${checkReason ? rightDes : ''}"></td>
+
+        <td th:text="${checkReason and !#strings.isEmpty(rate) ? 'x' : ''}"></td>
+
+        <td th:text="${checkReason ? rate : ''}"></td>
+    </tr>
+
+    <!--  공제내역 산출식  -->
+    <tr th:fragment="deductionRow(name, deduction, leftDes, rate)"
+        th:with="hasDeduction=${deduction != null and deduction != 0}">
+
+        <td th:text="${name}"></td>
+
+        <td th:text="${hasDeduction ?
+            #numbers.formatInteger(deduction, 1, 'COMMA') : ''}"></td>
+
+        <td th:text="${hasDeduction ? leftDes : ''}"></td>
+
+        <td th:text="${hasDeduction and rate != null ? 'x' : ''}"></td>
+
+        <td th:text="${hasDeduction and rate != null ? rate + '%' : ''}"></td>
+
+    </tr>
+
+    </tbody>
+</table>
+
 </body>
 </html>

@@ -9,6 +9,7 @@ import lombok.Setter;
 import payroll.entity.Employee;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -28,7 +29,7 @@ public class EmpRequestDTO {
     @NotNull(message = "성별을 입력해주세요")
     private String gender;
     private String deleteYn;
-    private LocalDate createdAt;
+    private LocalDateTime createdAt;
     @NotNull(message = "시급을 입력해주세요")
     @Max(value=80000, message="시급을 다시 입력해주세요")
     @Min(value=0, message = "시급은 음수일 수 없습니다.")

@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @NoArgsConstructor
@@ -24,7 +25,7 @@ public class EmpUpdateRequestDTO {
     private LocalDate joiningDate;
     @NotNull(message = "성별을 입력해주세요")
     private String gender;
-    private LocalDate createdAt;
+    private LocalDateTime createdAt;
     private LocalDate retirementDate;
     @NotNull(message = "소정근로시간을 입력해주세요")
     private float contractDailyWorkHour;

@@ -33,4 +33,6 @@ public interface PayrollService {
     ResultDTO deleteSelectedPayroll(List<Long> ids);
 
     ResultDTO recalculation(List<Long> ids);
+
+    byte[] createPayslipPdf(List<Long> ids);
 }

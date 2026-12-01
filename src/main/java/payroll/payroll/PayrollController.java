@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -81,5 +82,18 @@ public class PayrollController {
     @PutMapping("/recalculation")
     public ResponseEntity<ResultDTO> recalculationPayroll(@RequestBody List<Long> ids){
         return ResponseEntity.ok(payrollService.recalculation(ids));
+    }
+
+    @PostMapping("/pdf")
+    public ResponseEntity<byte[]> createPayslipPdf(@RequestBody List<Long> ids){
+
+        byte[] pdf = payrollService.createPayslipPdf(ids);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"payslip.pdf\"")
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(pdf);
     }
 }

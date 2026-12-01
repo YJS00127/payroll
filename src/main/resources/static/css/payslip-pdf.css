@@ -1,17 +1,11 @@
-@font-face {
-    font-family: 'NanumMyeongjo';
-    src: url('../fonts/NanumMyeongjo-Regular.ttf');
-    font-weight: 400;
-}
-
-@font-face {
-    font-family: 'NanumMyeongjo';
-    src: url('../fonts/NanumMyeongjo-Bold.ttf');
-    font-weight: 700;
+@page {
+    size: A4 portrait;
+    margin: 10mm;
 }
 
 body {
     margin: 0;
+    padding: 0;
 }
 
 span {
@@ -20,9 +14,14 @@ span {
 
 .payslip {
     width: 190mm;
-    min-height: 277mm;
-    margin: 10mm auto;
+    margin: 0 auto;
     font-family: "NanumMyeongjo", serif;
+    font-size: 14px;
+    page-break-after: always;
+}
+
+.payslip.last {
+    page-break-after: auto;
 }
 
 table {
@@ -30,11 +29,10 @@ table {
     width: 100%;
 }
 
-th, td{
+th, td {
     border: 1px solid #4682B4;
     font-weight: normal;
-    padding-left: 8px;
-    padding-right: 8px;
+    padding: 2px 8px;
 }
 
 table tr > :first-child {
@@ -45,7 +43,7 @@ table tr > :last-child {
     border-right: none;
 }
 
-#yearMonth {
+.yearMonth {
     text-align: center;
 }
 
@@ -61,136 +59,104 @@ table tr > :last-child {
 .info-title {
     text-align: left;
     vertical-align: bottom;
+    font-weight: bold;
 }
 
-.info-no{
+.info-no {
     font-size: 14px;
     text-align: center;
     width: 7%;
 }
 
-.basic-info{
+.basic-info {
     text-align: center;
 }
 
-.basic-info tr > :nth-child(odd){
+.basic-info tr > :nth-child(odd) {
     width: 20%;
 }
 
-.work-info-list{
+.work-info-list, .work-info th, .payment-head th, .deduction-head th {
     text-align: center;
 }
 
-.work-info-list td{
+.work-info-list td {
     width: 20%;
-}
-
-.info-title{
-    font-weight: bold;
 }
 
 .basic-info tr:first-child th,
 .basic-info tr:first-child td,
-.work-info tr:first-child th{
+.work-info tr:first-child th {
     border-top: 2px solid black;
 }
 
 .basic-info tr:last-child th,
 .basic-info tr:last-child td,
-.work-info tr:last-child td{
+.work-info tr:last-child td {
     border-bottom: 2px solid black;
 }
 
-.payment-list td:nth-child(n+3){
-    border-left: none;
-    border-right: none;
-}
-
 .payment-info tr:last-child td,
-.deduction-info tr:last-child td{
+.deduction-info tr:last-child td {
     font-weight: bold;
     border-top: 2px solid black;
     border-bottom: 2px solid black;
 }
 
 .payment-info tr:last-child td:first-child,
-.deduction-info tr:last-child td:first-child{
+.deduction-info tr:last-child td:first-child {
     text-align: center;
 }
 
 .payment-head th,
-.deduction-head th{
+.deduction-head th {
     font-weight: bold;
     border-top: 2px solid black;
 }
 
-.deduction-info tr > :first-child{
-    border-left: none;
-}
-
-.deduction-info tr > :last-child{
-    border-right: none;
-}
-
-.deduction-list td:nth-child(n+3){
-    border-left: none;
-    border-right: none;
-}
-
 
 .payment-list td:nth-child(1),
-.deduction-list td:nth-child(1){
+.deduction-list td:nth-child(1) {
     width: 40%;
 }
 
 .payment-list td:nth-child(2),
-.deduction-list td:nth-child(2){
+.deduction-list td:nth-child(2) {
     width: 20%;
     text-align: right;
 }
 
-.payment-list td:nth-child(3),
-.deduction-list td:nth-child(3){
-    border-left: 1px solid black;
-    width: 20%;
+.payment-list td + td + td,
+.deduction-list td + td + td {
+    border-right: none;
     text-align: center;
 }
 
-#netSalary{
+.payment-list td + td + td + td,
+.deduction-list td + td + td + td {
+    border-left: none;
+}
+
+
+.netSalary {
     float: right;
 }
 
-.net-salary{
+.net-salary {
     border-bottom: 3px solid black;
 }
 
-.payslip-footer{
+.payslip-footer {
     clear: both;
     margin-top: 10px;
     text-align: center;
 }
 
-.footer-top{
+.footer-top {
     font-size: 17px;
 }
 
-.company-info{
+.company-info {
     font-weight: bold;
     font-size: 25px;
-}
-
-@page {
-    size: A4 portrait;
-    margin: 10mm;
-}
-
-@media print {
-    html, body {
-        margin: 0;
-        padding: 0;
-    }
-
-    body {
-        zoom: 0.9;
-    }
 }

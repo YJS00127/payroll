@@ -55,8 +55,13 @@ public class ViewController {
         return "payslip";
     }
 
-    @GetMapping("/payslip-pdf/{id}")
+    @GetMapping("/preview-payslip/{id}")
     public String payslipPdf() {
-        return "payslip-pdf";
+        return "preview-payslip";
     }
+
+//    @GetMapping("/login")
+//    public String login() {
+//        return "login";
+//    }
 }

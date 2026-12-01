@@ -78,7 +78,7 @@ async function loadPayslipData(id){
             data.pensionBase===0 ? "계약직평균급여" : "기준소득월액",
             data.nationalPensionRate),
         createDeduction("건강보험", payrollData.healthInsurance,
-            data.healthBase===0 ? "급여합계" : "보수총액",
+            data.healthBase===0 ? "급여합계" : "보수월액",
             data.healthInsuranceRate),
         createDeduction("노인장기요양", payrollData.longTermCareInsurance, "건강보험공제금", data.longTermCareInsuranceRate),
         createDeduction("고용보험", payrollData.employmentInsurance, "급여합계", data.employmentInsuranceRate),
@@ -106,7 +106,8 @@ async function loadPayslipData(id){
     document.getElementById("netSalary").innerText = payrollData.netSalary.toLocaleString("ko-KR");
 
     document.getElementById("paymentDate").innerText =
-        `${payrollData.paymentDate.split("-")[0]}년 ${payrollData.paymentDate.split("-")[1]}월 ${payrollData.paymentDate.split("-")[2]}일`
+        payrollData.paymentDate ?
+        `${payrollData.paymentDate.split("-")[0]}년 ${payrollData.paymentDate.split("-")[1]}월 ${payrollData.paymentDate.split("-")[2]}일` : "";
 }
 
 function getNumByGender(birth, gender){

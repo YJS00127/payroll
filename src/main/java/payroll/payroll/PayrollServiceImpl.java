@@ -18,6 +18,7 @@ import payroll.common.dto.ResultDTO;
 import payroll.common.excel.ExcelRow;
 import payroll.common.excel.ExcelService;
 import payroll.common.excel.ExcelValidator;
+import payroll.common.pdf.PdfService;
 import payroll.entity.*;
 import payroll.holiday.HolidayService;
 import payroll.payroll.dto.*;
@@ -32,6 +33,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -48,6 +50,7 @@ public class PayrollServiceImpl implements PayrollService {
     private final HolidayService holidayService;
     private final ExcelService excelService;
     private final ExcelValidator excelValidator;
+    private final PdfService pdfService;
 
     @Override
     public Page<PayrollResponseDTO> findPayroll(PayrollSearchDTO searchDTO,
@@ -78,6 +81,10 @@ public class PayrollServiceImpl implements PayrollService {
     public PayslipPDFResponseDTO findPayslipDataById(Long id) {
         PayrollHistory payroll = payrollHistoryRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 정보입니다"));
+
+        if("Y".equals(payroll.getDeleteYn())) {
+            throw new IllegalArgumentException("삭제된 급여 내역은 출력할 수 없습니다");
+        }
 
         Employee emp = employeeRepository.findById(payroll.getEmpId())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
@@ -291,25 +298,42 @@ public class PayrollServiceImpl implements PayrollService {
                 throw new IllegalArgumentException("확정되거나 지급된 급여는 재집계 할 수 없습니다");
             }
 
-            Employee emp = employeeRepository.findById(payroll.getEmpId())
+            String empCode = employeeRepository.findCodeById(payroll.getEmpId())
                     .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
             PayrollRequestDTO requestDTO = new PayrollRequestDTO();
 
-            requestDTO.setEmpCode(emp.getCode());
-            requestDTO.setYear(requestDTO.getYear());
-            requestDTO.setMonth(requestDTO.getMonth());
-            requestDTO.setRetroactivePay(requestDTO.getRetroactivePay());
-            requestDTO.setUnpaidAllowance(requestDTO.getUnpaidAllowance());
-            requestDTO.setUnpaidAllowanceReason(requestDTO.getUnpaidAllowanceReason());
-            requestDTO.setDailyMealAllowance(requestDTO.getDailyMealAllowance());
-            requestDTO.setOtherAllowance(requestDTO.getOtherAllowance());
-            requestDTO.setRetirementIncomeTax(requestDTO.getRetirementIncomeTax());
-            requestDTO.setIncomeTax(requestDTO.getIncomeTax());
+            requestDTO.setEmpCode(empCode);
+            requestDTO.setYear(payroll.getYear());
+            requestDTO.setMonth(payroll.getMonth());
+            requestDTO.setRetroactivePay(payroll.getRetroactivePay());
+            requestDTO.setUnpaidAllowance(payroll.getUnpaidAllowance());
+            requestDTO.setUnpaidAllowanceReason(payroll.getUnpaidAllowanceReason());
+            requestDTO.setDailyMealAllowance(payroll.getDailyMealAllowance());
+            requestDTO.setOtherAllowance(payroll.getOtherAllowance());
+            requestDTO.setRetirementIncomeTax(payroll.getRetirementIncomeTax());
+            requestDTO.setIncomeTax(payroll.getIncomeTax());
 
             updatePayroll(requestDTO, id);
         }
         return new ResultDTO("success", "급여 " + ids.size() + "건 재집계 완료");
+    }
+
+    @Override
+    @Transactional
+    public byte[] createPayslipPdf(List<Long> ids){
+        if(ids == null || ids.isEmpty()){
+            throw new IllegalArgumentException("선택된 급여내역이 없습니다");
+        }
+
+        List<PayslipPDFResponseDTO> payslips = ids.stream()
+                .distinct()
+                .map(this::findPayslipDataById)
+                .toList();
+
+        Map<String, Object> data = Map.of("payslips", payslips);
+
+        return pdfService.createPdf("payslip-pdf", data);
     }
 
 

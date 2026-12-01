@@ -79,7 +79,13 @@ public class PayslipServiceImpl implements PayslipService{
     public ResultDTO deleteConfirmedAt(List<Long> ids){
         List<PayrollHistory> payrollHistories = payrollHistoryRepository.findByIds(ids);
 
-        payrollHistories.forEach(PayrollHistory::cancelConfirmedAt);
+
+        payrollHistories.forEach(payroll -> {
+            if(payroll.getPaymentDate() != null){
+                throw new IllegalArgumentException("이미 지급된 급여 내역이 존재합니다");
+            }
+            payroll.cancelConfirmedAt();
+        });
 
         return new ResultDTO("success", "급여 확정 취소");
     }

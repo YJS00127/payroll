@@ -29,7 +29,7 @@ public class PayslipController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PayslipPDFResponseDTO> findPayslipDataById(@PathVariable Long id){
+    public ResponseEntity<PayslipPDFResponseDTO> getPayslipDataById(@PathVariable Long id){
         return ResponseEntity.ok(payrollService.findPayslipDataById(id));
     }
 

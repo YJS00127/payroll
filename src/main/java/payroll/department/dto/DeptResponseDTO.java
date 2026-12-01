@@ -2,6 +2,7 @@ package payroll.department.dto;
 
 import java.lang.String;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,7 +15,7 @@ public class DeptResponseDTO {
     private String name;
     private String code;
     private String deleteYn;
-    private LocalDate createdAt;
+    private LocalDateTime createdAt;
     private LocalDate createdDeptDate;
 
     public DeptResponseDTO(Department department){
