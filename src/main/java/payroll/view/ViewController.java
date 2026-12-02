@@ -1,10 +1,15 @@
 package payroll.view;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import payroll.repository.UserRepository;
 
 @Controller
+@RequiredArgsConstructor
 public class ViewController {
+    private final UserRepository userRepository;
+
     @GetMapping
     public String toEmp() {
         return "emp";
@@ -60,8 +65,20 @@ public class ViewController {
         return "preview-payslip";
     }
 
-//    @GetMapping("/login")
-//    public String login() {
-//        return "login";
-//    }
+    @GetMapping("/login")
+    public String login() {
+        if(userRepository.count() == 0){
+            return "redirect:/setup";
+        }
+        return "login";
+    }
+
+    @GetMapping("/setup")
+    public String setup() {
+        if(userRepository.count() > 0){
+            return "redirect:/login";
+        }
+
+        return "setup";
+    }
 }

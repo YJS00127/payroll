@@ -68,4 +68,22 @@ public class User {
         this.password = password;
         this.role = role;
     }
+
+    public void loginFail(){
+        this.loginFailCount++;
+
+        if(loginFailCount == 5){
+            this.lockedUntil = LocalDateTime.now().plusMinutes(10);
+        } else if(loginFailCount == 10){
+            this.lockedUntil = LocalDateTime.now().plusMinutes(30);
+        } else{
+            this.lockedUntil = null;
+        }
+    }
+
+    public void loginSuccess(){
+        this.loginFailCount = 0;
+        this.lockedUntil = null;
+        this.lastLoginAt = LocalDateTime.now();
+    }
 }
