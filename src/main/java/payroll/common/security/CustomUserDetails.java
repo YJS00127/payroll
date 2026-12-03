@@ -44,17 +44,9 @@ public class CustomUserDetails implements UserDetails, CredentialsContainer {
 
     @Override
     public boolean isAccountNonLocked() {
-        if (loginFailCount >= 15) {
-            return false;
-        }
-
-        return lockedUntil == null ||
-                !LocalDateTime.now().isBefore(lockedUntil);
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return "N".equals(deleteYn);
+        return loginFailCount < 15
+                && (lockedUntil == null
+                || !lockedUntil.isAfter(LocalDateTime.now()));
     }
 
     @Override

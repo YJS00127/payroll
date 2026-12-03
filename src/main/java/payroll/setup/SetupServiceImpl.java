@@ -16,7 +16,7 @@ public class SetupServiceImpl implements SetupService{
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public synchronized ResultDTO saveUser(SetupRequestDTO requestDTO){
+    public synchronized ResultDTO saveFirstUser(SetupRequestDTO requestDTO){
         if(userRepository.count()>0){
             throw new IllegalArgumentException("최초 관리자 계정이 이미 등록되어 있습니다");
         }

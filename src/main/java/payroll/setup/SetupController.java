@@ -18,6 +18,6 @@ public class SetupController {
 
     @PostMapping
     public ResponseEntity<ResultDTO> saveUser(@Valid @RequestBody SetupRequestDTO requestDTO){
-        return ResponseEntity.ok(setupService.saveUser(requestDTO));
+        return ResponseEntity.ok(setupService.saveFirstUser(requestDTO));
     }
 }

@@ -1,12 +1,15 @@
 package payroll.entity;
 
 import jakarta.persistence.*;
+import lombok.Builder;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Comment;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "login_history")
+@NoArgsConstructor
 public class LoginHistory {
 
     @Id
@@ -14,23 +17,28 @@ public class LoginHistory {
     @SequenceGenerator(name = "login_history_seq", sequenceName = "login_history_seq", allocationSize = 1)
     private Long id;
 
-    @Comment("사용자 row id")
+    @Comment("사용자 아이디")
     @Column(name = "user_id")
-    private Long userId;
-
-    @Comment("로그인 시도된 사용자 아이디")
-    @Column(name = "attempted_user_id")
-    private Long attemptedUserId;
+    private String userId;
 
     @Comment("로그인 결과")
     @Column(name = "login_result")
     private String loginResult;
 
-    @Comment("실패 이유")
+    @Comment("실패 사유")
     @Column(name = "fail_reason")
     private String failReason;
 
-    @Comment("attemptedAt")
-    @Column(name = "실패 시각")
-    private LocalDateTime attemptedAt;
+    @Comment("로그인 시도 시각")
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @Builder
+    public LoginHistory(String userId, String loginResult,
+                        String failReason, LocalDateTime createdAt) {
+        this.userId = userId;
+        this.loginResult = loginResult;
+        this.failReason = failReason;
+        this.createdAt = createdAt;
+    }
 }

@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +29,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class EmployeeServiceImpl implements EmployeeService{
@@ -166,6 +168,7 @@ public class EmployeeServiceImpl implements EmployeeService{
 
         if(employees.size() != Set.copyOf(ids).size()
         || employees.stream().allMatch(emp -> emp.getDeleteYn().equals("Y"))){
+            log.warn("조회된 사원 수와 선택된 사원 수가 맞지 않음");
             throw new IllegalArgumentException("존재하지 않는 사원이 포함되어있습니다");
         }
 

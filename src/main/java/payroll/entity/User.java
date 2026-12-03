@@ -69,16 +69,15 @@ public class User {
         this.role = role;
     }
 
-    public void loginFail(){
-        this.loginFailCount++;
+    public void update(String userName, String userId, String password, UserRole role){
+        this.userName = userName;
+        this.userId = userId;
+        this.password = password;
+        this.role = role;
+    }
 
-        if(loginFailCount == 5){
-            this.lockedUntil = LocalDateTime.now().plusMinutes(10);
-        } else if(loginFailCount == 10){
-            this.lockedUntil = LocalDateTime.now().plusMinutes(30);
-        } else{
-            this.lockedUntil = null;
-        }
+    public void delete(){
+        this.deleteYn = "Y";
     }
 
     public void loginSuccess(){
@@ -86,4 +85,30 @@ public class User {
         this.lockedUntil = null;
         this.lastLoginAt = LocalDateTime.now();
     }
+
+    public void loginFailure() {
+        this.loginFailCount++;
+
+        if (this.loginFailCount == 5) {
+            this.lockedUntil = LocalDateTime.now().plusMinutes(5);
+
+        } else if (this.loginFailCount == 10) {
+            this.lockedUntil = LocalDateTime.now().plusMinutes(10);
+
+        } else if (this.loginFailCount >= 15) {
+            this.lockedUntil = null;
+        }
+    }
+
+    public boolean isLocked() {
+        return this.loginFailCount >= 15
+                || (this.lockedUntil != null
+                && this.lockedUntil.isAfter(LocalDateTime.now()));
+    }
+
+    public void unlockedAccount() {
+        this.loginFailCount = 0;
+        this.lockedUntil = null;
+    }
+
 }

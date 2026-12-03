@@ -1,3 +1,9 @@
+const loginErrorMessage = document.getElementById("loginErrorMessage").value;
+
+if(loginErrorMessage){
+    alert(loginErrorMessage);
+}
+
 document.getElementById("loginForm")
     .addEventListener("submit", async event => {
         event.preventDefault();
