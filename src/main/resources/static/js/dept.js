@@ -47,7 +47,7 @@ function addDept() {
 }
 
 async function saveDept(data){
-    const response = await fetch(`/api/dept`, {
+    const response = await csrfFetch(`/api/dept`, {
         method: "POST",
         headers: {"Content-Type" : "application/json"},
         body: JSON.stringify(data)
@@ -85,7 +85,7 @@ async function editDept(dept){
 }
 
 async function updateDept(id, data){
-    const res = await fetch(`/api/dept/${id}`, {
+    const res = await csrfFetch(`/api/dept/${id}`, {
         method: "PUT",
         headers: {"Content-Type" : "application/json"},
         body: JSON.stringify(data)
@@ -102,7 +102,7 @@ async function updateDept(id, data){
 async function delDept(id){
     if(!confirm("해당 부서를 삭제하시겠습니까?")) return;
 
-    const response = await fetch(`/api/dept/${id}`, {
+    const response = await csrfFetch(`/api/dept/${id}`, {
         method: "DELETE"
     })
     const result = await response.json();
@@ -127,7 +127,7 @@ async function delSelectedDept(){
         return;
     }
 
-    const response = await fetch(`/api/depts`, {
+    const response = await csrfFetch(`/api/depts`, {
         method: "DELETE",
         headers: {"Content-Type" : "application/json"},
         body: JSON.stringify(ids)

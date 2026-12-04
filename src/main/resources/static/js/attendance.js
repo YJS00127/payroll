@@ -81,7 +81,7 @@ async function uploadAttendanceExcelData(file){
     const formData = new FormData();
     formData.append("file", file);
 
-    const response = await fetch(`/api/attendance/excel`, {
+    const response = await csrfFetch(`/api/attendance/excel`, {
         method: "POST",
         body: formData
     })
@@ -159,13 +159,14 @@ async function addAttendance(){
                 ...data,
                 checkIn: data.checkIn || null,
                 checkOut: data.checkOut || null
-            })
+            });
+            await loadAttendanceData();
         }
     })
 }
 
 async function saveAttendance(data){
-    const response = await fetch(`/api/attendance`, {
+    const response = await csrfFetch(`/api/attendance`, {
         method: "POST",
         headers: {"Content-Type" : "application/json"},
         body: JSON.stringify(data)
@@ -176,7 +177,6 @@ async function saveAttendance(data){
         throw new Error(result.message)
     }
     alert(result.message);
-    await loadAttendanceData();
 }
 
 // 근태 수정
@@ -211,7 +211,7 @@ async function editAttendance(attendance){
 }
 
 async function updateAttendance(id, data, empCode){
-    const res = await fetch(`/api/attendance/${id}`, {
+    const res = await csrfFetch(`/api/attendance/${id}`, {
         method: "PUT",
         headers: {"Content-Type" : "application/json"},
         body: JSON.stringify({
@@ -232,7 +232,7 @@ async function updateAttendance(id, data, empCode){
 async function delAttendance(id){
     if(!confirm("해당 근태를 삭제하시겠습니까?")) return;
 
-    const response = await fetch(`/api/attendance/${id}`, {
+    const response = await csrfFetch(`/api/attendance/${id}`, {
         method: "DELETE"
     });
     const result = await response.json();
@@ -253,7 +253,7 @@ async function delSelectedAttendance(){
         return
     }
 
-    const response = await fetch(`/api/attendances`, {
+    const response = await csrfFetch(`/api/attendances`, {
         method: "DELETE",
         headers: {"Content-Type" : "application/json"},
         body: JSON.stringify(ids)
@@ -293,4 +293,4 @@ document.addEventListener("DOMContentLoaded", async () => {
     ], params => {
         loadAttendanceData(0, params);
     });
-});
+})

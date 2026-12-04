@@ -1,15 +1,16 @@
 package payroll.user;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import payroll.common.dto.ResultDTO;
-import payroll.user.dto.UserRequestDTO;
-import payroll.user.dto.UserResponseDTO;
-import payroll.user.dto.UserSearchDTO;
+import payroll.common.security.CustomUserDetails;
+import payroll.user.dto.*;
 
 import java.util.List;
 
@@ -31,14 +32,13 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<ResultDTO> insertUser(@RequestBody UserRequestDTO requestDTO){
+    public ResponseEntity<ResultDTO> insertUser(@RequestBody @Valid UserRequestDTO requestDTO){
         return ResponseEntity.ok(userService.createUser(requestDTO));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<ResultDTO> updateUser(@RequestBody UserRequestDTO requestDTO,
-                                                @PathVariable Long id){
-        return ResponseEntity.ok(userService.updateUser(requestDTO, id));
+    @PutMapping("/resetPw/{id}")
+    public ResponseEntity<ResultDTO> resetPw(@PathVariable Long id){
+        return ResponseEntity.ok(userService.resetUserPw(id));
     }
 
     @DeleteMapping("/{id}")
@@ -49,5 +49,29 @@ public class UserController {
     @DeleteMapping
     public ResponseEntity<ResultDTO> deleteSelectedUser(@RequestBody List<Long> ids){
         return ResponseEntity.ok(userService.deleteSelectedUser(ids));
+    }
+
+    @PutMapping("/unlock")
+    public ResponseEntity<ResultDTO> unlockUser(@RequestBody List<Long> ids){
+        return ResponseEntity.ok(userService.unlockedSelectedUser(ids));
+    }
+
+    @GetMapping("/account")
+    public ResponseEntity<UserResponseDTO> findMyAccount(@AuthenticationPrincipal CustomUserDetails userDetails){
+        String userId = userDetails.getUsername();
+
+        return ResponseEntity.ok(userService.findMyAccount(userId));
+    }
+
+    @PutMapping("/account/name")
+    public ResponseEntity<ResultDTO> updateUserName(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                                    @RequestBody @Valid AccountRequestDTO requestDTO){
+        return ResponseEntity.ok(userService.updateUserName(userDetails.getUsername(), requestDTO));
+    }
+
+    @PutMapping("/account/password")
+    public ResponseEntity<ResultDTO> updatePassword(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                                    @RequestBody @Valid PasswordRequestDTO requestDTO){
+        return ResponseEntity.ok(userService.updatePassword(userDetails.getUsername(), requestDTO));
     }
 }

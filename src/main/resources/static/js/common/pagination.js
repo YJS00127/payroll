@@ -11,6 +11,8 @@ function createPagination(pageData, onPageChange) {
     const currentPage = pageData.number;
     const totalPages = pageData.totalPages;
     const pageGroupSize = 10;
+    const currentPageGroup = Math.floor(currentPage/pageGroupSize);
+    const totalPageGroup = Math.floor(totalPages/pageGroupSize);
 
     if(totalPages === 1) return;
 
@@ -35,13 +37,13 @@ function createPagination(pageData, onPageChange) {
         pagination.appendChild(button);
     }
 
-    addButton("<", startPage -1, startPage === 0);
-    addButton("이전", currentPage - 1, currentPage === 0);
+    addButton("<<",   Math.max(0, startPage - pageGroupSize), currentPage === 0);
+    addButton("<", currentPage - 1, currentPage === 0);
 
     for(let i = startPage; i < endPage; i++){
         addButton(i + 1, i, false, i === currentPage);
     }
 
-    addButton("다음", currentPage + 1, currentPage === (totalPages -1));
-    addButton(">", endPage, endPage >= totalPages);
+    addButton(">", currentPage + 1, currentPage === (totalPages -1));
+    addButton(">>",  Math.min(endPage, totalPages - 1), currentPage === totalPages-1);
 }

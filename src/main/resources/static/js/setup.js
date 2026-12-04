@@ -14,20 +14,9 @@ async function setupBtn(){
 }
 
 async function saveUser(data){
-    const csrfResponse = await fetch(`/api/csrf`);
-
-    if(!csrfResponse.ok){
-        throw new Error("CSRF 토큰 조회에 실패했습니다");
-    }
-
-    const csrf = await csrfResponse.json();
-
-    const response = await fetch(`/api/setup`, {
+    const response = await csrfFetch(`/api/setup`, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            [csrf.headerName]: csrf.token
-        },
+        headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data)
     })
     const result = response.json();

@@ -59,7 +59,7 @@ async function uploadPayrollExcelData(file){
     const formData = new FormData();
     formData.append("file", file);
 
-    const response = await fetch(`/api/payroll/excel`, {
+    const response = await csrfFetch(`/api/payroll/excel`, {
         method: "POST",
         body: formData
     })
@@ -76,7 +76,7 @@ async function recalculation() {
     const ids = [...document.querySelectorAll(".payroll-checkbox:checked")]
         .map(checkbox => Number(checkbox.value));
 
-    const response = await fetch(`/api/payroll/recalculation`, {
+    const response = await csrfFetch(`/api/payroll/recalculation`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(ids)
@@ -113,7 +113,7 @@ function addPayroll(){
 }
 
 async function savePayroll(data){
-    const response = await fetch(`/api/payroll`, {
+    const response = await csrfFetch(`/api/payroll`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data)
@@ -155,7 +155,7 @@ async function editPayroll(payroll){
 }
 
 async function updatePayroll(id, data){
-    const response = await fetch(`/api/payroll/${id}`, {
+    const response = await csrfFetch(`/api/payroll/${id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data)
@@ -172,7 +172,7 @@ async function updatePayroll(id, data){
 async function delPayroll(id){
     if(!confirm("해당 급여 정보를 삭제하시겠습니까?")) return;
 
-    const response = await fetch(`/api/payroll/${id}`, {
+    const response = await csrfFetch(`/api/payroll/${id}`, {
         method: "DELETE"
     })
     const result = await response.json();
@@ -195,7 +195,7 @@ async function delSelectedPayroll(){
         throw new Error("삭제할 급여 정보를 선택해주세요");
     }
 
-    const response = await fetch(`/api/payroll`, {
+    const response = await csrfFetch(`/api/payroll`, {
         method: "DELETE",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(ids)

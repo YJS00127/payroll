@@ -17,9 +17,7 @@ import payroll.entity.LoginHistory;
 import payroll.entity.User;
 import payroll.repository.LoginHistoryRepository;
 import payroll.repository.UserRepository;
-import payroll.user.dto.UserRequestDTO;
-import payroll.user.dto.UserResponseDTO;
-import payroll.user.dto.UserSearchDTO;
+import payroll.user.dto.*;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -52,7 +50,7 @@ public class UserServiceImpl implements UserService{
 
     @Override
     public ResultDTO createUser(UserRequestDTO requestDTO){
-        if(userRepository.existsByUserId()){
+        if(userRepository.existsByUserId(requestDTO.getUserId())){
             throw new EntityExistsException("이미 존재하는 아이디입니다");
         }
 
@@ -74,19 +72,13 @@ public class UserServiceImpl implements UserService{
 
     @Override
     @Transactional
-    public ResultDTO updateUser(UserRequestDTO requestDTO, Long id){
-        if(!requestDTO.getPassword().equals(requestDTO.getPasswordConfirm())){
-            log.warn("비밀번호 불일치");
-            throw new IllegalArgumentException("비밀번호가 일치하지 않습니다");
-        }
-
+    public ResultDTO resetUserPw(Long id){
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사용자입니다"));
 
-        user.update(requestDTO.getUserName(), requestDTO.getUserId(),
-                passwordEncoder.encode(requestDTO.getPassword()), requestDTO.getRole());
+        user.resetPw(passwordEncoder.encode(user.getUserId()));
 
-        return new ResultDTO("success", requestDTO.getUserId() + " 수정 완료");
+        return new ResultDTO("success", user.getUserId() + " 비밀번호 초기화 완료");
     }
 
     @Override
@@ -106,7 +98,7 @@ public class UserServiceImpl implements UserService{
         List<User> users = userRepository.findAllById(ids);
 
         if(users.size() != Set.copyOf(ids).size()){
-            log.warn("조회된 사용자 수와 선택된 사용자 수가 맞지 않음");
+            log.warn("(일괄 삭제) 조회된 사용자 수와 선택된 사용자 수가 맞지 않음");
             throw new IllegalArgumentException("존재하지 않는 사용자가 포함되어 있습니다");
         }
 
@@ -116,13 +108,24 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
-    public ResultDTO unlockedAccount(Long id){
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사용자입니다"));
+    @Transactional
+    public ResultDTO unlockedSelectedUser(List<Long> ids){
+        List<User> users = userRepository.findAllById(ids);
 
-        user.unlockedAccount();
+        if(users.size() != Set.copyOf(ids).size()){
+            log.warn("(잠금 해제) 조회된 사용자 수와 선택된 사용자 수가 맞지 않음");
+            throw new IllegalArgumentException("존재하지 않는 사용자가 포함되어 있습니다");
+        }
 
-        return new ResultDTO("success", user.getUserId() + " 잠금 해제 완료");
+        for(User user: users){
+            if(user.getLockedUntil() != null){
+                user.unlockedAccount();
+            } else {
+                throw new IllegalArgumentException("잠금 상태가 아닌 사용자가 포함되어있습니다");
+            }
+        }
+
+        return new ResultDTO("success", "사용자 " + users.size() + "명 잠금 해제 완료");
     }
 
     @Override
@@ -162,6 +165,53 @@ public class UserServiceImpl implements UserService{
         }
 
         saveLoginHistory(userId, failReason);
+    }
+
+    @Override
+    @Transactional
+    public UserResponseDTO findMyAccount(String userId){
+        User user = userRepository.findByUserIdAndDeleteYn(userId, "N")
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사용자입니다"));
+
+        return new UserResponseDTO(user);
+    }
+
+    @Override
+    @Transactional
+    public ResultDTO updateUserName(String userId, AccountRequestDTO requestDTO){
+        User user = userRepository.findByUserIdAndDeleteYn(userId, "N")
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사용자입니다"));
+
+        if(user.getUserName().equals(requestDTO.getUserName())){
+            throw new IllegalArgumentException("변경된 정보가 없습니다");
+        }
+
+        user.updateUserName(requestDTO.getUserName());
+
+        return new ResultDTO("success", "사용자 이름 변경 완료");
+    }
+
+    @Override
+    @Transactional
+    public ResultDTO updatePassword(String userId, PasswordRequestDTO requestDTO){
+        User user = userRepository.findByUserIdAndDeleteYn(userId, "N")
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사용자입니다"));
+
+        if(!passwordEncoder.matches(requestDTO.getCurrentPassword(), user.getPassword())){
+            throw new IllegalArgumentException("현재 비밀번호가 일치하지 않습니다");
+        }
+
+        if(!requestDTO.getNewPassword().equals(requestDTO.getNewPasswordConfirm())){
+            throw new IllegalArgumentException("새 비밀번호가 일치하지 않습니다");
+        }
+
+        if(passwordEncoder.matches(requestDTO.getCurrentPassword(), passwordEncoder.encode(requestDTO.getNewPassword()))){
+            throw new IllegalArgumentException("기존 비밀번호와 동일한 비밀번호입니다");
+        }
+
+        user.updatePassword(passwordEncoder.encode(requestDTO.getNewPassword()));
+
+        return new ResultDTO("success", "비밀번호 변경 완료");
     }
 
     private Specification<User> createSpec(UserSearchDTO searchDTO){

@@ -81,4 +81,9 @@ public class ViewController {
 
         return "setup";
     }
+
+    @GetMapping("/user")
+    public String user() {
+        return "/user";
+    }
 }

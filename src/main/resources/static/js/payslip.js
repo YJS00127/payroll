@@ -61,7 +61,7 @@ async function confirmedPayroll(){
         date: confirmedAt
     }
 
-    const response = await fetch(`/api/payslip/confirm`, {
+    const response = await csrfFetch(`/api/payslip/confirm`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(requestData)
@@ -87,7 +87,7 @@ async function cancelConfirmed(){
 
     if(!confirm(`${ids.length}건의 급여 확정을 취소하시겠습니까?`)) return;
 
-    const response = await fetch(`/api/payslip/cancel`, {
+    const response = await csrfFetch(`/api/payslip/cancel`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(ids)
@@ -131,7 +131,7 @@ async function updatePaymentDate(data, ids){
         date: data.paymentDate
     }
 
-    const response = await fetch(`/api/payslip/payment`, {
+    const response = await csrfFetch(`/api/payslip/payment`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(requestData)
@@ -161,7 +161,7 @@ async function printPayslipPdf(){
         throw new Error("팝업 차단을 해제해주세요")
     }
 
-    const response = await fetch(`/api/payroll/pdf`, {
+    const response = await csrfFetch(`/api/payroll/pdf`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(ids)

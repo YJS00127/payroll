@@ -56,7 +56,7 @@ async function uploadLeaveUsageExcelData(file){
     const formData = new FormData();
     formData.append("file", file);
 
-    const response = await fetch(`/api/leave-usage/excel`, {
+    const response = await csrfFetch(`/api/leave-usage/excel`, {
         method: "POST",
         body: formData
     })
@@ -113,7 +113,7 @@ async function addLeaveUsage(){
 }
 
 async function saveLeaveUsage(data){
-    const response = await fetch(`/api/leave-usage`,{
+    const response = await csrfFetch(`/api/leave-usage`,{
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data)
@@ -157,7 +157,7 @@ async function editLeaveUsage(leaveUsage){
 }
 
 async function updateLeaveUsage(id, data){
-    const response = await fetch(`/api/leave-usage/${id}`, {
+    const response = await csrfFetch(`/api/leave-usage/${id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data)
@@ -174,7 +174,7 @@ async function updateLeaveUsage(id, data){
 async function delLeaveUsage(id){
     if(!confirm("해당 휴가를 삭제하시겠습니까?")) return;
 
-    const response = await fetch(`/api/leave-usage/${id}`, {
+    const response = await csrfFetch(`/api/leave-usage/${id}`, {
         method: "DELETE"
     });
     const result = await response.json();
@@ -198,7 +198,7 @@ async function delSelectedLeaveUsage(){
         return
     }
 
-    const response = await fetch(`/api/delete`, {
+    const response = await csrfFetch(`/api/delete`, {
         method: "DELETE",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(ids)
@@ -268,7 +268,7 @@ async function uploadLeaveRecordExcelData(file){
     const formData = new FormData();
     formData.append("file", file);
 
-    const response = await fetch(`/api/leave-record/excel`, {
+    const response = await csrfFetch(`/api/leave-record/excel`, {
         method: "POST",
         body: formData
     })
@@ -298,7 +298,7 @@ async function addLeaveRecord(){
 }
 
 async function saveLeaveRecord(data){
-    const response = await fetch(`/api/leave-record`, {
+    const response = await csrfFetch(`/api/leave-record`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data)
@@ -339,7 +339,7 @@ async function editLeaveRecord(leaveRecord){
 }
 
 async function updateLeaveRecord(id, data){
-    const response = await fetch(`/api/leave-record/${id}`, {
+    const response = await csrfFetch(`/api/leave-record/${id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data)
@@ -356,7 +356,7 @@ async function updateLeaveRecord(id, data){
 async function delLeaveRecord(id){
     if(!confirm("해당 휴가 정보를 삭제하시겠습니까?")) return;
 
-    const response = await fetch(`/api/leave-record/${id}`, {
+    const response = await csrfFetch(`/api/leave-record/${id}`, {
         method: "DELETE"
     });
     const result = await response.json();
@@ -380,7 +380,7 @@ async function delSelectedLeaveRecord(){
         return
     }
 
-    const response = await fetch(`/api/leave-record`, {
+    const response = await csrfFetch(`/api/leave-record`, {
         method: "DELETE",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(ids)

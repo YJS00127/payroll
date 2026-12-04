@@ -5,7 +5,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Comment;
-import payroll.leave.dto.LeaveRequestDTO;
 import payroll.leave.dto.LeaveUpdateRequestDTO;
 
 @Getter

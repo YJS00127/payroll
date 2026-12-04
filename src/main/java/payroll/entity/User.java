@@ -80,6 +80,10 @@ public class User {
         this.deleteYn = "Y";
     }
 
+    public void resetPw(String password){
+        this.password = password;
+    }
+
     public void loginSuccess(){
         this.loginFailCount = 0;
         this.lockedUntil = null;
@@ -109,6 +113,14 @@ public class User {
     public void unlockedAccount() {
         this.loginFailCount = 0;
         this.lockedUntil = null;
+    }
+
+    public void updateUserName(String userName){
+        this.userName = userName;
+    }
+
+    public void updatePassword(String password){
+        this.password = password;
     }
 
 }

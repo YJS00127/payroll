@@ -27,6 +27,7 @@ public class SecurityConfig {
             LoginSuccessHandler loginSuccessHandler,
             LoginFailureHandler loginFailureHandler) throws Exception{
         http.authorizeHttpRequests(auth -> auth
+                // 비로그인 포함 전체 사용자
                 .requestMatchers(
                         "/css/**",
                         "/js/**",
@@ -36,17 +37,29 @@ public class SecurityConfig {
                         "/setup",
                         "/api/setup"
                 ).permitAll()
+                // 내 계정 관리
+                .requestMatchers("/api/user/account/**")
+                .authenticated()
+
+                // 사용자 관리 (SUPER_ADMIN 전용)
+                .requestMatchers("/user", "/api/user/**").hasRole("SUPER_ADMIN")
                 .anyRequest().authenticated()
         );
 
         http.formLogin(form -> form
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
-                .usernameParameter("userId") // 사용자 계정
+                .usernameParameter("userId")
                 .passwordParameter("password")
                 .successHandler(loginSuccessHandler)
                 .failureHandler(loginFailureHandler)
-                .permitAll());
+                .permitAll())
+
+                .logout(logout -> logout
+                        .logoutSuccessUrl("/login")
+                        .deleteCookies("JSESSIONID")
+                        .permitAll()
+                );
 
         return http.build();
     }

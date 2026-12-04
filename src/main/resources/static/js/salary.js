@@ -55,7 +55,7 @@ async function editHourlyWage(hourlyWage){
 }
 
 async function addSalaryHistory(data){
-    const response = await fetch(`/api/salary`, {
+    const response = await csrfFetch(`/api/salary`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data)
@@ -133,7 +133,7 @@ async function editSalary(salary){
 }
 
 async function updateSalary(id, data){
-    const response = await fetch(`/api/salary/${id}`, {
+    const response = await csrfFetch(`/api/salary/${id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data)
@@ -147,7 +147,7 @@ async function updateSalary(id, data){
 }
 
 async function delSalaryHistory(id){
-    const response = await fetch(`/api/salary`, {
+    const response = await csrfFetch(`/api/salary`, {
         method: "DELETE"
     })
     const result = await response.json();
@@ -164,7 +164,7 @@ async function delSelectedSalary(){
     const ids = [...document.querySelectorAll(".salary-checkbox:checked")]
         .map(checkbox => Number(checkbox.value))
 
-    const response = await fetch(`/api/salary`, {
+    const response = await csrfFetch(`/api/salary`, {
         method: "DELETE",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(ids)

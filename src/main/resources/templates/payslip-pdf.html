@@ -170,7 +170,7 @@
         <tr th:replace="~{::deductionRow(
             '건강보험',
             ${p.healthInsurance},
-            ${data.healthBase == 0 ? '급여합계' : '보수월액'},
+            ${data.healthBase == 0 ? '계약직평균급여' : '보수월액'},
             ${data.healthInsuranceRate})}">
         </tr>
 
@@ -184,7 +184,7 @@
         <tr th:replace="~{::deductionRow(
             '고용보험',
             ${p.employmentInsurance},
-            '급여합계',
+            '계약직평균급여',
             ${data.employmentInsuranceRate})}">
         </tr>
 

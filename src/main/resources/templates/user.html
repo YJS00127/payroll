@@ -15,6 +15,7 @@
     <div class="list-container">
         <div class="list-header">
             <div class="top-button">
+                <button id="unlockSelectedBtn" onclick="unlockSelectedUser()">잠금 해제</button>
                 <button id="deleteSelectedBtn" onclick="deleteSelectedUser()">일괄 삭제</button>
                 <button id="addBtn" onclick="addUser()">등록</button>
             </div>
@@ -24,22 +25,24 @@
         <thead>
         <tr>
             <th><input type="checkbox" id="selectAll"></th>
+            <th>권한</th>
             <th>id</th>
             <th>사용자 이름</th>
-            <th>권한</th>
             <th>마지막 로그인 시각</th>
             <th>잠금 상태</th>
-            <th>잠금 해제</th>
+            <th>관리</th>
         </tr>
         </thead>
         <tbody class="user-list"></tbody>
     </table>
 </div>
 <div class="pagination"></div>
+<script src="/js/common/common.js"></script>
 <script src="/js/common/table.js"></script>
 <script src="/js/common/modal.js"></script>
 <script src="/js/common/search.js"></script>
 <script src="/js/common/pagination.js"></script>
+<script src="/js/common/csrf.js"></script>
 <script src="/js/user.js"></script>
 </body>
 </html>

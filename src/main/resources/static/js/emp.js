@@ -74,7 +74,7 @@ async function uploadEmpExcelData(file){
     const formData = new FormData();
     formData.append("file", file);
 
-    const response = await fetch(`/api/emp/excel`, {
+    const response = await csrfFetch(`/api/emp/excel`, {
         method: "POST",
         body: formData
     })
@@ -144,7 +144,7 @@ function addEmp() {
 }
 // 사원 등록
 async function saveEmp(data){
-    const response = await fetch("/api/emp", {
+    const response = await csrfFetch("/api/emp", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data)
@@ -222,7 +222,7 @@ async function editEmp(emp) {
 
 // 사원 정보 수정
 async function updateEmp(id, data){
-    const response = await fetch(`/api/emp/${id}`, {
+    const response = await csrfFetch(`/api/emp/${id}`, {
       method: "PUT",
       headers: {"Content-Type" : "application/json"},
       body: JSON.stringify(data)
@@ -239,7 +239,7 @@ async function updateEmp(id, data){
 async function delEmp(id){
     if(!confirm("해당 사원을 삭제하시겠습니까?")) return;
 
-    const response = await fetch(`/api/emp/${id}`, {
+    const response = await csrfFetch(`/api/emp/${id}`, {
         method: "DELETE"
     });
     const result = await response.json();
@@ -263,7 +263,7 @@ async function delSelectedEmp(){
         throw new Error("삭제할 사원을 선택해주세요");
     }
 
-    const response = await fetch(`api/emp`, {
+    const response = await csrfFetch(`api/emp`, {
         method: "DELETE",
         headers: {"Content-Type" : "application/json"},
         body: JSON.stringify(ids)

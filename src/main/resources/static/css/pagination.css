@@ -1,0 +1,46 @@
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    margin: 24px 0;
+}
+
+/* 기본 버튼 */
+.pagination button {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+
+    color: #685E50;
+    font-family: inherit;
+    font-size: 14px;
+
+    cursor: pointer;
+    transition: background-color 0.15s,
+    color 0.15s;
+}
+
+/* 마우스를 올린 버튼 */
+.pagination button:not(:disabled):hover {
+    background-color: #EFE8DB;
+    color: #40382F;
+}
+
+/* 현재 페이지 */
+.pagination button.active {
+    background-color: #E8DFCF;
+    color: #40382F;
+    font-weight: 600;
+}
+
+/* 비활성화 버튼 */
+.pagination button:disabled:not(.active) {
+    background-color: transparent;
+    color: #C5C0B8;
+    cursor: default;
+}

@@ -3,9 +3,7 @@ package payroll.user;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import payroll.common.dto.ResultDTO;
-import payroll.user.dto.UserRequestDTO;
-import payroll.user.dto.UserResponseDTO;
-import payroll.user.dto.UserSearchDTO;
+import payroll.user.dto.*;
 
 import java.util.List;
 
@@ -17,17 +15,23 @@ public interface UserService {
 
     ResultDTO createUser(UserRequestDTO requestDTO);
 
-    ResultDTO updateUser(UserRequestDTO requestDTO, Long id);
+    ResultDTO resetUserPw(Long id);
 
     ResultDTO deleteUser(Long id);
 
     ResultDTO deleteSelectedUser(List<Long> ids);
 
-    ResultDTO unlockedAccount(Long id);
+    ResultDTO unlockedSelectedUser(List<Long> ids);
 
     void saveLoginHistory(String userId, String failReason);
 
     void loginSuccess(String userId);
 
     void loginFailure(String userId, String failReason, boolean badCredentials);
+
+    UserResponseDTO findMyAccount(String userId);
+
+    ResultDTO updateUserName(String userId, AccountRequestDTO requestDTO);
+
+    ResultDTO updatePassword(String userId, PasswordRequestDTO requestDTO);
 }

@@ -161,10 +161,6 @@ public class AttendanceServiceImpl implements AttendanceService {
 
                 AttendanceRequestDTO dto = new AttendanceRequestDTO();
 
-                System.out.println("행 번호: " + rowNum);
-                System.out.println("출근 시간: " + v.get(2));
-                System.out.println("퇴근 시간: " + v.get(3));
-
                 dto.setEmpCode(v.get(0));
                 dto.setWorkDate(LocalDate.parse(v.get(1)));
                 dto.setCheckIn(StringUtils.hasText(v.get(2)) ? LocalTime.parse(v.get(2)) : null);

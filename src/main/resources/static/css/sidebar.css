@@ -1,0 +1,68 @@
+body:has(.sidebar) {
+    margin-left: 220px;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    width: 220px;
+    height: 100vh;
+    padding: 20px 12px;
+    box-sizing: border-box;
+    overflow-y: auto;
+
+    background-color: #F7F3EA;
+    border-right: 1px solid #E3DACB;
+}
+
+.sidebar a,
+.sidebar button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    padding: 13px 16px;
+    box-sizing: border-box;
+
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+
+    color: #685E50;
+    font-family: inherit;
+    font-size: 14px;
+    text-decoration: none;
+    text-align: left;
+
+    cursor: pointer;
+    transition: background-color 0.15s,
+    color 0.15s;
+}
+
+/* 마우스 올린 메뉴 */
+.sidebar a:hover,
+.sidebar button:hover {
+    background-color: #EFE8DB;
+    color: #35332F;
+}
+
+/* 현재 접속한 메뉴 */
+.sidebar a.active {
+    background-color: #E8DFCF;
+    color: #40382F;
+    font-weight: 600;
+}
+
+/* 내 계정 관리 */
+.sidebar button {
+    margin-top: 12px;
+}

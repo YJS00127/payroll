@@ -8,21 +8,10 @@ document.getElementById("loginForm")
     .addEventListener("submit", async event => {
         event.preventDefault();
 
-        const csrfResponse = await fetch(`/api/csrf`);
-
-        if(!csrfResponse.ok){
-            throw new Error("CSRF 토큰 조회에 실패했습니다")
-        }
-
-        const csrf = await csrfResponse.json();
-
         const data = new URLSearchParams(new FormData(event.target));
 
-        const response = await fetch(`/login`, {
+        const response = await csrfFetch(`/login`, {
             method: "POST",
-            headers: {
-                [csrf.headerName]: csrf.token
-            },
             body: data
         });
 

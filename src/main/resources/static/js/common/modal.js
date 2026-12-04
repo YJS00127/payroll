@@ -1,4 +1,4 @@
-function openModal({title, fields, values = {}, onSubmit}) {
+function openModal({title, fields= [], values = {}, buttons = [], showSave= true, onSubmit}) {
     const modal = document.getElementById("modal");
     const container = document.getElementById("modalFields");
 
@@ -6,6 +6,14 @@ function openModal({title, fields, values = {}, onSubmit}) {
     container.innerHTML = "";
 
     modalSubmitHandler = onSubmit;
+
+    // 공통 저장 버튼 표시 여부
+    document.getElementById("modalSave").hidden =
+        !showSave || !onSubmit;
+
+    // 취소 및 닫기 버튼 문구 설정
+    document.getElementById("modalCancel").textContent =
+        showSave && onSubmit ? "취소" : "닫기";
 
     fields.forEach(field => {
         if(field.newRow){
@@ -55,6 +63,16 @@ function openModal({title, fields, values = {}, onSubmit}) {
         div.appendChild(label);
         div.appendChild(input);
         container.appendChild(div);
+    });
+
+    buttons.forEach(buttonInfo => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = buttonInfo.label;
+        button.addEventListener("click", buttonInfo.onClick);
+
+        container.appendChild(button);
     });
 
     modal.hidden = false;

@@ -21,5 +21,5 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
     @Query("SELECT u FROM User u WHERE u.userId = :keyword OR u.userName = :keyword")
     Optional<User> findByUserIdOrUserName(@Param("keyword") String keyword);
 
-    boolean existsByUserId();
+    boolean existsByUserId(@Param("userId") String userId);
 }
