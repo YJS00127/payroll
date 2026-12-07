@@ -2,11 +2,23 @@ function renderTable(tbodyClass, data, columns){
     const tbody = document.querySelector(tbodyClass);
     tbody.innerHTML = "";
 
+    const headers = tbody.closest("table").querySelectorAll("thead th");
+
+    columns.forEach((column, index) => {
+        if(column.roles){
+            headers[index].dataset.roles = column.roles.join(",");
+        }
+    });
+
     data.forEach(item => {
         const tr = document.createElement("tr");
 
         columns.forEach(column => {
             const td = document.createElement("td");
+
+            if(column.roles){
+                td.dataset.roles = column.roles.join(",")
+            }
 
             if(column.type === "checkbox"){
                 const checkbox = document.createElement("input");
@@ -31,4 +43,8 @@ function renderTable(tbodyClass, data, columns){
         });
         tbody.appendChild(tr);
     })
+
+    if(typeof applyAuthority === "function"){
+        applyAuthority();
+    }
 }

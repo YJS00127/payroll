@@ -115,6 +115,9 @@ public class DepartmentServiceImpl implements DepartmentService{
                         .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 부서입니다"));
                 predicates.add(cb.equal(root.get("id"), deptId));
             }
+
+            query.orderBy(cb.asc(root.get("createdDeptDate")));
+
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }

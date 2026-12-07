@@ -145,6 +145,10 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
                 predicates.add(cb.equal(cb.function("MONTH", Integer.class, root.get("effectiveDate")), searchDTO.getMonth()));
             }
 
+            query.orderBy(
+                    cb.desc(root.get("updateAt")),
+                    cb.asc(root.get("empId")));
+
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }

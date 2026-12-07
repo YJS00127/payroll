@@ -134,6 +134,13 @@ public class WorkServiceImpl implements WorkService {
                 predicates.add(cb.equal(root.get("month"), searchDTO.getMonth()));
             }
 
+            query.orderBy(
+                    cb.desc(root.get("year")),
+                    cb.desc(root.get("month")),
+                    cb.asc(root.get("empId"))
+            );
+
+
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }
@@ -206,11 +213,7 @@ public class WorkServiceImpl implements WorkService {
                 .filter(date -> date.getDayOfWeek() == DayOfWeek.SUNDAY)
                 .filter(sunday -> !sunday.isAfter(LocalDate.now()))
                 .filter(sunday -> {
-                        boolean result = isExistWeeklyHoliday(attendanceMap, sunday.minusDays(6));
-
-//                        log.info("주휴일: {}, 발생여부: {}", sunday, result);
-
-                        return result;
+                        return isExistWeeklyHoliday(attendanceMap, sunday.minusDays(6));
                 }).count();
     }
 

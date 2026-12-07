@@ -4,7 +4,7 @@ async function loadWorkData(page=searchParams.get("page") ?? 0,params = searchPa
     searchParams = new URLSearchParams(params);
     searchParams.set("page", page);
 
-    const response = await fetch(`/api/work-history?${searchParams.toString()}`);
+    const response = await fetch(`/api/work?${searchParams.toString()}`);
     const pageData = await response.json();
 
     const workData = pageData.content.map(work => {

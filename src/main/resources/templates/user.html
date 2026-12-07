@@ -11,33 +11,75 @@
 <div th:replace="~{fragment/modal::modal}"></div>
 <h1>사용자 관리</h1>
 <div class="app">
-    <div id="searchBox"></div>
-    <div class="list-container">
-        <div class="list-header">
-            <div class="top-button">
-                <button id="unlockSelectedBtn" onclick="unlockSelectedUser()">잠금 해제</button>
-                <button id="deleteSelectedBtn" onclick="deleteSelectedUser()">일괄 삭제</button>
-                <button id="addBtn" onclick="addUser()">등록</button>
+    <div class="tabs">
+        <button type="button" class="tab-button active" data-tab="user-info">사용자 정보</button>
+        <button type="button" class="tab-button" data-tab="user-history">사용자 변경 이력</button>
+        <button type="button" class="tab-button" data-tab="login-history">로그인 이력</button>
+    </div>
+    <div id="user-info" class="tab-content active">
+        <div id="userInfoSearchBox"></div>
+        <div class="list-container">
+            <div class="list-header">
+                <div class="top-button">
+                    <button id="unlockSelectedBtn" onclick="unlockSelectedUser()">잠금 해제</button>
+                    <button id="deleteSelectedBtn" onclick="deleteSelectedUser()">일괄 삭제</button>
+                    <button id="addBtn" onclick="addUser()">등록</button>
+                </div>
             </div>
         </div>
+        <table class="list-table">
+            <thead>
+            <tr>
+                <th><input type="checkbox" id="selectAll"></th>
+                <th>권한</th>
+                <th>id</th>
+                <th>사용자 이름</th>
+                <th>마지막 로그인 시각</th>
+                <th>잠금 상태</th>
+                <th>관리</th>
+            </tr>
+            </thead>
+            <tbody class="user-info-list"></tbody>
+        </table>
+        <div id="userInfoPagination" class="pagination"></div>
     </div>
-    <table class="list-table">
-        <thead>
-        <tr>
-            <th><input type="checkbox" id="selectAll"></th>
-            <th>권한</th>
-            <th>id</th>
-            <th>사용자 이름</th>
-            <th>마지막 로그인 시각</th>
-            <th>잠금 상태</th>
-            <th>관리</th>
-        </tr>
-        </thead>
-        <tbody class="user-list"></tbody>
-    </table>
+
+    <div id="user-history" class="tab-content">
+        <div id="userHistorySearchBox"></div>
+        <table class="list-table">
+            <thead>
+            <tr>
+                <th>사용자 ID</th>
+                <th>수정자</th>
+                <th>수정 종류</th>
+                <th>수정 전 값</th>
+                <th>수정 후 값</th>
+                <th>수정일</th>
+            </tr>
+            </thead>
+            <tbody class="user-history-list"></tbody>
+        </table>
+        <div id="userHistoryPagination" class="pagination"></div>
+    </div>
+
+    <div id="login-history" class="tab-content">
+        <div id="loginHistorySearchBox"></div>
+        <table class="list-table">
+            <thead>
+            <tr>
+                <th>사용자 ID</th>
+                <th>로그인 결과</th>
+                <th>실패 사유</th>
+                <th>로그인 시도 시각</th>
+            </tr>
+            </thead>
+            <tbody class="login-history-list"></tbody>
+        </table>
+        <div id="loginHistoryPagination" class="pagination"></div>
+    </div>
 </div>
-<div class="pagination"></div>
 <script src="/js/common/common.js"></script>
+<script src="/js/common/tabs.js"></script>
 <script src="/js/common/table.js"></script>
 <script src="/js/common/modal.js"></script>
 <script src="/js/common/search.js"></script>

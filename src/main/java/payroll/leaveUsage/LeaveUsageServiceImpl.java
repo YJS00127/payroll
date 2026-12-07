@@ -315,6 +315,11 @@ public class LeaveUsageServiceImpl implements LeaveUsageService{
                 predicates.add(cb.equal(root.get("month"), searchDTO.getMonth()));
             }
 
+            query.orderBy(
+                    cb.desc(root.get("startDate")),
+                    cb.desc(root.get("id"))
+            );
+
             return cb.and(predicates.toArray(new Predicate[0]));
         });
     }

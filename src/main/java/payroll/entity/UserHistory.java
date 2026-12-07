@@ -1,6 +1,7 @@
 package payroll.entity;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Comment;
@@ -15,7 +16,7 @@ public class UserHistory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "user_history_seq")
-    @SequenceGenerator(name = "uesr_history_seq", sequenceName = "user_history_seq")
+    @SequenceGenerator(name = "user_history_seq", sequenceName = "user_history_seq", allocationSize = 1)
     private Long id;
 
     @Comment("변경 대상 ID")
@@ -39,7 +40,17 @@ public class UserHistory {
     private String newValue;
 
     @Comment("변경일시")
-    @Column(name = "modified_at")
+    @Column(name = "modified_at", insertable = false)
     private LocalDateTime modifiedAt;
+
+    @Builder
+    public UserHistory(String userId, String modifiedBy, String changeType,
+                       String previousValue, String newValue) {
+        this.userId = userId;
+        this.modifiedBy = modifiedBy;
+        this.changeType = changeType;
+        this.previousValue = previousValue;
+        this.newValue = newValue;
+    }
 
 }

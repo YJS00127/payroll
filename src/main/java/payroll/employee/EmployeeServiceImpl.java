@@ -206,6 +206,8 @@ public class EmployeeServiceImpl implements EmployeeService{
                 ));
             }
 
+            query.orderBy(cb.asc(root.get("id")));
+
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }

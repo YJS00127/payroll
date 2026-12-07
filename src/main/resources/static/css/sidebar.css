@@ -23,6 +23,10 @@ body:has(.sidebar) {
     border-right: 1px solid #E3DACB;
 }
 
+.sidebar .account-btn {
+    margin-top: auto;
+}
+
 .sidebar a,
 .sidebar button {
     display: flex;
@@ -66,3 +70,4 @@ body:has(.sidebar) {
 .sidebar button {
     margin-top: 12px;
 }
+

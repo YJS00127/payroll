@@ -1,4 +1,6 @@
-let searchParams = new URLSearchParams();
+let searchUserParams = new URLSearchParams();
+let searchUserHistoryParams = new URLSearchParams();
+let searchLoginHistoryParams = new URLSearchParams();
 
 const roleOptions = [
     {value: "ADMIN", label: "관리자"},
@@ -7,11 +9,19 @@ const roleOptions = [
     {value: "USER", label: "일반 사용자"}
 ]
 
-async function loadUserData(page= searchParams.get("page") ?? 0, params = searchParams){
-    searchParams = new URLSearchParams(params);
-    searchParams.set("page", page);
+const changeTypeOptions = [
+    {value: "사용자명 변경", label: "사용자명 변경"},
+    {value: "비밀번호 변경", label: "비밀번호 변경"},
+    {value: "비밀번호 초기화", label: "비밀번호 초기화"},
+    {value: "사용자 계정 생성", label: "사용자 계정 생성"},
+    {value: "사용자 계정 삭제", label: "사용자 계정 삭제"}
+]
 
-    const response = await fetch(`/api/user?${searchParams.toString()}`);
+async function loadUserData(page= searchUserParams.get("page") ?? 0, params = searchUserParams){
+    searchUserParams = new URLSearchParams(params);
+    searchUserParams.set("page", page);
+
+    const response = await fetch(`/api/user?${searchUserParams.toString()}`);
     const pageData = await response.json();
 
     const userData = pageData.content.map(user => ({
@@ -21,7 +31,7 @@ async function loadUserData(page= searchParams.get("page") ?? 0, params = search
         isLocked: user.locked ? "잠금" : "-"
     }))
 
-    renderTable(".user-list", userData, [
+    renderTable(".user-info-list", userData, [
         {name: "id", type: "checkbox", className: "user-checkbox"},
         {name: "role"},
         {name: "userId"},
@@ -37,7 +47,7 @@ async function loadUserData(page= searchParams.get("page") ?? 0, params = search
         }
     ])
 
-    createPagination(pageData, nextPage => loadUserData(nextPage));
+    createPagination(pageData, nextPage => loadUserData(nextPage), "userInfoPagination");
 }
 
 async function addUser(){
@@ -158,7 +168,59 @@ async function unlockSelectedUser(){
     await loadUserData();
 }
 
+async function loadUserHistoryData(page= searchUserHistoryParams.get("page") ?? 0, params = searchUserHistoryParams){
+    searchUserHistoryParams = new URLSearchParams(params);
+    searchUserHistoryParams.set("page", page);
+
+    const response = await fetch(`/api/user/history?${searchUserHistoryParams.toString()}`);
+    const pageData = await response.json();
+
+    const userHistoryData = pageData.content.map(userHistory => ({
+        ...userHistory,
+        previousValue: userHistory.previousValue ? `${userHistory.previousValue}` : "-",
+        newValue: userHistory.newValue ? `${userHistory.newValue}` : "-",
+        modifiedAt: `${userHistory.modifiedAt.slice(0,10)} | ${userHistory.modifiedAt.slice(11,16)}`
+    }))
+
+    renderTable(".user-history-list", userHistoryData, [
+        {name: "userId", label: "변경된 사용자"},
+        {name: "modifiedBy", label: "수정자"},
+        {name: "changeType", label: "수정 종류"},
+        {name: "previousValue", label: "수정 전 값"},
+        {name: "newValue", label: "수정 후 값"},
+        {name: "modifiedAt", label: "수정일"}
+    ])
+
+    createPagination(pageData, nextPage => loadUserHistoryData(nextPage), "userHistoryPagination");
+}
+
+async function loadLoginHistoryData(page=searchLoginHistoryParams.get("page") ?? 0, params = searchLoginHistoryParams){
+    searchLoginHistoryParams = new URLSearchParams(params);
+    searchLoginHistoryParams.set("page", page);
+
+    const response = await fetch(`/api/user/login-history?${searchLoginHistoryParams.toString()}`)
+    const pageData = await response.json();
+
+    const loginHistoryData = pageData.content.map(loginHistory => ({
+        ...loginHistory,
+        userId: loginHistory.userId ? `${loginHistory.userId}` : "-",
+        failReason: loginHistory.failReason ? `${loginHistory.failReason}` : "-",
+        createdAt: `${loginHistory.createdAt.slice(0,10)} | ${loginHistory.createdAt.slice(11,16)}`
+    }))
+
+    renderTable(".login-history-list", loginHistoryData, [
+        {name: "userId", label: "사용자 ID"},
+        {name: "loginResult", label: "로그인 결과"},
+        {name: "failReason", label: "실패 사유"},
+        {name: "createdAt", label: "로그인 시도 시각"}
+    ])
+
+    createPagination(pageData, nextPage => loadLoginHistoryData(nextPage), "loginHistoryPagination");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+    createTabs();
+
     document.getElementById("selectAll").addEventListener("change", function() {
         const checkboxes = document.querySelectorAll(".user-checkbox");
 
@@ -167,7 +229,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     })
 
-    document.querySelector(".user-list").addEventListener("change", () => {
+    document.querySelector(".user-info-list").addEventListener("change", () => {
         const checkboxes = document.querySelectorAll(".user-checkbox");
         const selectAll = document.getElementById("selectAll");
 
@@ -183,11 +245,33 @@ document.addEventListener("DOMContentLoaded", () => {
             placeholder: "권한 전체",
             options: roleOptions
         }
-    ], params => {
-        loadUserData(0, params);
-        console.log(params.toString())
-    });
+    ], params => loadUserData(0, params), "userInfoSearchBox")
 
-    loadUserData();
+    loadUserData("userSearchBox");
+
+    createSearchBox([
+        {name: "userId", placeholder: "사용자 아이디로 검색"},
+        {name: "modifiedBy", placeholder: "수정자로 검색"},
+        {
+            name: "changeType",
+            type: "select",
+            placeholder: "변경점 전체",
+            options: changeTypeOptions
+        }
+    ], params => loadUserHistoryData(0, params), "userHistorySearchBox")
+
+    createSearchBox([
+        {name: "userId", placeholder: "사용자 아이디로 검색"},
+        {
+            name: "loginResult",
+            type: "select",
+            placeholder: "로그인 결과 전체",
+            options: [
+                {value: "SUCCESS", label: "SUCCESS"},
+                {value: "FAILURE", label: "FAILURE"}
+            ]
+        },
+        {name: "createdAt", type: "date", placeholder: "로그인 날짜"}
+    ], params => loadLoginHistoryData(0, params), "loginHistorySearchBox")
 })
 

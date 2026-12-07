@@ -10,6 +10,7 @@ const empRankOptions = [
 ]
 
 async function loadPayslipData(page = searchParams.get("page") ?? 0, params = searchParams){
+
     searchParams = new URLSearchParams(params);
     searchParams.set("page", page);
 
@@ -161,7 +162,7 @@ async function printPayslipPdf(){
         throw new Error("팝업 차단을 해제해주세요")
     }
 
-    const response = await csrfFetch(`/api/payroll/pdf`, {
+    const response = await csrfFetch(`/api/payslip/pdf`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(ids)
@@ -183,6 +184,7 @@ function previewPayslip(id){
 
 
 document.addEventListener("DOMContentLoaded", async () => {
+
     const response = await fetch(`/api/dept`);
     const deptData = await response.json();
 

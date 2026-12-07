@@ -9,9 +9,9 @@ async function loadDeptData(params = searchParams) {
 
     renderTable(".dept-list", deptData, [
         {name: "id", type: "checkbox", className: "dept-checkbox"},
-        {name: "name"},
-        {name: "code"},
-        {name: "createdDeptDate"},
+        {name: "name", label: "부서명"},
+        {name: "code", label: "부서코드"},
+        {name: "createdDeptDate", label: "부서 생성일"},
         {
             type: "button",
             buttons: [

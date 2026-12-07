@@ -24,7 +24,7 @@ async function loadHourlyWageData(page=searchHourlyWageParams.get("page") ?? 0, 
     document.getElementById("totalEmpCount").textContent =
         `총 ${hourlyWageData.totalElements}명`
 
-    createPagination(hourlyWageData, nextPage => loadHourlyWageData(nextPage));
+    createPagination(hourlyWageData, nextPage => loadHourlyWageData(nextPage), "salaryEditPagination");
 }
 
 async function editHourlyWage(hourlyWage){
@@ -98,7 +98,7 @@ async function loadSalaryData(page=searchSalaryParams.get("page") ?? 0, params =
     document.getElementById("totalSalaryCount").textContent =
         `총 ${salaryData.totalElements}건`;
 
-    createPagination(salaryData, nextPage => loadSalaryData(nextPage));
+    createPagination(salaryData, nextPage => loadSalaryData(nextPage), "salaryHistoryPagination");
 }
 
 async function editSalary(salary){

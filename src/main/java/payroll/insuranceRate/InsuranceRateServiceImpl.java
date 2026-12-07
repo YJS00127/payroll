@@ -118,6 +118,8 @@ public class InsuranceRateServiceImpl implements InsuranceRateService{
                         cb.function("MONTH", Integer.class, root.get("effectiveDate")), searchDTO.getMonth()));
             }
 
+            query.orderBy(cb.desc(root.get("effectiveDate")));
+
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }

@@ -1,20 +1,30 @@
 @import url("pagination.css");
 
-/* 테이블 전체 */
-.list-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-    text-align: center;
-    background-color: #fff;
+/* 공통 버튼 */
+:is(#searchBox, .list-header, #salaryEditSearchBox,
+    #salaryHistorySearchBox, #leaveRecordSearchBox,
+    #leaveUsageSearchBox, #userInfoSearchBox, #userHistorySearchBox,
+    #loginHistorySearchBox) button {
+    padding: 9px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: #fff;
+    color: #334155;
+    cursor: pointer;
 }
 
-/* 사이드바 css */
+:is(#searchBox, .list-header, #salaryEditSearchBox,
+    #salaryHistorySearchBox, #leaveRecordSearchBox,
+    #leaveUsageSearchBox, #userInfoSearchBox, #userHistorySearchBox,
+    #loginHistorySearchBox) button:hover {
+    background: #f1f5f9;
+}
+
+/* 사이드바 */
 .sidebar {
     position: fixed;
     top: 0;
     left: 0;
-
     width: 220px;
     height: 100vh;
     overflow-y: auto;
@@ -24,12 +34,18 @@
     margin-left: 220px;
 }
 
-/* 테이블 헤더 */
-.list-table thead {
-    background-color: #f3f5f8;
+/* 테이블 */
+.list-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: center;
+    background: #fff;
 }
 
+/* 테이블 헤더 */
 .list-table th {
+    background: #F7F3EA;
     padding: 14px 12px;
     border-top: 2px solid #64748b;
     border-bottom: 1px solid #d9dee5;
@@ -46,9 +62,8 @@
     vertical-align: middle;
 }
 
-/* 마우스 올렸을 때 */
 .list-table tbody tr:hover {
-    background-color: #f8fafc;
+    background: #F7F3FA;
 }
 
 /* 체크박스 */
@@ -56,79 +71,55 @@
     width: 16px;
     height: 16px;
     cursor: pointer;
-    accent-color: #3b82f6;
+    accent-color: #814638;
 }
 
-/* 수정·삭제 버튼 */
+/* 테이블 내부 버튼 */
 .list-table td button {
     padding: 6px 12px;
     margin: 0 3px;
     border: 1px solid #cbd5e1;
     border-radius: 5px;
-    background-color: #fff;
+    background: #fff;
     color: #475569;
     font-size: 12px;
     cursor: pointer;
 }
 
-/* 버튼 hover */
 .list-table td button:hover {
-    background-color: #e2e8f0;
+    background: #e2e8f0;
 }
 
-/* 첫 번째 버튼: 수정 */
+/* 수정 버튼 */
 .list-table td button:first-of-type {
     color: #2563eb;
     border-color: #bfdbfe;
 }
 
-/* 두 번째 버튼: 삭제 */
+/* 삭제 버튼 */
 .list-table td button:last-of-type:not(:first-of-type) {
     color: #dc2626;
     border-color: #fecaca;
 }
 
 /* 검색 영역 */
-#searchBox, #salaryEditSearchBox, #salaryHistorySearchBox,
-#leaveUsageSearchBox, #leaveRecordSearchBox{
+:is(#searchBox, #salaryEditSearchBox, #salaryHistorySearchBox,
+    #leaveUsageSearchBox, #leaveRecordSearchBox, #userInfoSearchBox, #userHistorySearchBox,
+    #loginHistorySearchBox) {
     display: flex;
     gap: 10px;
     align-items: center;
     margin-bottom: 20px;
 }
 
-/* 검색 입력창, 선택창 */
-#searchBox input, #searchBox select,
-#salaryEditSearchBox input, #salaryEditSearchBox select,
-#salaryHistorySearchBox input, #salaryHistorySearchBox select,
-#leaveUsageSearchBox input, #leaveUsageSearchBox select,
-#leaveRecordSearchBox input, #leaveRecordSearchBox select{
+/* 검색 입력창 및 선택창 */
+:is(#searchBox, #salaryEditSearchBox, #salaryHistorySearchBox,
+    #leaveUsageSearchBox, #leaveRecordSearchBox, #userInfoSearchBox, #userHistorySearchBox,
+    #loginHistorySearchBox) :is(input, select) {
     padding: 9px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 5px;
     font-size: 13px;
-}
-
-/* 공통 버튼 */
-#searchBox button, .list-header button,
-#salaryEditSearchBox button, #salaryHistorySearchBox button,
-#leaveRecordSearchBox button, #leaveUsageSearchBox button {
-    padding: 9px 16px;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    background: #fff;
-    color: #334155;
-    cursor: pointer;
-}
-
-/* 버튼 hover */
-#searchBox button:hover,
-#salaryEditSearchBox button:hover,
-#salaryHistorySearchBox button:hover,
-#leaveUsageSearchBox button:hover,
-#leaveRecordSearchBox button:hover,
-.list-header button:hover {
-    background: #f1f5f9;
 }
 
 /* 목록 상단 */
@@ -139,7 +130,7 @@
     margin-bottom: 12px;
 }
 
-/* 검색된 목록 수 */
+/* 검색 결과 수 */
 #totalCount {
     margin-right: auto;
     color: #475569;
@@ -154,17 +145,22 @@
 /* 등록 버튼 */
 #addBtn, #addUsageBtn, #addRecordBtn {
     background: #2563eb;
-    color: white;
+    color: #fff;
     border-color: #2563eb;
 }
 
 /* 일괄 삭제 버튼 */
-#deleteSelectedBtn, #deleteSelectedRecordBtn, #deleteSelectedUsageBtn {
+#deleteSelectedBtn,
+#deleteSelectedRecordBtn,
+#deleteSelectedUsageBtn {
     color: #dc2626;
     border-color: #dc2626;
 }
 
-#excelDownload, #leaveUsageExcelDownload, #leaveRecordExcelDownload {
+/* 엑셀 양식 다운로드 */
+#excelDownload,
+#leaveUsageExcelDownload,
+#leaveRecordExcelDownload {
     display: inline-block;
     padding: 9px 16px;
     border: 1px solid #15803d;
@@ -175,36 +171,68 @@
     cursor: pointer;
 }
 
-#excelDownload:hover, #leaveUsageExcelDownload:hover, #leaveRecordExcelDownload:hover {
-    background-color: #f1f5f9;
+:is(#excelDownload, #leaveUsageExcelDownload,
+    #leaveRecordExcelDownload):hover {
+    background: #f1f5f9;
 }
 
-#excelUpload, #excelDownload, #leaveUsageExcelUpload, #leaveUsageExcelDownload,
+/* 엑셀 관련 버튼 색상 */
+#excelUpload, #excelDownload,
+#leaveUsageExcelUpload, #leaveUsageExcelDownload,
 #leaveRecordExcelUpload, #leaveRecordExcelDownload {
-    color: #67C167FF;
+    color: #67C167;
     border-color: #15803d;
 }
 
-[hidden] {
-    display: none !important;
-}
-
-.list-tabs {
+/* 탭 영역 */
+.tabs {
     display: flex;
-    gap: 10px;
-    margin-bottom: 20px;
+    gap: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #E3DACB;
 }
 
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
+.tabs button {
+    padding: 10px 20px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #9A9082;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.15s, background-color 0.5s;
 }
 
+.tabs button:hover {
+    background: #F7F3EA;
+    color: #685E50;
+}
+
+.tabs button.active {
+    border-bottom-color: #96836A;
+    color: #514638;
+    font-weight: 600;
+}
+
+/* 탭 콘텐츠 */
 .tab-content {
     display: none;
 }
 
 .tab-content.active {
     display: block;
+}
+
+/* 숫자 입력창 화살표 제거 */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* 요소 숨김 및 권한 제어 */
+[hidden],
+[data-roles]:not(.authorized) {
+    display: none !important;
 }

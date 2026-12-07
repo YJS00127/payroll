@@ -12,38 +12,38 @@ import payroll.common.dto.ResultDTO;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/insurance-rate")
 @RequiredArgsConstructor
 public class InsuranceRateController {
     private final InsuranceRateService insuranceRateService;
 
-    @GetMapping("/insurance-rate")
+    @GetMapping
     public ResponseEntity<List<InsuranceRateResponseDTO>> findInsuranceRate(@ModelAttribute @Valid InsuranceRateSearchDTO searchDTO){
         return ResponseEntity.ok(insuranceRateService.findInsuranceRate(searchDTO));
     }
 
-    @GetMapping("/insurance-rate/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<InsuranceRateResponseDTO> findInsuranceRateById(@PathVariable Long id){
         return ResponseEntity.ok(insuranceRateService.findInsuranceRateById(id));
     }
 
-    @PostMapping("/insurance-rate")
+    @PostMapping
     public ResponseEntity<ResultDTO> insertInsuranceRate(@RequestBody @Valid InsuranceRateRequestDTO requestDTO){
         return ResponseEntity.ok(insuranceRateService.saveInsuranceRate(requestDTO));
     }
 
-    @PutMapping("/insurance-rate/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<ResultDTO> updateInsuranceRate(@PathVariable Long id,
                                                          @RequestBody @Valid InsuranceRateRequestDTO requestDTO){
         return ResponseEntity.ok(insuranceRateService.updateInsuranceRate(id, requestDTO));
     }
 
-    @DeleteMapping("/insurance-rate/{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<ResultDTO> deleteInsuranceRate(@PathVariable Long id){
         return ResponseEntity.ok(insuranceRateService.deleteInsuranceRate((id)));
     }
 
-    @DeleteMapping("/insurance-rate")
+    @DeleteMapping
     public ResponseEntity<ResultDTO> deleteInsuranceRates(@RequestBody List<Long> ids){
         return ResponseEntity.ok(insuranceRateService.deleteSelectedInsuranceRate(ids));
     }

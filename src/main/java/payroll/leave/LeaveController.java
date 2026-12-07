@@ -31,7 +31,7 @@ public class LeaveController {
 
     @GetMapping
     public ResponseEntity<Page<LeaveResponseDTO>> getLeaveAll(@ModelAttribute LeaveSearchDTO searchDTO,
-                                                              @PageableDefault(size=10, sort="id", direction = Sort.Direction.DESC)Pageable pageable){
+                                                              @PageableDefault(size=10) Pageable pageable){
         return ResponseEntity.ok(leaveService.findLeaveAll(searchDTO, pageable));
     }
 

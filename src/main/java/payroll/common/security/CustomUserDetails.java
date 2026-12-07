@@ -36,6 +36,10 @@ public class CustomUserDetails implements UserDetails, CredentialsContainer {
     public String getPassword(){
         return password;
     }
+    
+    public String getRole() {
+        return role;
+    }
 
     @Override
     public Collection<GrantedAuthority> getAuthorities(){

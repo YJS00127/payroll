@@ -27,11 +27,7 @@ async function openAccount(){
             {
                 label: "로그아웃",
                 onClick: () => logout()
-            }
-        ],
-        onSubmit: async () => {
-            await logout();
-        }
+            }]
     });
 }
 
@@ -46,12 +42,12 @@ function editUserName(userData){
         },
         showSave: false,
         buttons: [
+            {label: "저장", type: "submit"},
             {
                 label: "뒤로가기",
                 onClick: () => openAccount(),
                 newRow: true
-            },
-            {label: "저장", type: "submit"}
+            }
         ],
         onSubmit: async data => {
             await updateUserName(data);
@@ -62,7 +58,7 @@ function editUserName(userData){
 async function updateUserName(data){
     const response = await csrfFetch(`/api/user/account/name`, {
         method: "PUT",
-        headers: {"Context-Type": "application/json"},
+        headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data)
     });
     const result = await response.json();
@@ -84,11 +80,11 @@ function editPassword(){
         ],
         showSave: false,
         buttons: [
+            {label: "저장", type: "submit"},
             {
                 label: "뒤로가기",
                 onClick: () => openAccount()
-            },
-            {label: "저장", type: "submit"}
+            }
         ],
         onSubmit: async data => {
             await updatePassword(data);

@@ -83,17 +83,4 @@ public class PayrollController {
     public ResponseEntity<ResultDTO> recalculationPayroll(@RequestBody List<Long> ids){
         return ResponseEntity.ok(payrollService.recalculation(ids));
     }
-
-    @PostMapping("/pdf")
-    public ResponseEntity<byte[]> createPayslipPdf(@RequestBody List<Long> ids){
-
-        byte[] pdf = payrollService.createPayslipPdf(ids);
-
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION,
-                        "inline; filename=\"payslip.pdf\"")
-                .header(HttpHeaders.CACHE_CONTROL, "no-store")
-                .body(pdf);
-    }
 }

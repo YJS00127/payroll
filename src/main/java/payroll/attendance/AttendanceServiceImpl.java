@@ -291,6 +291,11 @@ public class AttendanceServiceImpl implements AttendanceService {
                 predicates.add(cb.equal(cb.function("MONTH", Integer.class, root.get("workDate")), searchDTO.getMonth()));
             }
 
+            query.orderBy(
+                    cb.desc(root.get("workDate")),
+                    cb.asc(root.get("empId"))
+            );
+
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }

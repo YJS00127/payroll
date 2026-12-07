@@ -3,6 +3,7 @@ package payroll.user;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import payroll.common.dto.ResultDTO;
+import payroll.common.security.CustomUserDetails;
 import payroll.user.dto.*;
 
 import java.util.List;
@@ -13,15 +14,19 @@ public interface UserService {
 
     UserResponseDTO findUserById(Long id);
 
-    ResultDTO createUser(UserRequestDTO requestDTO);
+    Page<UserHistoryResponseDTO> findUserHistory(UserHistorySearchDTO searchDTO, Pageable pageable);
 
-    ResultDTO resetUserPw(Long id);
+    Page<LoginHistoryResponseDTO> findLoginHistory(LoginHistorySearchDTO searchDTO, Pageable pageable);
 
-    ResultDTO deleteUser(Long id);
+    ResultDTO createUser(CustomUserDetails userDetails, UserRequestDTO requestDTO);
 
-    ResultDTO deleteSelectedUser(List<Long> ids);
+    ResultDTO resetUserPw(CustomUserDetails userDetails, Long id);
 
-    ResultDTO unlockedSelectedUser(List<Long> ids);
+    ResultDTO deleteUser(CustomUserDetails userDetails, Long id);
+
+    ResultDTO deleteSelectedUser(CustomUserDetails userDetails, List<Long> ids);
+
+    ResultDTO unlockedSelectedUser(CustomUserDetails userDetails, List<Long> ids);
 
     void saveLoginHistory(String userId, String failReason);
 
@@ -31,7 +36,7 @@ public interface UserService {
 
     UserResponseDTO findMyAccount(String userId);
 
-    ResultDTO updateUserName(String userId, AccountRequestDTO requestDTO);
+    ResultDTO updateUserName(CustomUserDetails userDetails, AccountRequestDTO requestDTO);
 
-    ResultDTO updatePassword(String userId, PasswordRequestDTO requestDTO);
+    ResultDTO updatePassword(CustomUserDetails userDetails, PasswordRequestDTO requestDTO);
 }

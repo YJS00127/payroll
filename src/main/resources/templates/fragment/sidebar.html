@@ -4,18 +4,39 @@
 <nav th:fragment="sidebar" class="sidebar">
     <link rel="stylesheet" th:href="@{/css/sidebar.css}">
 
-    <a th:href="@{/emp}">사원 관리</a>
-    <a th:href="@{/dept}">부서 관리</a>
-    <a th:href="@{/attendance}">근태 관리</a>
-    <a th:href="@{/work}">근무 기록 관리</a>
-    <a th:href="@{/insurance}">공제율 관리</a>
-    <a th:href="@{/salary}">급여 변경 이력 관리</a>
-    <a th:href="@{/leave}">휴가 관리</a>
-    <a th:href="@{/payroll}">급여 관리</a>
+    <a th:href="@{/emp}"
+       data-roles="SUPER_ADMIN,ADMIN,PAYROLL_MANAGER,ATTENDANCE_MANAGER">사원 관리</a>
+
+    <a th:href="@{/dept}"
+       data-roles="SUPER_ADMIN,ADMIN">부서 관리</a>
+
+    <a th:href="@{/attendance}"
+       data-roles="SUPER_ADMIN,ADMIN,ATTENDANCE_MANAGER">근태 관리</a>
+
+    <a th:href="@{/work}"
+       data-roles="SUPER_ADMIN,ADMIN,PAYROLL_MANAGER,ATTENDANCE_MANAGER">근무 기록 관리</a>
+
+    <a th:href="@{/insurance}"
+       data-roles="SUPER_ADMIN,ADMIN,PAYROLL_MANAGER">공제율 관리</a>
+
+    <a th:href="@{/salary}"
+       data-roles="SUPER_ADMIN,ADMIN,PAYROLL_MANAGER">급여 변경 이력 관리</a>
+
+    <a th:href="@{/leave}"
+       data-roles="SUPER_ADMIN,ADMIN,ATTENDANCE_MANAGER,PAYROLL_MANAGER">휴가 관리</a>
+
+    <a th:href="@{/payroll}"
+       data-roles="SUPER_ADMIN,ADMIN,PAYROLL_MANAGER">급여 관리</a>
+
     <a th:href="@{/payslip}">급여명세서 관리</a>
-    <a th:href="@{/user}">사용자 관리</a>
-    <button type="button" onclick="openAccount()">내 계정 관리</button>
-    <script th:src="@{/js/account.js}"></script>
+
+    <a th:href="@{/user}"
+       data-roles="SUPER_ADMIN">사용자 관리</a>
+
+    <button type="button" class="account-btn" onclick="openAccount()">내 계정 관리</button>
+
+    <script th:src="@{/js/common/authority.js}"></script>
+    <script th:src="@{/js/common/account.js}"></script>
 </nav>
 </body>
 </html>

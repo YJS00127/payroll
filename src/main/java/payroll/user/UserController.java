@@ -31,29 +31,51 @@ public class UserController {
         return ResponseEntity.ok(userService.findUserById(id));
     }
 
+    @GetMapping("/history")
+    public ResponseEntity<Page<UserHistoryResponseDTO>> getUserHistory(@ModelAttribute UserHistorySearchDTO searchDTO,
+                                                                       @PageableDefault(size=10) Pageable pageable){
+        return ResponseEntity.ok(userService.findUserHistory(searchDTO, pageable));
+    }
+
+    @GetMapping("/login-history")
+    public ResponseEntity<Page<LoginHistoryResponseDTO>> getLoginHistory(@ModelAttribute LoginHistorySearchDTO searchDTO,
+                                                                         @PageableDefault(size=10) Pageable pageable){
+        return ResponseEntity.ok(userService.findLoginHistory(searchDTO, pageable));
+    }
+
+    @GetMapping("/account/role")
+    public String findMyRole(@AuthenticationPrincipal CustomUserDetails userDetails){
+        return userDetails.getRole();
+    }
+
     @PostMapping
-    public ResponseEntity<ResultDTO> insertUser(@RequestBody @Valid UserRequestDTO requestDTO){
-        return ResponseEntity.ok(userService.createUser(requestDTO));
+    public ResponseEntity<ResultDTO> insertUser(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                                @RequestBody @Valid UserRequestDTO requestDTO){
+        return ResponseEntity.ok(userService.createUser(userDetails, requestDTO));
     }
 
     @PutMapping("/resetPw/{id}")
-    public ResponseEntity<ResultDTO> resetPw(@PathVariable Long id){
-        return ResponseEntity.ok(userService.resetUserPw(id));
+    public ResponseEntity<ResultDTO> resetPw(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                             @PathVariable Long id){
+        return ResponseEntity.ok(userService.resetUserPw(userDetails, id));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ResultDTO> deleteUser(@PathVariable Long id){
-        return ResponseEntity.ok(userService.deleteUser(id));
+    public ResponseEntity<ResultDTO> deleteUser(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                                @PathVariable Long id){
+        return ResponseEntity.ok(userService.deleteUser(userDetails, id));
     }
 
     @DeleteMapping
-    public ResponseEntity<ResultDTO> deleteSelectedUser(@RequestBody List<Long> ids){
-        return ResponseEntity.ok(userService.deleteSelectedUser(ids));
+    public ResponseEntity<ResultDTO> deleteSelectedUser(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                                        @RequestBody List<Long> ids){
+        return ResponseEntity.ok(userService.deleteSelectedUser(userDetails, ids));
     }
 
     @PutMapping("/unlock")
-    public ResponseEntity<ResultDTO> unlockUser(@RequestBody List<Long> ids){
-        return ResponseEntity.ok(userService.unlockedSelectedUser(ids));
+    public ResponseEntity<ResultDTO> unlockUser(@AuthenticationPrincipal CustomUserDetails userDetails,
+                                                @RequestBody List<Long> ids){
+        return ResponseEntity.ok(userService.unlockedSelectedUser(userDetails, ids));
     }
 
     @GetMapping("/account")
@@ -66,12 +88,12 @@ public class UserController {
     @PutMapping("/account/name")
     public ResponseEntity<ResultDTO> updateUserName(@AuthenticationPrincipal CustomUserDetails userDetails,
                                                     @RequestBody @Valid AccountRequestDTO requestDTO){
-        return ResponseEntity.ok(userService.updateUserName(userDetails.getUsername(), requestDTO));
+        return ResponseEntity.ok(userService.updateUserName(userDetails, requestDTO));
     }
 
     @PutMapping("/account/password")
     public ResponseEntity<ResultDTO> updatePassword(@AuthenticationPrincipal CustomUserDetails userDetails,
                                                     @RequestBody @Valid PasswordRequestDTO requestDTO){
-        return ResponseEntity.ok(userService.updatePassword(userDetails.getUsername(), requestDTO));
+        return ResponseEntity.ok(userService.updatePassword(userDetails, requestDTO));
     }
 }

@@ -192,7 +192,7 @@ public class LeaveServiceImpl implements LeaveService{
             subquery.select(emp.get("id"))
                             .where(cb.equal(emp.get("deleteYn"), "N"));
 
-            predicates.add(root.get("empId").in(query));
+            predicates.add(root.get("empId").in(subquery));
 
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
@@ -207,6 +207,12 @@ public class LeaveServiceImpl implements LeaveService{
             if(searchDTO.getMonth() != null){
                 predicates.add(cb.equal(root.get("month"), searchDTO.getMonth()));
             }
+
+            query.orderBy(
+                    cb.desc(root.get("year")),
+                    cb.desc(root.get("month")),
+                    cb.asc(root.get("empId"))
+            );
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };

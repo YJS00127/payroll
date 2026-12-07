@@ -1,5 +1,7 @@
-function createPagination(pageData, onPageChange) {
-    const pagination = document.querySelector(".pagination");
+function createPagination(pageData, onPageChange, paginationId = null) {
+    const pagination = paginationId
+        ? document.getElementById(paginationId)
+        : document.querySelector(".pagination")
 
     if(pageData.totalPages === 0){
         pagination.innerHTML = "";
@@ -11,8 +13,6 @@ function createPagination(pageData, onPageChange) {
     const currentPage = pageData.number;
     const totalPages = pageData.totalPages;
     const pageGroupSize = 10;
-    const currentPageGroup = Math.floor(currentPage/pageGroupSize);
-    const totalPageGroup = Math.floor(totalPages/pageGroupSize);
 
     if(totalPages === 1) return;
 

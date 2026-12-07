@@ -2,11 +2,13 @@ package payroll.entity;
 
 import jakarta.persistence.*;
 import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Comment;
 
 import java.time.LocalDateTime;
 
+@Getter
 @Entity
 @Table(name = "login_history")
 @NoArgsConstructor

@@ -11,15 +11,15 @@ import payroll.workHistory.dto.WorkResponseDTO;
 import payroll.workHistory.dto.WorkSearchDTO;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/work")
 @RequiredArgsConstructor
 public class WorkController {
 
     private final WorkService workService;
 
-    @GetMapping("/work-history")
+    @GetMapping
     public ResponseEntity<Page<WorkResponseDTO>> findWorkAll(@ModelAttribute WorkSearchDTO searchDTO,
-                                                             @PageableDefault(size=10, sort= {"year", "month"}, direction = Sort.Direction.DESC) Pageable pageable){
+                                                             @PageableDefault(size=10) Pageable pageable){
         return ResponseEntity.ok(workService.findWork(searchDTO, pageable));
     }
 }

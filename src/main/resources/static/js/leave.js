@@ -22,6 +22,7 @@ async function loadLeaveUsageData(page= searchUsageParams.get("page") ?? 0, para
         {name: "leaveType", label: "휴가 종류"},
         {
             type: "button",
+            roles: ["SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER"],
             buttons:[
                 {label: "수정", onClick: leaveUsage => editLeaveUsage(leaveUsage)},
                 {label: "삭제", onClick: leaveUsage => delLeaveUsage(leaveUsage.id)}
@@ -29,7 +30,7 @@ async function loadLeaveUsageData(page= searchUsageParams.get("page") ?? 0, para
         }]
     );
 
-    createPagination(data, nextPage => loadLeaveUsageData(nextPage));
+    createPagination(data, nextPage => loadLeaveUsageData(nextPage), "leaveUsagePagination");
 }
 
 async function uploadLeaveUsageExcel(){
@@ -212,6 +213,8 @@ async function delSelectedLeaveUsage(){
     alert(result.message);
 }
 
+
+// 휴가 현황 탭
 async function loadLeaveRecordData(page=searchRecordParams.get("page") ?? 0, params= searchRecordParams){
     searchRecordParams = new URLSearchParams(params);
     searchRecordParams.set("page", page);
@@ -235,6 +238,7 @@ async function loadLeaveRecordData(page=searchRecordParams.get("page") ?? 0, par
         {name: "remainingLeave", label: "잔여 휴가"},
         {
             type: "button",
+            roles: ["SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER"],
             buttons: [
                 {label: "수정", onClick: leaveRecord => editLeaveRecord(leaveRecord)},
                 {label: "삭제", onClick: leaveRecord => delLeaveRecord(leaveRecord.id)}
@@ -242,7 +246,7 @@ async function loadLeaveRecordData(page=searchRecordParams.get("page") ?? 0, par
         }]
     );
 
-    createPagination(pageData, nextPage => loadLeaveRecordData(nextPage))
+    createPagination(pageData, nextPage => loadLeaveRecordData(nextPage), "leaveRecordPagination")
 }
 
 function uploadLeaveRecordExcel(){
@@ -431,14 +435,4 @@ document.addEventListener("DOMContentLoaded", () => {
         {name: "year", placeholder: "연도"},
         {name: "month", placeholder: "월"}
     ], params => loadLeaveRecordData(0, params), "leaveRecordSearchBox")
-
-    document.querySelectorAll(".tab-button").forEach(button => {
-        button.addEventListener("click", () => {
-            if(button.dataset.tab === "leave-usage"){
-                loadLeaveUsageData();
-            } else{
-                loadLeaveRecordData();
-            }
-        });
-    });
 })

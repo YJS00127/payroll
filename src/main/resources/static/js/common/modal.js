@@ -68,9 +68,12 @@ function openModal({title, fields= [], values = {}, buttons = [], showSave= true
     buttons.forEach(buttonInfo => {
         const button = document.createElement("button");
 
-        button.type = "button";
+        button.type = buttonInfo.type ?? "button";
         button.textContent = buttonInfo.label;
-        button.addEventListener("click", buttonInfo.onClick);
+
+        if(buttonInfo.onClick) {
+            button.addEventListener("click", buttonInfo.onClick);
+        }
 
         container.appendChild(button);
     });

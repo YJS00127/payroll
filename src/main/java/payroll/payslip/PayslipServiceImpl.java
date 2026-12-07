@@ -127,6 +127,12 @@ public class PayslipServiceImpl implements PayslipService{
                 predicates.add(cb.equal(root.get("month"), searchDTO.getMonth()));
             }
 
+            query.orderBy(
+                    cb.desc(root.get("year")),
+                    cb.desc(root.get("month")),
+                    cb.asc(root.get("empId"))
+            );
+
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }

@@ -30,7 +30,7 @@ public class AttendanceController {
 
     @GetMapping
     public ResponseEntity<Page<AttendanceResponseDTO>> getAttendance(@ModelAttribute @Valid AttendanceSearchDTO searchDTO,
-                                                                     @PageableDefault(size=10, sort = {"workDate", "id"})Pageable pageable){
+                                                                     @PageableDefault(size=10)Pageable pageable){
         return ResponseEntity.ok(attendanceService.getAttendance(searchDTO, pageable));
     }
 

@@ -18,6 +18,7 @@ async function loadEmpData(page = searchParams.get("page") ?? 0, params = search
         {name: "hourlyWage"},
         {
             type: "button",
+            roles: ["SUPER_ADMIN", "ADMIN"],
             buttons: [
                 {label: "수정", onClick: emp => editEmp(emp)},
                 {label: "삭제", onClick: emp => delEmp(emp.id)}
