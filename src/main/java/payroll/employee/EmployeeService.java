@@ -9,6 +9,7 @@ import payroll.employee.dto.*;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import java.time.LocalDate;
 import java.util.List;
 
 public interface EmployeeService {
@@ -26,7 +27,9 @@ public interface EmployeeService {
 
     void updateHourlyWage(Long id, int hourlyWage);
 
-    ResultDTO deleteEmp(Long id);
+    ResultDTO retirementEmp(Long id, LocalDate retirementDate);
+
+    ResultDTO cancelRetirement(Long id);
 
     ResultDTO delSelectedEmp(List<Long> id);
 }

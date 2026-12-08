@@ -56,7 +56,7 @@ public class PayslipServiceImpl implements PayslipService{
         payrollHistories.forEach(payroll -> payroll.confirmPayroll(requestDTO.getDate()));
 
 
-        return new ResultDTO("success", "급여 확정 완료");
+        return new ResultDTO("success", requestDTO.getIds().size() + "명 급여 확정 완료");
     }
 
     @Override
@@ -71,7 +71,7 @@ public class PayslipServiceImpl implements PayslipService{
 
         payrollHistories.forEach(payroll -> payroll.confirmPaymentDate(requestDTO.getDate()));
 
-        return new ResultDTO("success", "급여 지급 완료");
+        return new ResultDTO("success", requestDTO.getIds().size() + "명 급여 지급 완료");
     }
 
     @Override
@@ -94,19 +94,19 @@ public class PayslipServiceImpl implements PayslipService{
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            String keyword = searchDTO.getKeyword();
-
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
-            if(StringUtils.hasText(keyword)){
-                Employee emp = employeeRepository.findByNameOrCode(keyword)
-                        .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
-                predicates.add(cb.equal(root.get("empId"), emp.getId()));
+            if(StringUtils.hasText(searchDTO.getKeyword())){
+                String keyword = "%" + searchDTO.getKeyword() + "%";
+
+                List<Long> empIds = employeeRepository.findIdsByNameOrCode(keyword);
+
+                predicates.add(root.get("empId").in(empIds));
             }
 
             if (StringUtils.hasText(searchDTO.getDeptName())) {
                 Long deptId = departmentRepository.findIdByName(searchDTO.getDeptName())
-                        .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 부서입니다"));
+                        .orElse(null);
 
                 List<Long> empIds = employeeRepository.findIdsByDeptId(deptId);
 

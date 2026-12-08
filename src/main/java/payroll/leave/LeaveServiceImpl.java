@@ -197,9 +197,11 @@ public class LeaveServiceImpl implements LeaveService{
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
             if(StringUtils.hasText(searchDTO.getKeyword())){
-                Long empId = employeeRepository.findIdByNameOrCode(searchDTO.getKeyword())
-                                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
-                predicates.add(cb.equal(root.get("empId"), empId));
+                String keyword = "%" + searchDTO.getKeyword().trim() + "%";
+
+                List<Long> empIds = employeeRepository.findIdsByNameOrCode(keyword);
+
+                predicates.add(root.get("empId").in(empIds));
             }
             if(searchDTO.getYear() != null){
                 predicates.add(cb.equal(root.get("year"), searchDTO.getYear()));

@@ -57,7 +57,6 @@ public class SalaryHistory {
     }
 
     public void update(SalaryHistoryRequestDTO requestDTO){
-        this.previousHourlyWage = requestDTO.getPreviousHourlyWage();
         this.newHourlyWage = requestDTO.getNewHourlyWage();
         this.effectiveDate = requestDTO.getEffectiveDate();
         this.reason = requestDTO.getReason();

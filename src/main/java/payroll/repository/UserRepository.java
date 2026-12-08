@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import payroll.entity.User;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
@@ -18,8 +19,8 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
     @Query("SELECT u FROM User u WHERE u.userId = :userId AND u.deleteYn = 'N'")
     Optional<User> findUserForUpdate(@Param("userId") String userId);
 
-    @Query("SELECT u FROM User u WHERE u.userId = :keyword OR u.userName = :keyword")
-    Optional<User> findByUserIdOrUserName(@Param("keyword") String keyword);
+    @Query("SELECT u.id FROM User u WHERE u.userId LIKE :keyword OR u.userName LIKE :keyword")
+    List<Long> findIdsByUserIdOrUserName(@Param("keyword") String keyword);
 
     boolean existsByUserId(@Param("userId") String userId);
 }

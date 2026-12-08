@@ -75,7 +75,7 @@ public class AttendanceController {
 
     @DeleteMapping()
     public ResponseEntity<ResultDTO> deleteSelectedAttendance(@RequestBody List<Long> ids){
-        return ResponseEntity.ok(attendanceService.deleteAttendanceAll(ids));
+        return ResponseEntity.ok(attendanceService.deleteSelectedAttendance(ids));
     }
 
 }

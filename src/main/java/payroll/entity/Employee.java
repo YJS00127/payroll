@@ -106,6 +106,14 @@ public class Employee {
         this.hourlyWage = hourlyWage;
     }
 
+    public void updateRetirementDate(LocalDate retirementDate) {
+        this.retirementDate = retirementDate;
+    }
+
+    public void cancelRetirement(){
+        this.retirementDate = null;
+    }
+
     public void delete(){
         this.deleteYn = "Y";
     }

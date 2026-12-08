@@ -135,8 +135,8 @@ async function editPayroll(payroll){
         title: "급여 수정",
         fields: [
             {name: "empInfo", label: "사원정보", disabled: true},
-            {name: "year", label: "연도", type: "number", newRow: true},
-            {name: "month", label: "월", type: "number"},
+            {name: "year", label: "연도", type: "number", disabled: true, newRow: true},
+            {name: "month", label: "월", type: "number", disabled: true},
             {name: "retroactivePay", label: "전월소급분", type: "number"},
             {name: "unpaidAllowance", label: "미지급수당", type: "number"},
             {name: "unpaidAllowanceReason", label: "미지급수당 사유", type: "number"},

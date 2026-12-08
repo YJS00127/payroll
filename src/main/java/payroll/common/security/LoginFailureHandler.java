@@ -13,7 +13,6 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.stereotype.Component;
 
 import org.springframework.security.core.AuthenticationException;
-import payroll.entity.LoginHistory;
 import payroll.user.UserService;
 
 import java.io.IOException;

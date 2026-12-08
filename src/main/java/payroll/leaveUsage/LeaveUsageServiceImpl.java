@@ -85,7 +85,7 @@ public class LeaveUsageServiceImpl implements LeaveUsageService{
     @Override
     @Transactional
     public ResultDTO saveLeaveUsage(LeaveUsageRequestDTO requestDTO){
-        Long empId = employeeRepository.findIdByCode(requestDTO.getEmpCode())
+        Long empId = employeeRepository.findIdByCodeAndDeleteYn(requestDTO.getEmpCode())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
         LocalDate startDate = requestDTO.getStartDate();
         LocalDate endDate = requestDTO.getEndDate();
@@ -304,13 +304,17 @@ public class LeaveUsageServiceImpl implements LeaveUsageService{
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
             if(StringUtils.hasText(searchDTO.getKeyword())) {
-                Long empId = employeeRepository.findIdByNameOrCode(searchDTO.getKeyword())
-                                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
-                predicates.add(cb.equal(root.get("empId"), empId));
+                String keyword = "%" + searchDTO.getKeyword().trim() + "%";
+
+                List<Long> empIds = employeeRepository.findIdsByNameOrCode(keyword);
+
+                predicates.add(root.get("empId").in(empIds));
             }
+
             if(searchDTO.getYear() != null){
                 predicates.add(cb.equal(root.get("year"), searchDTO.getYear()));
             }
+
             if(searchDTO.getMonth() != null){
                 predicates.add(cb.equal(root.get("month"), searchDTO.getMonth()));
             }

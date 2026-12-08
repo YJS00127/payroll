@@ -253,7 +253,7 @@ async function delSelectedAttendance(){
         return
     }
 
-    const response = await csrfFetch(`/api/attendances`, {
+    const response = await csrfFetch(`/api/attendance`, {
         method: "DELETE",
         headers: {"Content-Type" : "application/json"},
         body: JSON.stringify(ids)

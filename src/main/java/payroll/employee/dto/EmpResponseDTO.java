@@ -18,6 +18,7 @@ public class EmpResponseDTO {
     private int hourlyWage;
     private int initialMonthlyIncome;
     private int contractDailyWorkMinutes;
+    private LocalDate retirementDate;
 
     public EmpResponseDTO(Employee employee, String deptName){
         this.id = employee.getId();
@@ -31,5 +32,6 @@ public class EmpResponseDTO {
         this.hourlyWage = employee.getHourlyWage();
         this.initialMonthlyIncome = employee.getInitialMonthlyIncome();
         this.contractDailyWorkMinutes = employee.getContractDailyWorkMinutes();
+        this.retirementDate = employee.getRetirementDate();
     }
 }

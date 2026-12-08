@@ -4,11 +4,9 @@ import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Validator;
+import jakarta.validation.ValidationException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.ss.usermodel.DataFormatter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -26,7 +24,6 @@ import payroll.repository.*;
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Slf4j
@@ -73,7 +70,7 @@ public class EmployeeServiceImpl implements EmployeeService{
     @Override
     @Transactional
     public ResultDTO saveEmp(EmpRequestDTO requestDTO) {
-        Long deptId = departmentRepository.findIdByName(requestDTO.getDeptName())
+        Long deptId = departmentRepository.findIdByNameAndDeleteYn(requestDTO.getDeptName())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 부서입니다"));
         Employee emp = requestDTO.toEntity(deptId);
 
@@ -130,10 +127,10 @@ public class EmployeeServiceImpl implements EmployeeService{
     @Override
     @Transactional
     public ResultDTO updateEmp(Long id, EmpUpdateRequestDTO requestDTO){
-        Long deptId = departmentRepository.findIdByName(requestDTO.getDeptName())
+        Long deptId = departmentRepository.findIdByNameAndDeleteYn(requestDTO.getDeptName())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 부서입니다"));
 
-        Employee emp = employeeRepository.findById(id)
+        Employee emp = employeeRepository.findByIdAndDeleteYn(id)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
         emp.update(requestDTO, deptId);
@@ -152,13 +149,36 @@ public class EmployeeServiceImpl implements EmployeeService{
 
     @Override
     @Transactional
-    public ResultDTO deleteEmp(Long id){
+    public ResultDTO retirementEmp(Long id, LocalDate retirementDate){
         Employee emp = employeeRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
-        emp.delete();
+        if(emp.getJoiningDate().isAfter(retirementDate)){
+            throw new ValidationException("퇴사일은 입사일 이전일 수 없습니다");
+        }
 
-        return new ResultDTO("success", "사원 삭제 성공");
+        if(emp.getRetirementDate() != null){
+            throw new ValidationException("이미 퇴사 처리된 사원입니다");
+        }
+
+        emp.updateRetirementDate(retirementDate);
+
+        return new ResultDTO("success", "사원 퇴사 처리 성공");
+    }
+
+    @Override
+    @Transactional
+    public ResultDTO cancelRetirement(Long id){
+        Employee emp = employeeRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
+
+        if(emp.getRetirementDate() == null){
+            throw new ValidationException("이미 퇴사 취소된 사원입니다.");
+        }
+
+        emp.cancelRetirement();
+
+        return new ResultDTO("success", "퇴사 처리 취소 성공");
     }
 
     @Override
@@ -179,31 +199,38 @@ public class EmployeeServiceImpl implements EmployeeService{
 
     private Specification<Employee> createSpec(EmpSearchDTO searchDTO){
         return(root, query, cb) -> {
+
             List<Predicate> predicates = new ArrayList<>();
 
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
             if(StringUtils.hasText(searchDTO.getDeptName())){
-                Long deptId = departmentRepository.findIdByName(searchDTO.getDeptName())
-                        .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 부서입니다"));
+                Long deptId = departmentRepository.findIdByNameAndDeleteYn(searchDTO.getDeptName())
+                                .orElse(null);
+
                 predicates.add(cb.equal(root.get("deptId"), deptId));
             }
 
             if(StringUtils.hasText(searchDTO.getKeyword())){
+                String keyword = "%" + searchDTO.getKeyword().trim() + "%";
 
-                String keyword = searchDTO.getKeyword().trim();
+                List<Long> ids = employeeRepository.findIdsByNameOrCode(keyword);
 
-                predicates.add(cb.or(
-                        cb.like(root.get("name"), keyword),
-                        cb.like(root.get("code"), keyword)
-                ));
+                predicates.add(root.get("id").in(ids));
             }
 
             if(StringUtils.hasText(searchDTO.getRank())){
-                predicates.add(cb.like(
-                        root.get("rank"),
-                        "%" + searchDTO.getRank() + "%"
-                ));
+                predicates.add(cb.equal(root.get("rank"), searchDTO.getRank()));
+            }
+
+            if("퇴직".equals(searchDTO.getEmpState())){
+                predicates.add(cb.isNotNull(root.get("retirementDate")));
+            } else{
+                predicates.add(cb.isNull(root.get("retirementDate")));
+            }
+
+            if(searchDTO.getHourlyWage() != null){
+                predicates.add(cb.equal(root.get("hourlyWage"), searchDTO.getHourlyWage()));
             }
 
             query.orderBy(cb.asc(root.get("id")));

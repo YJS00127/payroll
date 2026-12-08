@@ -95,7 +95,7 @@ public class AttendanceServiceImpl implements AttendanceService {
             }
         }
 
-        Employee emp = employeeRepository.findByCode(requestDTO.getEmpCode())
+        Employee emp = employeeRepository.findByCodeAndDeleteYn(requestDTO.getEmpCode())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
         if(requestDTO.getStatus().equals("휴가")) {
@@ -235,7 +235,7 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     @Transactional
-    public ResultDTO deleteAttendanceAll(List<Long> ids) {
+    public ResultDTO deleteSelectedAttendance(List<Long> ids) {
         List<AttendanceRecord> attendances = attendanceRecordRepository.findAllById(ids);
 
         if (attendances.size() != Set.copyOf(ids).size()) {
@@ -277,10 +277,11 @@ public class AttendanceServiceImpl implements AttendanceService {
             predicates.add(root.get("empId").in(subquery));
 
             if(StringUtils.hasText(searchDTO.getKeyword())) {
-                String keyword = searchDTO.getKeyword().trim();
-                Long empId = employeeRepository.findIdByNameOrCode(keyword)
-                        .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
-                predicates.add(cb.or(cb.equal(root.get("empId"), empId)));
+                String keyword = "%" + searchDTO.getKeyword().trim() + "%";
+
+                List<Long> empIds = employeeRepository.findIdsByNameOrCode(keyword);
+
+                predicates.add(root.get("empId").in(empIds));
             };
 
 

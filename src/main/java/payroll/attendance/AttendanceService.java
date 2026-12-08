@@ -29,6 +29,6 @@ public interface AttendanceService {
 
     ResultDTO deleteAttendance(Long id);
 
-    ResultDTO deleteAttendanceAll(List<Long> id);
+    ResultDTO deleteSelectedAttendance(List<Long> id);
 
 }

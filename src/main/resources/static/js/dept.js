@@ -16,7 +16,7 @@ async function loadDeptData(params = searchParams) {
             type: "button",
             buttons: [
                 {label: "수정", onClick: dept => editDept(dept)},
-                {label: "삭제", onClick: dept => delDept(dept)}
+                {label: "삭제", onClick: dept => delDept(dept.id)}
             ]
         }
     ]);
@@ -98,14 +98,20 @@ async function updateDept(id, data){
     alert(result.message);
 }
 
-// 부서 단일 삭제
+// 부서 단건 삭제
 async function delDept(id){
     if(!confirm("해당 부서를 삭제하시겠습니까?")) return;
 
     const response = await csrfFetch(`/api/dept/${id}`, {
         method: "DELETE"
     })
+
+    console.log("id: ", id)
+    console.log("status: ", response.status)
+
     const result = await response.json();
+
+    console.log("result: ", result);
 
     if(!response.ok || result.result === "fail"){
         throw new Error(result.message || "부서 삭제 실패");
@@ -115,7 +121,7 @@ async function delDept(id){
     await loadDeptData();
 }
 
-// 부서 다중 삭제
+// 부서 다건 삭제
 async function delSelectedDept(){
     const ids = [...document.querySelectorAll(".dept-checkbox:checked")]
         .map(checkbox => Number(checkbox.value));
@@ -127,7 +133,7 @@ async function delSelectedDept(){
         return;
     }
 
-    const response = await csrfFetch(`/api/depts`, {
+    const response = await csrfFetch(`/api/dept`, {
         method: "DELETE",
         headers: {"Content-Type" : "application/json"},
         body: JSON.stringify(ids)

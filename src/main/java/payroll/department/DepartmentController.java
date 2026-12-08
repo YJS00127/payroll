@@ -46,8 +46,8 @@ public class DepartmentController {
     }
 
     @DeleteMapping
-    public ResponseEntity<ResultDTO> deleteDeptAll(@RequestBody List<Long> ids){
-        return ResponseEntity.ok(deptService.deleteDeptAll(ids));
+    public ResponseEntity<ResultDTO> deleteSelectedDept(@RequestBody List<Long> ids){
+        return ResponseEntity.ok(deptService.deleteSelectedDept(ids));
     }
 
 }

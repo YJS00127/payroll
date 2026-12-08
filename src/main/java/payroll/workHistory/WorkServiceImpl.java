@@ -120,16 +120,17 @@ public class WorkServiceImpl implements WorkService {
             predicates.add(root.get("empId").in(subquery));
 
             if (StringUtils.hasText(searchDTO.getKeyword())) {
-                String keyword = searchDTO.getKeyword().trim();
-                Long empId = employeeRepository.findIdByNameOrCode(keyword)
-                        .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
+                String keyword = "%" + searchDTO.getKeyword().trim() + "%";
 
-                predicates.add(cb.equal(root.get("empId"), empId));
+                List<Long> empIds = employeeRepository.findIdsByNameOrCode(keyword);
+
+                predicates.add(root.get("empId").in(empIds));
             }
 
             if (searchDTO.getYear() != null) {
                 predicates.add(cb.equal(root.get("year"), searchDTO.getYear()));
             }
+
             if (searchDTO.getMonth() != null) {
                 predicates.add(cb.equal(root.get("month"), searchDTO.getMonth()));
             }

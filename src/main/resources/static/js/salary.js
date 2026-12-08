@@ -1,5 +1,5 @@
 let searchHourlyWageParams = new URLSearchParams()
-let searchSalaryParams = new URLSearchParams()
+let searchSalaryHistoryParams = new URLSearchParams()
 
 
 // 시급 변경 탭
@@ -8,9 +8,14 @@ async function loadHourlyWageData(page=searchHourlyWageParams.get("page") ?? 0, 
     searchHourlyWageParams.set("page", page);
 
     const response = await fetch(`/api/emp?${searchHourlyWageParams.toString()}`);
-    const hourlyWageData = await response.json();
+    const pageData = await response.json();
 
-    renderTable(".salary-edit-list", hourlyWageData.content, [
+    const empData = pageData.content.map(data => ({
+       ...data,
+       hourlyWage: `${data.hourlyWage.toLocaleString("ko-KR")}원`
+    }))
+
+    renderTable(".salary-edit-list", empData, [
         {name: "code", label: "사원코드"},
         {name: "name", label: "사원명"},
         {name: "joiningDate", label: "입사일"},
@@ -22,9 +27,9 @@ async function loadHourlyWageData(page=searchHourlyWageParams.get("page") ?? 0, 
     ]);
 
     document.getElementById("totalEmpCount").textContent =
-        `총 ${hourlyWageData.totalElements}명`
+        `총 ${pageData.totalElements}명`
 
-    createPagination(hourlyWageData, nextPage => loadHourlyWageData(nextPage), "salaryEditPagination");
+    createPagination(pageData, nextPage => loadHourlyWageData(nextPage), "salaryEditPagination");
 }
 
 async function editHourlyWage(hourlyWage){
@@ -49,7 +54,8 @@ async function editHourlyWage(hourlyWage){
                 ...data,
                 empId: hourlyWage.id,
                 previousHourlyWage: hourlyWageData.hourlyWage
-            })
+            });
+            await loadHourlyWageData(searchHourlyWageParams);
         }
     })
 }
@@ -65,20 +71,25 @@ async function addSalaryHistory(data){
     if(!response.ok || result.result === "fail"){
         throw new Error(result.message || "급여 변경 실패")
     }
-    alert(result.message)
-    await loadHourlyWageData(searchHourlyWageParams);
+    alert(result.message);
 }
 
 
 // 변경 이력 탭
-async function loadSalaryData(page=searchSalaryParams.get("page") ?? 0, params = searchSalaryParams){
-    searchSalaryParams = new URLSearchParams(params);
-    searchSalaryParams.set("page", page);
+async function loadSalaryData(page=searchSalaryHistoryParams.get("page") ?? 0, params = searchSalaryHistoryParams){
+    searchSalaryHistoryParams = new URLSearchParams(params);
+    searchSalaryHistoryParams.set("page", page);
 
-    const response = await fetch(`/api/salary?${searchSalaryParams.toString()}`);
-    const salaryData = await response.json();
+    const response = await fetch(`/api/salary?${searchSalaryHistoryParams.toString()}`);
+    const pageData = await response.json();
 
-    renderTable(".salary-history-list", salaryData.content, [
+    const salaryData = pageData.content.map(data => ({
+        ...data,
+        previousHourlyWage: `${data.previousHourlyWage.toLocaleString("ko-KR")}원`,
+        newHourlyWage: `${data.newHourlyWage.toLocaleString("ko-KR")}원`
+    }))
+
+    renderTable(".salary-history-list", salaryData, [
         {name: "id", type: "checkbox", className: "salary-checkbox"},
         {name: "empCode", label: "사원코드"},
         {name: "empName", label: "사원명"},
@@ -96,9 +107,9 @@ async function loadSalaryData(page=searchSalaryParams.get("page") ?? 0, params =
     ]);
 
     document.getElementById("totalSalaryCount").textContent =
-        `총 ${salaryData.totalElements}건`;
+        `총 ${pageData.totalElements}건`;
 
-    createPagination(salaryData, nextPage => loadSalaryData(nextPage), "salaryHistoryPagination");
+    createPagination(pageData, nextPage => loadSalaryData(nextPage), "salaryHistoryPagination");
 }
 
 async function editSalary(salary){
@@ -113,6 +124,7 @@ async function editSalary(salary){
             {
                 name: "previousHourlyWage",
                 label: "변경 전 시급",
+                type: "number",
                 disabled: true
             },
             {
@@ -127,7 +139,7 @@ async function editSalary(salary){
         ], values: salaryData,
         onSubmit: async data => {
             await updateSalary(salary.id, data);
-            await loadSalaryData(0, searchSalaryParams);
+            await loadSalaryData(searchSalaryHistoryParams);
         }
     })
 }
@@ -141,13 +153,15 @@ async function updateSalary(id, data){
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message || "급여 변경 기록 수정 실패")
+        throw new Error(result.message)
     }
     alert(result.message);
 }
 
 async function delSalaryHistory(id){
-    const response = await csrfFetch(`/api/salary`, {
+    if(!confirm("선택된 급여 변경 이력을 삭제하시겠습니까?")) return;
+
+    const response = await csrfFetch(`/api/salary/${id}`, {
         method: "DELETE"
     })
     const result = await response.json();
@@ -163,6 +177,8 @@ async function delSalaryHistory(id){
 async function delSelectedSalary(){
     const ids = [...document.querySelectorAll(".salary-checkbox:checked")]
         .map(checkbox => Number(checkbox.value))
+
+    if(!confirm(`${ids.length}명의 급여 변경 이력을 삭제하시겠습니까?`)) return;
 
     const response = await csrfFetch(`/api/salary`, {
         method: "DELETE",

@@ -136,7 +136,7 @@ public class UserServiceImpl implements UserService{
                         .build()
         );
 
-        return new ResultDTO("success", user.getUserId() + " 삭제 완료");
+        return new ResultDTO("success", user.getUserId() + " 계정 삭제 완료");
     }
 
     @Override
@@ -161,7 +161,7 @@ public class UserServiceImpl implements UserService{
             );
         }
 
-        return new ResultDTO("success", "사용자 " + ids.size() + "명 삭제 성공");
+        return new ResultDTO("success", "사용자 계정 " + ids.size() + "개 삭제 성공");
     }
 
     @Override
@@ -178,11 +178,14 @@ public class UserServiceImpl implements UserService{
             if(user.getLockedUntil() != null){
                 user.unlockedAccount();
 
-                UserHistory userHistory = UserHistory.builder()
-                        .userId(user.getUserId())
-                        .modifiedBy(userDetails.getUsername())
-                        .changeType("사용자 계정 삭제")
-                        .build();
+                userHistoryRepository.save(
+                        UserHistory.builder()
+                                .userId(user.getUserId())
+                                .modifiedBy(userDetails.getUsername())
+                                .changeType("사용자 계정 잠금 해제")
+                                .build()
+                        );
+
             } else {
                 throw new IllegalArgumentException("잠금 상태가 아닌 사용자가 포함되어있습니다");
             }
@@ -258,13 +261,13 @@ public class UserServiceImpl implements UserService{
                 UserHistory.builder()
                         .userId(userDetails.getUsername())
                         .modifiedBy(userDetails.getUsername())
-                        .changeType("사용자 이름 변경")
+                        .changeType("사용자명 변경")
                         .previousValue(previousUserName)
                         .newValue(requestDTO.getUserName())
                         .build()
         );
 
-        return new ResultDTO("success", "사용자 이름 변경 완료");
+        return new ResultDTO("success", "사용자명 변경 완료");
     }
 
     @Override
@@ -302,15 +305,14 @@ public class UserServiceImpl implements UserService{
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            String keyword = searchDTO.getKeyword();
-
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
-            if (StringUtils.hasText(keyword)) {
-                predicates.add(cb.or(
-                        cb.like(root.get("userName"), keyword),
-                        cb.like(root.get("userId"), keyword)
-                ));
+            if (StringUtils.hasText(searchDTO.getKeyword())) {
+                String keyword = searchDTO.getKeyword().trim();
+
+                List<Long> ids = userRepository.findIdsByUserIdOrUserName(keyword);
+
+                predicates.add(root.get("id").in(ids));
             }
 
             if (searchDTO.getRole() != null) {
@@ -336,7 +338,9 @@ public class UserServiceImpl implements UserService{
             List<Predicate> predicates = new ArrayList<>();
 
             if(StringUtils.hasText(searchDTO.getUserId())){
-                predicates.add(cb.equal(root.get("userId"), searchDTO.getUserId()));
+                List<Long> ids = userHistoryRepository.findIdsByUserId(searchDTO.getUserId().trim());
+
+                predicates.add(root.get("id").in(ids));
             }
 
             if(StringUtils.hasText(searchDTO.getModifiedBy())){
@@ -358,7 +362,11 @@ public class UserServiceImpl implements UserService{
             List<Predicate> predicates = new ArrayList<>();
 
             if(StringUtils.hasText(searchDTO.getUserId())){
-                predicates.add(cb.equal(root.get("userId"), searchDTO.getUserId()));
+                String userId = "%" + searchDTO.getUserId().trim() + "%";
+
+                List<Long> ids = loginHistoryRepository.findIdsByUserId(userId);
+
+                predicates.add(root.get("id").in(ids));
             }
 
             if(StringUtils.hasText(searchDTO.getLoginResult())){

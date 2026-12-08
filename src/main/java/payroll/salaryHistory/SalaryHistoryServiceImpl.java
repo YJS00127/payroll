@@ -86,7 +86,7 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
 
         salaryHistory.update(requestDTO);
 
-        return new ResultDTO("success", "급여 변경 성공");
+        return new ResultDTO("success", "급여 변경 내역 수정 성공");
     }
 
     @Override
@@ -132,15 +132,17 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
             if(StringUtils.hasText(searchDTO.getKeyword())){
-                String keyword = searchDTO.getKeyword().trim();
-                Long empId = employeeRepository.findIdByNameOrCode(keyword)
-                        .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
-                predicates.add(cb.or(cb.equal(root.get("empId"), empId)));
+                String keyword = "%" + searchDTO.getKeyword().trim() + "%";
+
+                List<Long> empIds = employeeRepository.findIdsByNameOrCode(keyword);
+
+                predicates.add(root.get("empId").in(empIds));
             }
 
             if (searchDTO.getYear() != null) {
                 predicates.add(cb.equal(cb.function("YEAR", Integer.class, root.get("effectiveDate")), searchDTO.getYear()));
             }
+
             if (searchDTO.getMonth() != null) {
                 predicates.add(cb.equal(cb.function("MONTH", Integer.class, root.get("effectiveDate")), searchDTO.getMonth()));
             }

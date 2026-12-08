@@ -3,14 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <title>로그인</title>
+    <link href="/css/style.css" rel="stylesheet"/>
 </head>
-<body>
-<h1>급여명세서 관리 시스템</h1>
+<body class="login-page">
 <form id="loginForm">
+    <h2 class="login-title">급여명세서 관리 시스템</h2>
+    <p class="sub-title">로그인</p>
+
     <div class="login-id">
+        <label for="userId" class="idLabel">아이디</label>
         <input type="text" id="userId" name="userId" placeholder="아이디를 입력해주세요">
     </div>
     <div class="login-pw">
+        <label for="password" class="pwLabel">비밀번호</label>
         <input type="password" id="password" name="password" placeholder="비밀번호를 입력해주세요">
     </div>
     <button class="login-btn" type="submit">로그인</button>

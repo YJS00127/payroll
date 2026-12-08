@@ -362,11 +362,12 @@ public class PayrollServiceImpl implements PayrollService {
 
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
-            String keyword = searchDTO.getKeyword();
-            if (StringUtils.hasText(keyword)) {
-                Long empId = employeeRepository.findIdByNameOrCode(keyword)
-                        .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
-                predicates.add(cb.equal(root.get("empId"), empId));
+            if (StringUtils.hasText(searchDTO.getKeyword())) {
+                String keyword = "%" + searchDTO.getKeyword() + "%";
+
+                List<Long> empIds = employeeRepository.findIdsByNameOrCode(keyword);
+
+                predicates.add(root.get("empId").in(empIds));
             }
 
             if (searchDTO.getYear() != null) {

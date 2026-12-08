@@ -19,5 +19,5 @@ public interface DepartmentService {
 
     ResultDTO deleteDept(Long id);
 
-    ResultDTO deleteDeptAll(List<Long> ids);
+    ResultDTO deleteSelectedDept(List<Long> ids);
 }

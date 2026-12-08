@@ -86,7 +86,7 @@ public class DepartmentServiceImpl implements DepartmentService{
 
     @Override
     @Transactional
-    public ResultDTO deleteDeptAll(List<Long> ids){
+    public ResultDTO deleteSelectedDept(List<Long> ids){
         List<Department> departments = departmentRepository.findAllById(ids);
 
         if(departments.size() != Set.copyOf(ids).size()
@@ -110,10 +110,11 @@ public class DepartmentServiceImpl implements DepartmentService{
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
             if(StringUtils.hasText(searchDTO.getKeyword())){
-                String keyword = searchDTO.getKeyword();
-                Long deptId = departmentRepository.findIdByCodeOrName(keyword)
-                        .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 부서입니다"));
-                predicates.add(cb.equal(root.get("id"), deptId));
+                String keyword = "%" + searchDTO.getKeyword().trim() + "%";
+
+                List<Long> ids = departmentRepository.findIdsByCodeOrName(keyword);
+
+                predicates.add(root.get("id").in(ids));
             }
 
             query.orderBy(cb.asc(root.get("createdDeptDate")));

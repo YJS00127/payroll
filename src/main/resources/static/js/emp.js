@@ -7,6 +7,10 @@ async function loadEmpData(page = searchParams.get("page") ?? 0, params = search
     const response = await fetch(`/api/emp?${searchParams.toString()}`);
     const pageData = await response.json();
 
+    const isRetire = searchParams.get("empState") === "퇴직";
+    const retirementHeader = document.getElementById("retirementHeader");
+    retirementHeader.hidden = !isRetire;
+
     // 사원 목록 출력
     renderTable(".employee-list", pageData.content, [
         {name: "id", type: "checkbox", className: "emp-checkbox"},
@@ -16,12 +20,16 @@ async function loadEmpData(page = searchParams.get("page") ?? 0, params = search
         {name: "rank"},
         {name: "joiningDate"},
         {name: "hourlyWage"},
+        ...(isRetire ? [{name: "retirementDate"}] : []),
         {
             type: "button",
             roles: ["SUPER_ADMIN", "ADMIN"],
             buttons: [
                 {label: "수정", onClick: emp => editEmp(emp)},
-                {label: "삭제", onClick: emp => delEmp(emp.id)}
+                {
+                    label: isRetire ? "퇴직 취소" : "퇴직 처리",
+                    onClick: emp => isRetire ? cancelRetirement(emp) : retirementEmp(emp.id)
+                }
             ]
         }
     ]);
@@ -46,7 +54,9 @@ const rankOptions = [
     {value: "차장", label: "차장"},
     {value: "과장", label: "과장"},
     {value: "대리", label: "대리"},
-    {value: "사원", label: "사원"}
+    {value: "사원", label: "사원"},
+    {value: "인턴", label: "인턴"},
+    {value: "알바", label: "알바"}
 ]
 
 let deptOptions;
@@ -236,17 +246,48 @@ async function updateEmp(id, data){
     alert(result.message);
 }
 
-// 사원 단일 삭제
-async function delEmp(id){
-    if(!confirm("해당 사원을 삭제하시겠습니까?")) return;
+// 사원 퇴사 처리
+function retirementEmp(id){
+    openModal({
+        title: "퇴사 처리",
+        fields: [
+            {name: "retirementDate",label: "퇴사 날짜", type: "date"}
+        ],
+        onSubmit: async data => {
+            await updateRetirementDate(id, data.retirementDate);
+            await loadEmpData(searchParams);
+        }
+    })
+}
 
-    const response = await csrfFetch(`/api/emp/${id}`, {
-        method: "DELETE"
+async function updateRetirementDate(id, retirementDate){
+    if(!confirm("해당 사원을 퇴사 처리하시겠습니까?")) return;
+
+    const response = await csrfFetch(`/api/emp/retirement/${id}`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(retirementDate)
     });
     const result = await response.json();
 
     if(!response.ok || result.result === "fail") {
-        throw new Error(result.message || "사원 삭제 실패");
+        throw new Error(result.message);
+    }
+
+    alert(result.message);
+}
+
+// 사원 퇴사 취소
+async function cancelRetirement(emp){
+    if(!confirm(`'${emp.name}' 사원의 퇴사를 취소하시겠습니까?`)) return;
+
+    const response = await csrfFetch(`/api/emp/cancel-retirement/${emp.id}`, {
+        method: "PUT"
+    });
+    const result = await response.json();
+
+    if(!response.ok){
+        throw new Error(result.message);
     }
 
     alert(result.message);
@@ -288,8 +329,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         value: dept.name,
         label: dept.name
     }));
-    // 전체 선택 시 모든 행 선택, 해제
 
+    // 전체 선택 시 모든 행 선택, 해제
     document.getElementById("selectAll").addEventListener("change", function () {
         const checkboxes = document.querySelectorAll(".emp-checkbox");
 
@@ -297,6 +338,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             checkboxes.checked = this.checked;
         })
     })
+
     // 모든 행 선택 시 전체 선택 활성화, 하나라도 해제 시 전체 선택 취소
     document.querySelector(".employee-list").addEventListener("change", () => {
         const checkboxes = document.querySelectorAll(".emp-checkbox");
@@ -313,6 +355,20 @@ document.addEventListener("DOMContentLoaded", async () => {
             type: "select",
             placeholder: "부서 전체",
             options: deptOptions
+        },
+        {
+            name: "rank",
+            type: "select",
+            placeholder: "직급 전체",
+            options: rankOptions
+        },
+        {
+            name: "empState",
+            type: "select",
+            placeholder: "재직",
+            options: [
+                {value: "퇴직", label: "퇴직"}
+            ]
         }
     ], params => {
         loadEmpData(0, params)

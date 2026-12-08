@@ -100,7 +100,7 @@ function addInsurance(){
 }
 
 async function saveInsurance(data){
-    const response = await fetch(`/api/insurance-rate`, {
+    const response = await csrfFetch(`/api/insurance-rate`, {
         method: "POST",
         headers: {"Content-Type" : "application/json"},
         body: JSON.stringify(data)
@@ -189,7 +189,7 @@ async function editInsurance(insurance){
 }
 
 async function updateInsurance(id, data){
-    const response = await fetch(`/api/insurance-rate/${id}`, {
+    const response = await csrfFetch(`/api/insurance-rate/${id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data)
@@ -205,7 +205,7 @@ async function updateInsurance(id, data){
 async function delInsurance(id){
     if(!confirm("해당 공제율 정보를 삭제하시겠습니까?")) return;
 
-    const response = await fetch(`/api/insurance-rate/${id}`, {
+    const response = await csrfFetch(`/api/insurance-rate/${id}`, {
         method: "DELETE"
     });
     const result = await response.json();
@@ -229,7 +229,7 @@ async function delSelectedInsurance(){
         return;
     }
 
-    const response = await fetch(`/api/insurance-rate`, {
+    const response = await csrfFetch(`/api/insurance-rate`, {
         method: "DELETE",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(ids)
