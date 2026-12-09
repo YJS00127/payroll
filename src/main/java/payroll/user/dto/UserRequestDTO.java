@@ -12,10 +12,10 @@ public class UserRequestDTO {
     @NotBlank(message = "아이디를 입력해주세요")
     private String userId;
     @NotBlank(message = "비밀번호를 입력해주세요")
-    @Min(value = 8, message = "비밀번호는 8자 이상으로 입력해주세요")
+    @Size(min = 8, message = "비밀번호는 8자 이상으로 입력해주세요")
     private String password;
     @NotBlank(message = "비밀번호를 입력해주세요")
-    @Min(value = 8, message = "비밀번호는 8자 이상으로 입력해주세요")
+    @Size(min = 8, message = "비밀번호는 8자 이상으로 입력해주세요")
     private String passwordConfirm;
     @NotNull(message = "권한을 선택해주세요")
     private UserRole role;

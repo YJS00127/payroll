@@ -55,11 +55,10 @@ public class LeaveRecord {
         this.totalLeave = totalLeave;
         this.accruedLeave = accruedLeave;
         this.usedLeave = usedLeave;
-        this.remainingLeave = totalLeave;
+        this.remainingLeave = totalLeave - usedLeave;
     }
 
     public void update(LeaveUpdateRequestDTO requestDTO){
-        // 발생 휴가 차이 생길 시에만 총 휴가 변경
         this.totalLeave = calcTotalLeave(requestDTO);
         this.year = requestDTO.getYear();
         this.month = requestDTO.getMonth();
@@ -68,12 +67,17 @@ public class LeaveRecord {
         this.remainingLeave = this.totalLeave - this.usedLeave;
     }
 
-    private int calcTotalLeave(LeaveUpdateRequestDTO requestDTO){
-        int totalLeave = requestDTO.getTotalLeave();
-        if(requestDTO.getTotalLeave() - this.totalLeave != requestDTO.getAccruedLeave() - this.accruedLeave&&
+    private double calcTotalLeave(LeaveUpdateRequestDTO requestDTO){
+        double totalLeave = requestDTO.getTotalLeave();
+
+        if(requestDTO.getTotalLeave() - this.totalLeave !=
+                requestDTO.getAccruedLeave() - this.accruedLeave &&
                 this.accruedLeave != requestDTO.getAccruedLeave()){
-            totalLeave = requestDTO.getTotalLeave() + (requestDTO.getAccruedLeave() - this.accruedLeave);
+
+            totalLeave = requestDTO.getTotalLeave() +
+                    (requestDTO.getAccruedLeave() - this.accruedLeave);
         }
+
         return totalLeave;
     }
 
@@ -83,21 +87,21 @@ public class LeaveRecord {
 
     public void useLeave(double usedLeave){
         this.usedLeave += usedLeave;
-        this.remainingLeave = this.remainingLeave - usedLeave;
+        this.remainingLeave = this.totalLeave - this.usedLeave;
     }
 
     public void updateLeave(double previousUsedDays, double newUsedDays){
-        this.usedLeave = this.usedLeave + previousUsedDays - newUsedDays;
-        this.remainingLeave = this.remainingLeave - previousUsedDays + newUsedDays;
+        this.usedLeave = this.usedLeave - previousUsedDays + newUsedDays;
+        this.remainingLeave = this.totalLeave - this.usedLeave;
     }
 
-    public void cancelLeave(double leaveDays){
-        this.usedLeave -= leaveDays;
-        this.remainingLeave += leaveDays;
+    public void cancelLeave(double usedLeaveDays){
+        this.usedLeave -= usedLeaveDays;
+        this.remainingLeave = this.totalLeave - this.usedLeave;
     }
 
     // 월차 수당 정산 후 휴가 초기화
-    public void restLeave() {
+    public void restLeave(){
         this.remainingLeave = 0;
     }
 

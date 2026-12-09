@@ -24,8 +24,16 @@ async function loadLeaveUsageData(page= searchUsageParams.get("page") ?? 0, para
             type: "button",
             roles: ["SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER"],
             buttons:[
-                {label: "수정", onClick: leaveUsage => editLeaveUsage(leaveUsage)},
-                {label: "삭제", onClick: leaveUsage => delLeaveUsage(leaveUsage.id)}
+                {
+                    label: "수정",
+                    className: "edit-btn",
+                    onClick: leaveUsage => editLeaveUsage(leaveUsage)
+                },
+                {
+                    label: "삭제",
+                    className: "delete-btn",
+                    onClick: leaveUsage => delLeaveUsage(leaveUsage.id)
+                }
             ]
         }]
     );
@@ -151,10 +159,29 @@ async function editLeaveUsage(leaveUsage){
             empInfo: `${leaveUsageData.empName} (${leaveUsageData.empCode})`
         },
         onSubmit: async data => {
-            await updateLeaveUsage(leaveUsageData.id, data)
+            console.log("수정 전:", leaveUsageData);
+            console.log("수정 후:", data);
+            if(data.leaveType !== "휴가") {
+                data.endDate = data.startDate;
+            }
+            await updateLeaveUsage(leaveUsageData.id, data);
             await loadLeaveUsageData(searchUsageParams);
         }
     })
+
+    const leaveType = document.querySelector('[name="leaveType"]');
+    const endDate = document.querySelector('[name="endDate"]');
+
+    function updateDateField() {
+        const isFullLeave = leaveType.value === "휴가";
+
+        endDate.closest(".modal-field").style.display =
+            isFullLeave ? "" : "none";
+
+        endDate.disabled = !isFullLeave;
+    }
+
+    leaveType.addEventListener("change", updateDateField);
 }
 
 async function updateLeaveUsage(id, data){
@@ -240,8 +267,16 @@ async function loadLeaveRecordData(page=searchRecordParams.get("page") ?? 0, par
             type: "button",
             roles: ["SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER"],
             buttons: [
-                {label: "수정", onClick: leaveRecord => editLeaveRecord(leaveRecord)},
-                {label: "삭제", onClick: leaveRecord => delLeaveRecord(leaveRecord.id)}
+                {
+                    label: "수정",
+                    className: "edit-btn",
+                    onClick: leaveRecord => editLeaveRecord(leaveRecord)
+                },
+                {
+                    label: "삭제",
+                    className: "delete-btn",
+                    onClick: leaveRecord => delLeaveRecord(leaveRecord.id)
+                }
             ]
         }]
     );
@@ -324,9 +359,9 @@ async function editLeaveRecord(leaveRecord){
         title: "휴가 정보 수정",
         fields: [
             {name: "empInfo", label: "사원 정보", disabled: true},
-            {name: "totalLeave", label: "총 휴가", type: "number"},
-            {name: "accruedLeave", label: "발생 휴가", type: "number"},
-            {name: "usedLeave", label: "사용 휴가", type: "number"},
+            {name: "totalLeave", label: "총 휴가", type: "number", step: 0.25},
+            {name: "accruedLeave", label: "발생 휴가", type: "number", step: 0.25},
+            {name: "usedLeave", label: "사용 휴가", type: "number", step: 0.25},
             {name: "year", label: "연도", type: "number"},
             {name: "month", label: "월", type: "number"}
         ], values: {
@@ -427,7 +462,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     createSearchBox([
         {name: "keyword", placeholder: "사원명 또는 사원코드로 검색"},
-        {name: "leaveDate", type: "date", placeholder: "휴가일"}
+        {name: "startDate", type: "date", label: "시작일"},
+        {name: "endDate", type: "date", label: "~  종료일"}
     ], params => loadLeaveUsageData(0, params), "leaveUsageSearchBox")
 
     createSearchBox([

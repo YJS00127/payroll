@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import payroll.entity.LeaveRecord;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface LeaveRecordRepository extends JpaRepository<LeaveRecord, Long>, JpaSpecificationExecutor<LeaveRecord> {
@@ -22,6 +23,4 @@ public interface LeaveRecordRepository extends JpaRepository<LeaveRecord, Long>,
         LIMIT 1
     """, nativeQuery = true)
     Optional<Double> findPreviousTotalLeave(@Param("empId") Long empId, @Param("year")int year, @Param("month")int month);
-
-
 }

@@ -1,10 +1,7 @@
 @import url("pagination.css");
 
-/* 공통 버튼 */
-:is(#searchBox, .list-header, #salaryEditSearchBox,
-    #salaryHistorySearchBox, #leaveRecordSearchBox,
-    #leaveUsageSearchBox, #userInfoSearchBox, #userHistorySearchBox,
-    #loginHistorySearchBox) button {
+.search-box button,
+.list-header button {
     padding: 9px 16px;
     border: 1px solid #cbd5e1;
     border-radius: 5px;
@@ -13,14 +10,17 @@
     cursor: pointer;
 }
 
-:is(#searchBox, .list-header, #salaryEditSearchBox,
-    #salaryHistorySearchBox, #leaveRecordSearchBox,
-    #leaveUsageSearchBox, #userInfoSearchBox, #userHistorySearchBox,
-    #loginHistorySearchBox) button:hover {
+.search-box button:hover,
+.list-header button:hover,
+.list-header a:hover {
     background: #f1f5f9;
 }
 
-/* 사이드바 */
+
+
+/************************/
+/*        사이드바       */
+/***********************/
 .sidebar {
     position: fixed;
     top: 0;
@@ -34,7 +34,158 @@
     margin-left: 220px;
 }
 
-/* 테이블 */
+
+
+
+/*********************/
+/*       탭 영역      */
+/*********************/
+.tabs {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #E3DACB;
+}
+
+.tabs button {
+    padding: 10px 20px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #9A9082;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.15s, background-color 0.5s;
+}
+
+.tabs button:hover {
+    background: #F7F3EA;
+    color: #685E50;
+}
+
+.tabs button.active {
+    border-bottom-color: #96836A;
+    color: #514638;
+    font-weight: 600;
+}
+
+/* 탭 콘텐츠 */
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+
+
+
+/************************/
+/*       검색 영역       */
+/************************/
+
+.search-box {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+
+/* 검색 입력창 및 선택창 */
+.search-box input, .search-box select {
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+
+/* 목록 상단 */
+.list-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+/* 검색 결과 수 */
+#totalCount {
+    margin-right: auto;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.top-button {
+    margin-left: auto;
+}
+
+/* 등록 버튼 */
+#addBtn, #addUsageBtn, #addRecordBtn {
+    background: white;
+    color: #685E50;
+    border-color: #96836A;
+    transition: color 0.15s, background-color 0.5s;
+}
+
+#addBtn:hover, #addUsageBtn:hover, #addRecordBtn:hover {
+    color: #fff;
+    background-color: #685E50;
+    border-color: #96836A;
+}
+
+/* 일괄 삭제 버튼 */
+#deleteSelectedBtn,
+#deleteSelectedRecordBtn,
+#deleteSelectedUsageBtn {
+    color: #dc2626;
+    background-color: #fff;
+    border-color: #dc2626;
+}
+
+#deleteSelectedBtn:hover,
+#deleteSelectedRecordBtn:hover,
+#deleteSelectedUsageBtn:hover {
+    color: #fff;
+    background-color: #dc2626;
+    border-color: #fecaca;
+    transition: color 0.15s, background-color 0.5s;
+}
+
+/* 엑셀 양식 다운로드 */
+.list-header .excel-download {
+    display: inline-block;
+    padding: 9px 16px;
+    border: 1px solid #15803d;
+    color: #67C167;
+    border-radius: 5px;
+    background: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* 엑셀 업로드 */
+.list-header .excel-upload {
+    color: #67C167;
+    border-color: #15803d;
+}
+
+.list-header .excel-upload:hover,
+.list-header .excel-download:hover {
+    color: #fff;
+    background-color: #67C167;
+    border-color: #15803d;
+    transition: color 0.15s, background-color 0.5s;
+}
+
+
+/*************************/
+/*       테이블 영역       */
+/*************************/
 .list-table {
     width: 100%;
     border-collapse: collapse;
@@ -86,150 +237,43 @@
     cursor: pointer;
 }
 
-.list-table td button:hover {
-    background: #e2e8f0;
-}
-
 /* 수정 버튼 */
-.list-table td button:first-of-type {
-    color: #2563eb;
-    border-color: #bfdbfe;
+.list-table .edit-btn,
+.list-table .preview-btn,
+.list-table .pw-reset-btn {
+    color: #685E50;
+    background-color: #fff;
+    border-color: #C9BBA8;
 }
 
-/* 삭제 버튼 */
-.list-table td button:last-of-type:not(:first-of-type) {
-    color: #dc2626;
-    border-color: #fecaca;
-}
-
-/* 검색 영역 */
-:is(#searchBox, #salaryEditSearchBox, #salaryHistorySearchBox,
-    #leaveUsageSearchBox, #leaveRecordSearchBox, #userInfoSearchBox, #userHistorySearchBox,
-    #loginHistorySearchBox) {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    margin-bottom: 20px;
-}
-
-/* 검색 입력창 및 선택창 */
-:is(#searchBox, #salaryEditSearchBox, #salaryHistorySearchBox,
-    #leaveUsageSearchBox, #leaveRecordSearchBox, #userInfoSearchBox, #userHistorySearchBox,
-    #loginHistorySearchBox) :is(input, select) {
-    padding: 9px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    font-size: 13px;
-}
-
-/* 목록 상단 */
-.list-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-}
-
-/* 검색 결과 수 */
-#totalCount {
-    margin-right: auto;
-    color: #475569;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.top-button {
-    margin-left: auto;
-}
-
-/* 등록 버튼 */
-#addBtn, #addUsageBtn, #addRecordBtn {
-    background: #2563eb;
+.list-table .edit-btn:hover,
+.list-table .preview-btn:hover,
+.list-table .pw-reset-btn:hover {
     color: #fff;
-    border-color: #2563eb;
-}
-
-/* 일괄 삭제 버튼 */
-#deleteSelectedBtn,
-#deleteSelectedRecordBtn,
-#deleteSelectedUsageBtn {
-    color: #dc2626;
-    border-color: #dc2626;
-}
-
-/* 엑셀 양식 다운로드 */
-#excelDownload,
-#leaveUsageExcelDownload,
-#leaveRecordExcelDownload {
-    display: inline-block;
-    padding: 9px 16px;
-    border: 1px solid #15803d;
-    border-radius: 5px;
-    background: #fff;
-    text-decoration: none;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-:is(#excelDownload, #leaveUsageExcelDownload,
-    #leaveRecordExcelDownload):hover {
-    background: #f1f5f9;
-}
-
-/* 엑셀 관련 버튼 색상 */
-#excelUpload, #excelDownload,
-#leaveUsageExcelUpload, #leaveUsageExcelDownload,
-#leaveRecordExcelUpload, #leaveRecordExcelDownload {
-    color: #67C167;
-    border-color: #15803d;
-}
-
-/* 탭 영역 */
-.tabs {
-    display: flex;
-    gap: 24px;
-    margin-bottom: 24px;
-    border-bottom: 1px solid #E3DACB;
-}
-
-.tabs button {
-    padding: 10px 20px;
-    border: none;
-    border-bottom: 3px solid transparent;
-    background: transparent;
-    color: #9A9082;
-    font-size: 15px;
-    font-weight: 500;
-    cursor: pointer;
+    background-color: #685E50;
+    border-color: #C9BBA8;
     transition: color 0.15s, background-color 0.5s;
 }
 
-.tabs button:hover {
-    background: #F7F3EA;
-    color: #685E50;
+
+/* 삭제 버튼 */
+.list-table .delete-btn,
+.list-table .retirement-btn {
+    color: #dc2626;
+    background-color: #fff;
+    border-color: #fecaca;
 }
 
-.tabs button.active {
-    border-bottom-color: #96836A;
-    color: #514638;
-    font-weight: 600;
+.list-table .delete-btn:hover,
+.list-table .retirement-btn:hover {
+    color: #fff;
+    background-color: #dc2626;
+    border-color: #fecaca;
+    transition: color 0.15s, background-color 0.5s;
 }
 
-/* 탭 콘텐츠 */
-.tab-content {
-    display: none;
-}
 
-.tab-content.active {
-    display: block;
-}
 
-/* 숫자 입력창 화살표 제거 */
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
 
 /* 요소 숨김 및 권한 제어 */
 [hidden],
@@ -237,8 +281,9 @@ input[type="number"]::-webkit-outer-spin-button {
     display: none !important;
 }
 
-
-/* 로그인 페이지 CSS */
+/*************************/
+/*      로그인 페이지      */
+/*************************/
 .login-page {
     margin: 0;
     min-height: 100vh;

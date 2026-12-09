@@ -17,10 +17,12 @@ public interface LeaveUsageRepository extends JpaRepository<LeaveUsage, Long>, J
         WHERE l.emp_id = :empId AND
             l.delete_yn = 'N' AND
             l.start_date <= :endDate AND
-            l.end_date >= :startDate)
+            l.end_date >= :startDate AND
+            (:id IS NULL OR l.id != :id)
+        )
     """, nativeQuery = true)
-    Integer existsLeaveUsage(@Param("empId") Long empId,
-                                  @Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
+    Integer existsLeaveUsage(@Param("empId") Long empId, @Param("startDate") LocalDate startDate,
+                             @Param("endDate") LocalDate endDate, @Param("id") Long id);
 
     Optional<LeaveUsage> findByIdAndDeleteYn(@Param("id") Long id, @Param("deleteYn") String deleteYn);
 

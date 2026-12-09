@@ -26,8 +26,16 @@ async function loadPayrollData(page=searchParams.get("page") ?? 0, params = sear
         {
             type: "button",
             buttons: [
-                {label: "수정", onClick: payroll => editPayroll(payroll)},
-                {label: "삭제", onClick: payroll => delPayroll(payroll.id)}
+                {
+                    label: "수정",
+                    className: "edit-btn",
+                    onClick: payroll => editPayroll(payroll)
+                },
+                {
+                    label: "삭제",
+                    className: "delete-btn",
+                    onClick: payroll => delPayroll(payroll.id)
+                }
             ]
         }
     ]);
@@ -148,14 +156,20 @@ async function editPayroll(payroll){
             ...payrollData,
             empInfo: `${payrollData.empName} (${payrollData.empCode})`
         }, onSubmit: async data => {
-            await updatePayroll(payrollData.id, data)
+            await updatePayroll({
+                ...data,
+                id: payroll.id,
+                empCode: payroll.empCode,
+                year: payroll.year,
+                month: payroll.month
+            });
             await loadPayrollData(searchParams);
         }
     })
 }
 
-async function updatePayroll(id, data){
-    const response = await csrfFetch(`/api/payroll/${id}`, {
+async function updatePayroll(data){
+    const response = await csrfFetch(`/api/payroll/${data.id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(data)

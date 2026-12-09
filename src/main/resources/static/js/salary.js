@@ -22,7 +22,11 @@ async function loadHourlyWageData(page=searchHourlyWageParams.get("page") ?? 0, 
         {name: "hourlyWage", label: "시급"},
         {
             type: "button",
-            buttons: [{label: "수정", onClick: hourlyWage => editHourlyWage(hourlyWage)}]
+            buttons: [{
+                label: "수정",
+                className: "edit-btn",
+                onClick: hourlyWage => editHourlyWage(hourlyWage)
+                }]
         }
     ]);
 
@@ -100,8 +104,16 @@ async function loadSalaryData(page=searchSalaryHistoryParams.get("page") ?? 0, p
         {
             type: "button",
             buttons: [
-                {label: "수정", onClick: salary => editSalary(salary)},
-                {label: "삭제", onClick: salary => delSalaryHistory(salary.id)}
+                {
+                    label: "수정",
+                    className: "edit-btn",
+                    onClick: salary => editSalary(salary)
+                },
+                {
+                    label: "삭제",
+                    className: "delete-btn",
+                    onClick: salary => delSalaryHistory(salary.id)
+                }
             ]
         }
     ]);

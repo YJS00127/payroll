@@ -98,9 +98,6 @@ public class AttendanceServiceImpl implements AttendanceService {
         Employee emp = employeeRepository.findByCodeAndDeleteYn(requestDTO.getEmpCode())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
-        if(requestDTO.getStatus().equals("휴가")) {
-            throw new IllegalArgumentException("해당 날짜에 휴가가 존재합니다");
-        }
 
         if(attendanceRecordRepository.existsByEmpIdAndWorkDate(emp.getId(), requestDTO.getWorkDate())) {
             throw new EntityExistsException("이미 존재하는 근로 기록입니다");

@@ -15,8 +15,16 @@ async function loadDeptData(params = searchParams) {
         {
             type: "button",
             buttons: [
-                {label: "수정", onClick: dept => editDept(dept)},
-                {label: "삭제", onClick: dept => delDept(dept.id)}
+                {
+                    label: "수정",
+                    className: "edit-btn",
+                    onClick: dept => editDept(dept)
+                },
+                {
+                    label: "삭제",
+                    className: "delete-btn",
+                    onClick: dept => delDept(dept.id)
+                }
             ]
         }
     ]);

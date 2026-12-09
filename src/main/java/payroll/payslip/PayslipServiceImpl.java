@@ -19,7 +19,6 @@ import payroll.repository.DepartmentRepository;
 import payroll.repository.EmployeeRepository;
 import payroll.repository.PayrollHistoryRepository;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -56,7 +55,7 @@ public class PayslipServiceImpl implements PayslipService{
         payrollHistories.forEach(payroll -> payroll.confirmPayroll(requestDTO.getDate()));
 
 
-        return new ResultDTO("success", requestDTO.getIds().size() + "명 급여 확정 완료");
+        return new ResultDTO("success", requestDTO.getIds().size() + "건 급여 확정 완료");
     }
 
     @Override
@@ -71,7 +70,7 @@ public class PayslipServiceImpl implements PayslipService{
 
         payrollHistories.forEach(payroll -> payroll.confirmPaymentDate(requestDTO.getDate()));
 
-        return new ResultDTO("success", requestDTO.getIds().size() + "명 급여 지급 완료");
+        return new ResultDTO("success", requestDTO.getIds().size() + "건 급여 지급 완료");
     }
 
     @Override
@@ -79,11 +78,15 @@ public class PayslipServiceImpl implements PayslipService{
     public ResultDTO deleteConfirmedAt(List<Long> ids){
         List<PayrollHistory> payrollHistories = payrollHistoryRepository.findByIds(ids);
 
-
         payrollHistories.forEach(payroll -> {
+            if(payroll.getConfirmedAt() == null){
+                throw new IllegalArgumentException("확정되지 않은 급여 내역이 존재합니다");
+            }
+
             if(payroll.getPaymentDate() != null){
                 throw new IllegalArgumentException("이미 지급된 급여 내역이 존재합니다");
             }
+
             payroll.cancelConfirmedAt();
         });
 

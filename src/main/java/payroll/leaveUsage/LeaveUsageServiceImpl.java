@@ -33,6 +33,7 @@ import payroll.repository.LeaveUsageRepository;
 import java.io.IOException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -87,52 +88,55 @@ public class LeaveUsageServiceImpl implements LeaveUsageService{
     public ResultDTO saveLeaveUsage(LeaveUsageRequestDTO requestDTO){
         Long empId = employeeRepository.findIdByCodeAndDeleteYn(requestDTO.getEmpCode())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
+
         LocalDate startDate = requestDTO.getStartDate();
         LocalDate endDate = requestDTO.getEndDate();
 
         double usedDays = calculateUsedDays(startDate, endDate, requestDTO.getLeaveType());
 
-        LeaveRecord leaveRecord = leaveRecordRepository.findByEmpIdAndYearAndMonth(empId, startDate.getYear(), startDate.getMonthValue())
+        LeaveRecord leaveRecord = leaveRecordRepository
+                .findByEmpIdAndYearAndMonth(empId, startDate.getYear(), startDate.getMonthValue())
                 .orElseThrow(() -> new EntityNotFoundException("휴가 정보가 존재하지 않습니다"));
 
-        double remainingLeave = leaveRecord.getRemainingLeave();
-
-        if(remainingLeave < usedDays){
+        if(leaveRecord.getRemainingLeave() < usedDays){
             throw new IllegalArgumentException("잔여 휴가보다 사용 휴가가 많습니다");
         }
-
-        leaveRecord.useLeave(usedDays);
-
-        LeaveUsage leaveUsage = requestDTO.toEntity(empId ,usedDays);
 
         // 근태 기록이 있는지 확인
         if(attendanceRecordRepository.existsWorkedAttendance(empId, startDate, endDate) == 1){
             throw new EntityExistsException("해당 날에 근무 기록이 존재합니다");
         }
+
         // 휴가 중복 신청 방지
-        if(leaveUsageRepository.existsLeaveUsage(empId, startDate, endDate) == 1){
+        if(leaveUsageRepository.existsLeaveUsage(empId, startDate, endDate, null) == 1){
             throw new EntityExistsException("해당 날에 이미 휴가가 존재합니다");
         }
 
+        leaveRecord.useLeave(usedDays);
+
+        LeaveUsage leaveUsage = requestDTO.toEntity(empId, usedDays);
         leaveUsageRepository.save(leaveUsage);
 
         // 근태 정보 저장
         startDate.datesUntil(endDate.plusDays(1))
                 .filter(date ->
-                        date.getDayOfWeek() != DayOfWeek.SATURDAY && date.getDayOfWeek() != DayOfWeek.SUNDAY)
+                        date.getDayOfWeek() != DayOfWeek.SATURDAY &&
+                                date.getDayOfWeek() != DayOfWeek.SUNDAY)
                 .forEach(date -> {
-                    AttendanceRecord attRecord = attendanceRecordRepository.findByEmpIdAndWorkDate(empId, date)
+                    AttendanceRecord attRecord = attendanceRecordRepository
+                            .findByEmpIdAndWorkDate(empId, date)
                             .orElse(null);
 
-                    if(attRecord == null && requestDTO.getLeaveType().equals("휴가")) {
-                            AttendanceRecord attendanceRecord = AttendanceRecord.builder()
-                                    .empId(empId)
-                                    .workDate(date)
-                                    .checkIn(null)
-                                    .checkOut(null)
-                                    .status("휴가")
-                                    .build();
-                            attendanceRecordRepository.save(attendanceRecord);
+                    if(attRecord == null && requestDTO.getLeaveType().equals("휴가")){
+                        AttendanceRecord attendanceRecord = AttendanceRecord.builder()
+                                .empId(empId)
+                                .workDate(date)
+                                .checkIn(null)
+                                .checkOut(null)
+                                .status("휴가")
+                                .build();
+
+                        attendanceRecordRepository.save(attendanceRecord);
                     }
                 });
 
@@ -179,67 +183,71 @@ public class LeaveUsageServiceImpl implements LeaveUsageService{
         LeaveUsage leaveUsage = leaveUsageRepository.findByIdAndDeleteYn(id, "N")
                 .orElseThrow(() -> new EntityNotFoundException("휴가 정보가 존재하지 않습니다"));
 
-        // 사원 ID / 신규, 이전 휴가 시작일 / 신규, 이전 휴가 종료일
         Long empId = leaveUsage.getEmpId();
 
         LocalDate previousStartDate = leaveUsage.getStartDate();
         LocalDate previousEndDate = leaveUsage.getEndDate();
-        String previousLeaveType = leaveUsage.getLeaveType();
 
         LocalDate newStartDate = requestDTO.getStartDate();
         LocalDate newEndDate = requestDTO.getEndDate();
         String newLeaveType = requestDTO.getLeaveType();
 
-        // 이전 휴가 사용일, 신규 휴가 사용일
-//        double newUsedDays = calculateUsedDays(newStartDate, newEndDate);
         double previousUsedDays = leaveUsage.getUsedDays();
-
         double newUsedDays = calculateUsedDays(newStartDate, newEndDate, newLeaveType);
 
-        // 수정 중인 휴가 제외 다른 휴가와 중복 등록 확인
-        if(leaveUsageRepository.existsLeaveUsage(empId, newStartDate, newEndDate) == 1){
+        // 휴가 중복 확인
+        if(leaveUsageRepository.existsLeaveUsage(empId, newStartDate, newEndDate, id) == 1){
             throw new EntityExistsException("이미 해당 날짜에 휴가가 등록되어있습니다");
         }
-        // 휴가 일수 현황 조회
-        LeaveRecord leaveRecord = leaveRecordRepository.findByEmpIdAndYearAndMonth(empId, newStartDate.getYear(), newStartDate.getMonthValue())
-                .orElseThrow(() -> new EntityNotFoundException("휴가 기록이 존재하지 않습니다"));
-        // 잔여 휴가, 사용 휴가일 비교
-        if(newUsedDays > leaveRecord.getRemainingLeave() + previousUsedDays){
+
+        LeaveRecord previousLeaveRecord = leaveRecordRepository
+                .findByEmpIdAndYearAndMonth(
+                        empId, previousStartDate.getYear(), previousStartDate.getMonthValue())
+                .orElseThrow(() -> new EntityNotFoundException("기존 휴가 정보가 존재하지 않습니다"));
+
+        LeaveRecord newLeaveRecord = leaveRecordRepository
+                .findByEmpIdAndYearAndMonth(
+                        empId, newStartDate.getYear(), newStartDate.getMonthValue())
+                .orElseThrow(() -> new EntityNotFoundException("변경할 휴가 정보가 존재하지 않습니다"));
+
+
+        // 신규 사용 휴가 검증 및 반영
+        if(newUsedDays > newLeaveRecord.getRemainingLeave()){
             throw new IllegalArgumentException("잔여 휴가보다 사용 휴가가 많습니다");
         }
-        // 이전 휴가 사용 정보와, 수정된 휴가 사용 정보 다를 시 남은 휴가 재계산
-        if(previousUsedDays != newUsedDays){
-            leaveRecord.updateLeave(previousUsedDays, newUsedDays);
-        }
 
-        // 수정 전 휴가 날짜들, 수정 후 휴가 날짜들
+        // 기존 사용 휴가 복구
+        previousLeaveRecord.cancelLeave(previousUsedDays);
+
+        // 휴가 사용
+        newLeaveRecord.useLeave(newUsedDays);
+
+        // 수정 전후 휴가 날짜
         Set<LocalDate> previousDates = leaveUsage.getLeaveType().equals("휴가")
                 ? getLeaveDates(previousStartDate, previousEndDate)
                 : Set.of();
 
-        Set<LocalDate> newDates = requestDTO.getLeaveType().equals("휴가")
+        Set<LocalDate> newDates = newLeaveType.equals("휴가")
                 ? getLeaveDates(newStartDate, newEndDate)
                 : Set.of();
 
-        // 이전 휴가 날짜에서 중복되는 신규 휴가 날짜 제거 (근태 기록 삭제될 날짜)
         Set<LocalDate> deleteDates = new HashSet<>(previousDates);
         deleteDates.removeAll(newDates);
-        // 신규 휴가 날짜에서 중복되는 이전 휴가 날짜 제거 (근태 기록 생성할 날짜)
+
         Set<LocalDate> saveDates = new HashSet<>(newDates);
         saveDates.removeAll(previousDates);
 
-        // 수정된 휴가 중 근태 존재 확인
-        for (LocalDate date : saveDates) {
-            if (attendanceRecordRepository.existsByEmpIdAndWorkDate(empId, date)) {
-                throw new IllegalArgumentException("해당날짜에 근태 기록이 존재합니다");
+        // 근태 기록 존재 확인
+        for(LocalDate date : saveDates){
+            if(attendanceRecordRepository.existsByEmpIdAndWorkDate(empId, date)){
+                throw new IllegalArgumentException("해당 날짜에 근태 기록이 존재합니다");
             }
         }
 
-        // 근태 정보 수정
         deleteLeaveAttendance(empId, deleteDates);
         saveLeaveAttendance(empId, saveDates);
 
-        leaveUsage.update(newStartDate, newEndDate, newUsedDays, requestDTO.getLeaveType());
+        leaveUsage.update(newStartDate, newEndDate, newUsedDays, newLeaveType);
 
         return new ResultDTO("success", "휴가 수정 완료");
     }
@@ -250,25 +258,21 @@ public class LeaveUsageServiceImpl implements LeaveUsageService{
         LeaveUsage leaveUsage = leaveUsageRepository.findByIdAndDeleteYn(id, "N")
                 .orElseThrow(() -> new EntityNotFoundException("휴가 정보가 존재하지 않습니다"));
 
-        leaveUsage.delete();
-
         Long empId = leaveUsage.getEmpId();
         LocalDate startDate = leaveUsage.getStartDate();
         LocalDate endDate = leaveUsage.getEndDate();
-
-        List<AttendanceRecord> attendanceRecords = attendanceRecordRepository.findByEmpIdPeriod(empId, startDate, endDate.plusDays(1));
-
-        attendanceRecords.stream()
-                .filter(record -> record.getStatus().equals("휴가"))
-                .forEach(attendanceRecordRepository::delete);
-
-        double leaveDays = leaveUsage.getUsedDays();
 
         LeaveRecord leaveRecord = leaveRecordRepository
                 .findByEmpIdAndYearAndMonth(empId, startDate.getYear(), startDate.getMonthValue())
                 .orElseThrow(() -> new EntityNotFoundException("해당 직원의 휴가 정보가 없습니다"));
 
-        leaveRecord.cancelLeave(leaveDays);
+        leaveRecord.cancelLeave(leaveUsage.getUsedDays());
+
+        if(leaveUsage.getLeaveType().equals("휴가")){
+            deleteLeaveAttendance(empId, getLeaveDates(startDate, endDate));
+        }
+
+        leaveUsage.delete();
 
         return new ResultDTO("success", "휴가 정보 삭제 성공");
     }
@@ -311,12 +315,14 @@ public class LeaveUsageServiceImpl implements LeaveUsageService{
                 predicates.add(root.get("empId").in(empIds));
             }
 
-            if(searchDTO.getYear() != null){
-                predicates.add(cb.equal(root.get("year"), searchDTO.getYear()));
+            if(searchDTO.getStartDate() != null){
+                predicates.add(cb.greaterThanOrEqualTo(
+                        root.get("startDate"), searchDTO.getStartDate()));
             }
 
-            if(searchDTO.getMonth() != null){
-                predicates.add(cb.equal(root.get("month"), searchDTO.getMonth()));
+            if(searchDTO.getEndDate() != null){
+                predicates.add(cb.lessThanOrEqualTo(
+                        root.get("endDate"), searchDTO.getEndDate()));
             }
 
             query.orderBy(
@@ -363,7 +369,13 @@ public class LeaveUsageServiceImpl implements LeaveUsageService{
                     .status("휴가")
                     .build();
 
-            attendanceRecordRepository.save(attendanceRecord);
+            AttendanceRecord existsAttendance = attendanceRecordRepository.findByEmpIdAndWorkDate(empId, date)
+                    .orElse(null);
+            if (existsAttendance == null || List.of("휴가", "반차", "반반차").contains(existsAttendance.getStatus())) {
+                attendanceRecordRepository.save(attendanceRecord);
+            } else{
+                throw new EntityExistsException("근로 기록이 존재하는 날이 포함되어 있습니다");
+            }
         });
     }
 

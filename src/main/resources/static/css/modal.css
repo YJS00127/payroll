@@ -88,7 +88,7 @@
 .modal-field select:focus,
 .modal-field textarea:focus {
     outline: none;
-    border-color: #3b82f6;
+    border-color: #96836A;
 }
 
 .modal-field.full-width {
@@ -116,9 +116,9 @@
 
 /* 저장 버튼 */
 #modalSave {
-    background: #2563eb;
-    border-color: #2563eb;
-    color: white;
+    background: #685E50;
+    color: #fff;
+    border-color: #685E50;
 }
 
 .modal-field input:disabled {
@@ -141,4 +141,11 @@
 
 #modalFields > button:hover {
     background: #f1f5f9;
+}
+
+/* 숫자 입력창 화살표 제거 */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }

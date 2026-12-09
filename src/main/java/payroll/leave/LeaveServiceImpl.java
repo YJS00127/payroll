@@ -145,13 +145,7 @@ public class LeaveServiceImpl implements LeaveService{
         LeaveRecord leaveRecord = leaveRecordRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("사원에 대한 휴가 정보가 존재하지 않습니다."));
 
-        if(leaveRecord.getAccruedLeave() != requestDTO.getAccruedLeave() &&
-                leaveRecord.getTotalLeave() + requestDTO.getAccruedLeave() != requestDTO.getTotalLeave()){
-            leaveRecord.update(requestDTO);
-        }
-        else{
-            leaveRecord.update(requestDTO);
-        }
+        leaveRecord.update(requestDTO);
 
         return new ResultDTO("success", "휴가 정보 수정 성공");
     }

@@ -15,7 +15,7 @@ public class LeaveUpdateRequestDTO {
     private int totalLeave;
     @Max(value=50, message="사용 휴가를 다시 입력해주세요")
     @Min(value=0, message="사용 휴가는 음수가 될 수 없습니다")
-    private int usedLeave;
+    private double usedLeave;
     @Max(value=50, message="발생 휴가를 다시 입력해주세요")
     @Min(value=0, message="발생 휴가는 음수가 될 수 없습니다")
     private int accruedLeave;

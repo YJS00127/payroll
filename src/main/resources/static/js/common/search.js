@@ -30,6 +30,15 @@ function createSearchBox(fields, onSearch, targetId = "searchBox"){
         }
 
         input.name = field.name;
+        input.id = `${targetId}-${field.name}`;
+
+        if(field.label){
+            const label = document.createElement("label");
+            label.textContent = field.label;
+            label.htmlFor = input.id;
+            form.appendChild(label);
+        }
+
         form.appendChild(input);
     });
 

@@ -45,8 +45,16 @@ async function loadAttendanceData(page = searchParams.get("page") ?? 0, params =
         {
             type: "button",
             buttons: [
-                {label: "수정", onClick: attendance => editAttendance(attendance)},
-                {label: "삭제", onClick: attendance => delAttendance(attendance.id)}
+                {
+                    label: "수정",
+                    className: "edit-btn",
+                    onClick: attendance => editAttendance(attendance)
+                },
+                {
+                    label: "삭제",
+                    className: "delete-btn",
+                    onClick: attendance => delAttendance(attendance.id)
+                }
             ]
         }]
     );

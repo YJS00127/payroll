@@ -27,7 +27,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
 
         log.debug("'{}' 로그인 시도", username);
 
-        User user = userRepository.findByUserIdAndDeleteYn(username, "N")
+        User user = userRepository.findByUserIdAndDeleteYn(username)
                 .orElse(null);
 
         if(user == null){

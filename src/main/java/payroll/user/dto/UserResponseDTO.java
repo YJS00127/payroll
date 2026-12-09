@@ -12,6 +12,7 @@ public class UserResponseDTO {
     private String userName;
     private String userId;
     private UserRole role;
+    private boolean permanentLock;
     private LocalDateTime lastLoginAt;
     private LocalDateTime lockedUntil;
 
@@ -20,6 +21,7 @@ public class UserResponseDTO {
         this.userName = user.getUserName();
         this.userId = user.getUserId();
         this.role = user.getRole();
+        this.permanentLock = user.getLoginFailCount() >= 15;
         this.lastLoginAt = user.getLastLoginAt();
         this.lockedUntil = user.getLockedUntil();
     }

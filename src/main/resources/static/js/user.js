@@ -24,11 +24,13 @@ async function loadUserData(page= searchUserParams.get("page") ?? 0, params = se
     const response = await fetch(`/api/user?${searchUserParams.toString()}`);
     const pageData = await response.json();
 
+    console.log(pageData.content)
+
     const userData = pageData.content.map(user => ({
         ...user,
         lastLoginAt: user.lastLoginAt ?
             `${user.lastLoginAt.slice(0,10)} | ${user.lastLoginAt.slice(11,16)}` : "-",
-        isLocked: user.locked ? "잠금" : "-"
+        isLocked: user.permanentLock ? "영구 잠금" : user.lockedUntil ? "일시 잠금" : "-"
     }))
 
     renderTable(".user-info-list", userData, [
@@ -41,8 +43,16 @@ async function loadUserData(page= searchUserParams.get("page") ?? 0, params = se
         {
             type: "button",
             buttons: [
-                {label: "비밀번호 초기화", onClick: user => resetUserPw(user)},
-                {label: "삭제", onClick: user => deleteUser(user)}
+                {
+                    label: "비밀번호 초기화",
+                    className: "pw-reset-btn",
+                    onClick: user => resetUserPw(user)
+                },
+                {
+                    label: "삭제",
+                    className: "delete-btn",
+                    onClick: user => deleteUser(user)
+                }
             ]
         }
     ])
@@ -103,7 +113,7 @@ async function resetUserPw(user){
 }
 
 async function deleteUser(user){
-    if(!confirm(`'${user.userId}'를 삭제하시겠습니까?`)) return
+    if(!confirm(`'${user.userId}'계정을 삭제하시겠습니까?`)) return
 
     const response = await csrfFetch(`/api/user/${user.id}`, {
         method: "DELETE"
@@ -125,7 +135,7 @@ async function deleteSelectedUser(){
     if(ids.length === 0){
         throw new Error("삭제할 사용자를 선택하세요")
     } else{
-        if(!confirm("선택된 사용자를 삭제하시겠습니까?")) return
+        if(!confirm(`${ids.length}개의 계정을 삭제하시겠습니까?`)) return
     }
 
     const response = await csrfFetch(`/api/user`, {

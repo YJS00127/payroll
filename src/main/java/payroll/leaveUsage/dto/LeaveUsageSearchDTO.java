@@ -3,10 +3,12 @@ package payroll.leaveUsage.dto;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Getter
 @Setter
 public class LeaveUsageSearchDTO {
     private String keyword;
-    private Integer year;
-    private Integer month;
+    private LocalDate startDate;
+    private LocalDate endDate;
 }

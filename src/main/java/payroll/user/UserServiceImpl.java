@@ -175,7 +175,7 @@ public class UserServiceImpl implements UserService{
         }
 
         for(User user: users){
-            if(user.getLockedUntil() != null){
+            if(user.getLockedUntil() != null || user.getLoginFailCount()>=15){
                 user.unlockedAccount();
 
                 userHistoryRepository.save(
@@ -220,23 +220,30 @@ public class UserServiceImpl implements UserService{
 
     @Override
     @Transactional
-    public void loginFailure(String userId, String failReason, boolean badCredentials){
-        if(userId != null && badCredentials){
-            User user = userRepository.findUserForUpdate(userId)
-                    .orElse(null);
+    public User loginFailure(String userId){
+        User user = userRepository.findUserForUpdate(userId)
+                .orElse(null);
 
             if(user != null && !user.isLocked()){
                 user.loginFailure();
             }
-        }
 
-        saveLoginHistory(userId, failReason);
+            return user;
+    }
+
+
+    @Override
+    @Transactional
+    public void loginFailureHistory(String userId, String failReason, boolean badCredentials) {
+        if(userId != null && badCredentials){
+            saveLoginHistory(userId, failReason);
+        }
     }
 
     @Override
     @Transactional
     public UserResponseDTO findMyAccount(String userId){
-        User user = userRepository.findByUserIdAndDeleteYn(userId, "N")
+        User user = userRepository.findByUserIdAndDeleteYn(userId)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사용자입니다"));
 
         return new UserResponseDTO(user);
@@ -245,7 +252,7 @@ public class UserServiceImpl implements UserService{
     @Override
     @Transactional
     public ResultDTO updateUserName(CustomUserDetails userDetails, AccountRequestDTO requestDTO){
-        User user = userRepository.findByUserIdAndDeleteYn(userDetails.getUsername(), "N")
+        User user = userRepository.findByUserIdAndDeleteYn(userDetails.getUsername())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사용자입니다"));
 
         if(user.getUserName().equals(requestDTO.getUserName())){
@@ -273,7 +280,7 @@ public class UserServiceImpl implements UserService{
     @Override
     @Transactional
     public ResultDTO updatePassword(CustomUserDetails userDetails, PasswordRequestDTO requestDTO){
-        User user = userRepository.findByUserIdAndDeleteYn(userDetails.getUsername(), "N")
+        User user = userRepository.findByUserIdAndDeleteYn(userDetails.getUsername())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사용자입니다"));
 
         if(!passwordEncoder.matches(requestDTO.getCurrentPassword(), user.getPassword())){
@@ -308,7 +315,7 @@ public class UserServiceImpl implements UserService{
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
             if (StringUtils.hasText(searchDTO.getKeyword())) {
-                String keyword = searchDTO.getKeyword().trim();
+                String keyword = "%" + searchDTO.getKeyword().trim() + "%";
 
                 List<Long> ids = userRepository.findIdsByUserIdOrUserName(keyword);
 
@@ -337,14 +344,16 @@ public class UserServiceImpl implements UserService{
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            if(StringUtils.hasText(searchDTO.getUserId())){
-                List<Long> ids = userHistoryRepository.findIdsByUserId(searchDTO.getUserId().trim());
+            if (StringUtils.hasText(searchDTO.getUserId())) {
+                String userId = "%" + searchDTO.getUserId().trim() + "%";
 
-                predicates.add(root.get("id").in(ids));
+                predicates.add(cb.like(root.get("userId"), userId));
             }
 
             if(StringUtils.hasText(searchDTO.getModifiedBy())){
-                predicates.add(cb.equal(root.get("modifiedBy"), searchDTO.getModifiedBy()));
+                String modifiedBy = "%" + searchDTO.getModifiedBy().trim() + "%";
+
+                predicates.add(cb.like(root.get("modifiedBy"), modifiedBy));
             }
 
             if(StringUtils.hasText(searchDTO.getChangeType())){

@@ -26,8 +26,16 @@ async function loadInsuranceData(params = searchParams){
         {
             type: "button",
             buttons: [
-                {label: "수정", onClick: insurance => editInsurance(insurance)},
-                {label: "삭제", onClick: insurance => delInsurance(insurance.id)}
+                {
+                    label: "수정",
+                    className: "edit-btn",
+                    onClick: insurance => editInsurance(insurance)
+                },
+                {
+                    label: "삭제",
+                    className: "delete-btn",
+                    onClick: insurance => delInsurance(insurance.id)
+                }
             ]
         }
     ]);

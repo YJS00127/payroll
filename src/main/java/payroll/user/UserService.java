@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import payroll.common.dto.ResultDTO;
 import payroll.common.security.CustomUserDetails;
+import payroll.entity.User;
 import payroll.user.dto.*;
 
 import java.util.List;
@@ -32,7 +33,9 @@ public interface UserService {
 
     void loginSuccess(String userId);
 
-    void loginFailure(String userId, String failReason, boolean badCredentials);
+    User loginFailure(String userId);
+
+    void loginFailureHistory(String userId, String failReason, boolean badCredentials);
 
     UserResponseDTO findMyAccount(String userId);
 

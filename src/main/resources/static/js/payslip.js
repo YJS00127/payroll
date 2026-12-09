@@ -34,7 +34,10 @@ async function loadPayslipData(page = searchParams.get("page") ?? 0, params = se
         {
             type: "button",
             buttons: [
-                {label: "미리보기", onClick: payslip => previewPayslip(payslip.id)}
+                {
+                    label: "미리보기",
+                    className: "preview-btn",
+                    onClick: payslip => previewPayslip(payslip.id)}
             ]
         }]
     )
@@ -147,19 +150,13 @@ async function updatePaymentDate(data, ids){
 }
 
 
-// 선택된 급여 정보 pdf 출력
+// 선택된 급여 명세서 pdf 출력
 async function printPayslipPdf(){
     const ids = [...document.querySelectorAll(".payslip-checkbox:checked")]
         .map(checkbox => Number(checkbox.value));
 
     if(ids.length === 0){
         throw new Error("선택된 급여내역이 없습니다")
-    }
-
-    const pdfWindow = window.open("", "_blank");
-
-    if(!pdfWindow){
-        throw new Error("팝업 차단을 해제해주세요")
     }
 
     const response = await csrfFetch(`/api/payslip/pdf`, {
@@ -169,13 +166,15 @@ async function printPayslipPdf(){
     });
 
     if(!response.ok){
-        throw new Error("급여명세서 PDF 생성 실패");
+        const data = await response.json();
+        throw new Error(data.message);
     }
 
     const blob = await response.blob();
-    pdfWindow.location.href = URL.createObjectURL(blob);
-}
+    const url = URL.createObjectURL(blob);
 
+    window.open(url, "_blank");
+}
 
 // 급여명세서 미리보기
 function previewPayslip(id){

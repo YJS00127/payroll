@@ -25,9 +25,14 @@ async function loadEmpData(page = searchParams.get("page") ?? 0, params = search
             type: "button",
             roles: ["SUPER_ADMIN", "ADMIN"],
             buttons: [
-                {label: "수정", onClick: emp => editEmp(emp)},
+                {
+                    label: "수정",
+                    className: "edit-btn",
+                    onClick: emp => editEmp(emp)
+                },
                 {
                     label: isRetire ? "퇴직 취소" : "퇴직 처리",
+                    className: "retirement-btn",
                     onClick: emp => isRetire ? cancelRetirement(emp) : retirementEmp(emp.id)
                 }
             ]

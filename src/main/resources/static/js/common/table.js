@@ -29,7 +29,9 @@ function renderTable(tbodyClass, data, columns){
             } else if(column.type === "button"){
                 column.buttons.forEach(buttonInfo => {
                     const button = document.createElement("button");
-
+                    if(buttonInfo.className){
+                        button.className = buttonInfo.className;
+                    }
                     button.type = "button";
                     button.textContent = buttonInfo.label;
                     button.addEventListener("click", () => buttonInfo.onClick(item));

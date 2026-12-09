@@ -328,7 +328,13 @@ public class PayrollServiceImpl implements PayrollService {
 
         List<PayslipPDFResponseDTO> payslips = ids.stream()
                 .distinct()
-                .map(this::findPayslipDataById)
+                .map(id -> {
+                    PayslipPDFResponseDTO payslip = findPayslipDataById(id);
+                    if (payslip.getPayroll().getPaymentDate() == null) {
+                        throw new IllegalArgumentException("지급 확정되지 않은 급여내역이 포함되어 있습니다");
+                    }
+                    return payslip;
+                })
                 .toList();
 
         Map<String, Object> data = Map.of("payslips", payslips);

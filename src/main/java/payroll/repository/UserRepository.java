@@ -13,7 +13,8 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
 
-    Optional<User> findByUserIdAndDeleteYn(@Param("username") String username, @Param("deleteYn") String deleteYn);
+    @Query("SELECT u FROM User u WHERE u.userId = :userId AND u.deleteYn = 'N'")
+    Optional<User> findByUserIdAndDeleteYn(@Param("userId") String userId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT u FROM User u WHERE u.userId = :userId AND u.deleteYn = 'N'")
