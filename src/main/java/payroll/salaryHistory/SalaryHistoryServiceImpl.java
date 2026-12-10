@@ -17,6 +17,7 @@ import payroll.entity.Employee;
 import payroll.entity.SalaryHistory;
 import payroll.repository.EmployeeRepository;
 import payroll.repository.SalaryHistoryRepository;
+import payroll.salaryHistory.dto.SalaryHistoriesRequestDTO;
 import payroll.salaryHistory.dto.SalaryHistoryRequestDTO;
 import payroll.salaryHistory.dto.SalaryHistoryResponseDTO;
 import payroll.salaryHistory.dto.SalaryHistorySearchDTO;
@@ -76,6 +77,33 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
 
         employeeService.updateHourlyWage(requestDTO.getEmpId(), requestDTO.getNewHourlyWage());
         return new ResultDTO("success", "급여 변경 성공");
+    }
+
+    @Override
+    @Transactional
+    public ResultDTO saveSalaryHistories(SalaryHistoriesRequestDTO requestDTO){
+        List<Long> ids = requestDTO.getIds();
+
+        List<Employee> employees = employeeRepository.findAllById(ids);
+
+        if(employees.size() != Set.copyOf(ids).size() ||
+                employees.stream().anyMatch(emp ->
+                        emp.getDeleteYn().equals("Y"))){
+            throw new IllegalArgumentException("존재하지 않는 사원이 포함되어있습니다");
+        }
+
+        for(Long id : ids){
+            int previousHourlyWage = employeeRepository.findHourlyWageById(id)
+                    .orElseThrow(() -> new EntityNotFoundException("시급이 존재하지 않는 사원입니다"));
+
+            SalaryHistory salaryHistory = requestDTO.toEntity(id, previousHourlyWage);
+
+            salaryHistoryRepository.save(salaryHistory);
+
+            employeeService.updateHourlyWage(id, requestDTO.getHourlyWage());
+        }
+
+        return new ResultDTO("success", ids.size() + "명 시급 변경 성공");
     }
 
     @Override

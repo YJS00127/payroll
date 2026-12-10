@@ -87,7 +87,7 @@ public class LeaveServiceImpl implements LeaveService{
         LocalDate previousDate = requestDate.minusMonths(1);
         LocalDate oneYearDate = emp.getJoiningDate().plusYears(1);
 
-        boolean isFirstYear = previousDate.getYear() == oneYearDate.getYear() && previousDate.getMonthValue() == oneYearDate.getMonthValue();
+        boolean isFirstYear = requestDate.getYear() == oneYearDate.getYear() && requestDate.getMonthValue() == oneYearDate.getMonthValue();
 
         boolean isYearEnd = requestDTO.getMonth() == 1 && !requestDate.isBefore(oneYearDate);
 

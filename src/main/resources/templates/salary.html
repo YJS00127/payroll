@@ -19,12 +19,17 @@
         <div id="salaryEditSearchBox"></div>
         <div class="list-header">
             <span id="totalEmpCount">총 0명</span>
+            <div class="top-button">
+                <button id="editSelectedHourlyWage" onclick="editSelectedHourlyWage()">일괄 수정</button>
+            </div>
         </div>
         <table class="list-table">
             <thead>
             <tr>
+                <th><input type="checkbox" id="selectAll"></th>
                 <th>사원코드</th>
                 <th>사원명</th>
+                <th>직급</th>
                 <th>입사일</th>
                 <th>시급</th>
                 <th>관리</th>
@@ -39,27 +44,21 @@
         <div id="salaryHistorySearchBox"></div>
         <div class="list-header">
             <span id="totalSalaryCount">총 0건</span>
-            <div class="top-button">
-                <button id="deleteSelectedBtn" onclick="delSelectedSalary()">일괄 삭제</button>
-            </div>
         </div>
         <table class="list-table">
             <thead>
             <tr>
-                <th><input type="checkbox" id="selectAll"></th>
                 <th>사원코드</th>
                 <th>사원명</th>
                 <th>변경일</th>
                 <th>변경 전 시급</th>
                 <th>변경 후 시급</th>
                 <th>변경 사유</th>
-                <th>관리</th>
             </tr>
             </thead>
             <tbody class="salary-history-list"></tbody>
         </table>
         <div id="salaryHistoryPagination" class="pagination"></div>
-    </div>
     </div>
 </div>
 <div class="pagination"></div>

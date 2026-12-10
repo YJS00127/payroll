@@ -74,7 +74,7 @@ public class LeaveUsageController {
     }
 
     @DeleteMapping
-    public ResponseEntity<ResultDTO> deleteSelectedLeaveUsage(List<Long> ids){
+    public ResponseEntity<ResultDTO> deleteSelectedLeaveUsage(@RequestBody List<Long> ids){
         return ResponseEntity.ok(leaveUsageService.deleteSelectedLeaveUsage(ids));
     }
 }

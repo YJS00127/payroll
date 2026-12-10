@@ -45,6 +45,8 @@ async function loadEmpData(page = searchParams.get("page") ?? 0, params = search
 
     // 페이지네이션 출력
     createPagination(pageData, nextPage => loadEmpData(nextPage));
+
+    document.getElementById("selectAll").checked = false;
 }
 
 // 성별 옵션

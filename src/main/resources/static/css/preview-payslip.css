@@ -124,6 +124,11 @@ table tr > :last-child {
     border-top: 2px solid black;
 }
 
+.payment-list tr:nth-child(6) td:nth-child(5) {
+    white-space: nowrap;
+}
+
+
 .deduction-info tr > :first-child{
     border-left: none;
 }

@@ -25,6 +25,7 @@ public class PayslipPDFResponseDTO {
     private double totalWorkHour;
     private double weeklyHolidayHour;
     private double deductionHour;
+    private int mealAllowance;
 
     private BigDecimal nationalPensionRate;
     private BigDecimal healthInsuranceRate;
@@ -49,6 +50,7 @@ public class PayslipPDFResponseDTO {
         this.totalWorkHour= (double) workHistory.getTotalWorkMinutes()/60;
         this.weeklyHolidayHour = (double) (workHistory.getWeeklyHolidayDays() * emp.getContractDailyWorkMinutes())/60;
         this.deductionHour = (double) workHistory.getDeductionMinutes()/60;
+        this.mealAllowance = (int) (workDays * payroll.getDailyMealAllowance());
         this.nationalPensionRate = insuranceRateHistory.getNationalPensionRate();
         this.healthInsuranceRate = insuranceRateHistory.getHealthInsuranceRate();
         this.longTermCareInsuranceRate = insuranceRateHistory.getLongTermCareInsuranceRate();

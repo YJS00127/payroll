@@ -45,6 +45,8 @@ async function loadPayslipData(page = searchParams.get("page") ?? 0, params = se
     document.getElementById("totalCount").innerText = `총 ${pageData.totalElements}건`;
 
     createPagination(pageData, nextPage => loadPayslipData(nextPage));
+
+    document.getElementById("selectAll").checked = false;
 }
 
 // 급여 확정

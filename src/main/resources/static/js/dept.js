@@ -32,6 +32,7 @@ async function loadDeptData(params = searchParams) {
     document.getElementById("totalCount").innerHTML =
         `총 ${deptData.length}개`;
 
+    document.getElementById("selectAll").checked = false;
 }
 
 function addDept() {

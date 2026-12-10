@@ -8,6 +8,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import payroll.common.dto.ResultDTO;
+import payroll.salaryHistory.dto.SalaryHistoriesRequestDTO;
 import payroll.salaryHistory.dto.SalaryHistoryRequestDTO;
 import payroll.salaryHistory.dto.SalaryHistoryResponseDTO;
 import payroll.salaryHistory.dto.SalaryHistorySearchDTO;
@@ -34,6 +35,11 @@ public class SalaryHistoryController {
     @PostMapping
     public ResponseEntity<ResultDTO> saveSalaryHistory(@RequestBody @Valid SalaryHistoryRequestDTO requestDTO){
         return ResponseEntity.ok(salaryHistoryService.saveSalaryHistory(requestDTO));
+    }
+
+    @PostMapping("/selected")
+    public ResponseEntity<ResultDTO> saveSalaryHistories(@RequestBody @Valid SalaryHistoriesRequestDTO requestDTO){
+        return ResponseEntity.ok(salaryHistoryService.saveSalaryHistories(requestDTO));
     }
 
     @PutMapping("/{id}")

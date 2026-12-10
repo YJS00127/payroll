@@ -99,13 +99,4 @@ public class LeaveRecord {
         this.usedLeave -= usedLeaveDays;
         this.remainingLeave = this.totalLeave - this.usedLeave;
     }
-
-    // 월차 수당 정산 후 휴가 초기화
-    public void restLeave(){
-        this.remainingLeave = 0;
-    }
-
-    public void cancelRestLeave(){
-        this.remainingLeave = this.totalLeave - this.usedLeave;
-    }
 }

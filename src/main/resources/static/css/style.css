@@ -124,14 +124,14 @@
 }
 
 /* 등록 버튼 */
-#addBtn, #addUsageBtn, #addRecordBtn {
+#addBtn, #addUsageBtn, #addRecordBtn, #editSelectedHourlyWage {
     background: white;
     color: #685E50;
     border-color: #96836A;
     transition: color 0.15s, background-color 0.5s;
 }
 
-#addBtn:hover, #addUsageBtn:hover, #addRecordBtn:hover {
+#addBtn:hover, #addUsageBtn:hover, #addRecordBtn:hover, #editSelectedHourlyWage:hover{
     color: #fff;
     background-color: #685E50;
     border-color: #96836A;
@@ -171,6 +171,7 @@
 /* 엑셀 업로드 */
 .list-header .excel-upload {
     color: #67C167;
+    background-color: #fff;
     border-color: #15803d;
 }
 
@@ -182,6 +183,84 @@
     transition: color 0.15s, background-color 0.5s;
 }
 
+/* 급여 재집계 */
+#recalculationBtn {
+    color: #6B7280;
+    background-color: #fff;
+}
+
+#recalculationBtn:hover {
+    color: #fff;
+    background-color: #6B7280;
+    border-color: #6B7280;
+    transition: color 0.15s, background-color 0.5s;
+}
+
+/* 급여 확정 */
+#confirmedPayrollBtn {
+    color: #526B84;
+    background-color: #fff;
+}
+
+#confirmedPayrollBtn:hover {
+    color: #fff;
+    background-color: #526B84;
+    border-color: 	#526B84;
+    transition: color 0.15s, background-color 0.5s;
+}
+
+/* 확정 취소 */
+#cancelConfirmedBtn{
+    color: #B47D42;
+    background-color: #fff;
+}
+
+#cancelConfirmedBtn:hover{
+    color: #fff;
+    background-color: #B47D42;
+    border-color: #B47D42;
+    transition: color 0.15s, background-color 0.5s;
+}
+
+/* 지급 확정 */
+#confirmedPaymentBtn{
+    color: #47756D;
+    background-color: #fff;
+}
+
+#confirmedPaymentBtn:hover{
+    color: #fff;
+    background-color: #47756D;
+    border-color: #47756D;
+    transition: color 0.15s, background-color 0.5s;
+}
+
+
+/* pdf 출력 */
+#pdf{
+    color: #C54B4B;
+    background-color: #fff;
+}
+
+#pdf:hover{
+    color: #fff;
+    background-color: #C54B4B;
+    border-color: 	#C54B4B;
+    transition: color 0.15s, background-color 0.5s;
+}
+
+/* 잠금 해제 */
+#unlockSelectedBtn {
+    color: #927044;
+    background-color: #fff;
+}
+
+#unlockSelectedBtn:hover {
+    color: #fff;
+    background-color: #927044;
+    border-color: #927044;
+    transition: color 0.15s, background-color 0.5s;
+}
 
 /*************************/
 /*       테이블 영역       */

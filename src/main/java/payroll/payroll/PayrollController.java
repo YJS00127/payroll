@@ -28,13 +28,13 @@ public class PayrollController {
     private final PayrollService payrollService;
 
     @GetMapping
-    public ResponseEntity<Page<PayrollResponseDTO>> findAllPayrollHistory(@ModelAttribute PayrollSearchDTO searchDTO,
+    public ResponseEntity<Page<PayrollResponseDTO>> getAllPayrollHistory(@ModelAttribute PayrollSearchDTO searchDTO,
                                                                           @PageableDefault(size=10)Pageable pageable){
         return ResponseEntity.ok(payrollService.findPayroll(searchDTO, pageable));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PayrollResponseDTO> findPayrollHistoryById(@PathVariable Long id){
+    public ResponseEntity<PayrollResponseDTO> getPayrollHistoryById(@PathVariable Long id){
         return ResponseEntity.ok(payrollService.findPayrollById(id));
     }
 

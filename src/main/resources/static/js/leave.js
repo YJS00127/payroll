@@ -39,6 +39,8 @@ async function loadLeaveUsageData(page= searchUsageParams.get("page") ?? 0, para
     );
 
     createPagination(data, nextPage => loadLeaveUsageData(nextPage), "leaveUsagePagination");
+
+    document.querySelector(".selectAll").checked = false;
 }
 
 async function uploadLeaveUsageExcel(){
@@ -282,6 +284,8 @@ async function loadLeaveRecordData(page=searchRecordParams.get("page") ?? 0, par
     );
 
     createPagination(pageData, nextPage => loadLeaveRecordData(nextPage), "leaveRecordPagination")
+
+    document.querySelector(".selectAll").checked = false;
 }
 
 function uploadLeaveRecordExcel(){

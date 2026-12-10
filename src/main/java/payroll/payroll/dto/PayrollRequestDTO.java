@@ -1,11 +1,11 @@
 package payroll.payroll.dto;
 
 import jakarta.validation.constraints.*;
+import lombok.Builder;
 import lombok.Getter;
-import lombok.Setter;
 
 @Getter
-@Setter
+@Builder
 public class PayrollRequestDTO {
     @NotBlank(message = "사원코드를 입력해주세요")
     private String empCode;
@@ -30,4 +30,6 @@ public class PayrollRequestDTO {
     private int retirementIncomeTax;
     @PositiveOrZero(message = "소득세는 음수가 될 수 없습니다")
     private int incomeTax;
+
+
 }

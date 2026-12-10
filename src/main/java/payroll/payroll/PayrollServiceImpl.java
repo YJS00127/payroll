@@ -101,9 +101,13 @@ public class PayrollServiceImpl implements PayrollService {
                 .orElseThrow(() -> new IllegalArgumentException("다시 시도해주세요"));
 
 
-        return new PayslipPDFResponseDTO(new PayrollResponseDTO(payroll, emp), emp, workHistory, insuranceRate, deptName,
-                calcPensionBase(emp, year, month), calcHealthBase(emp, year, month , emp.getJoiningDate()),
-                isRetirement(emp.getRetirementDate(), year, month));
+        return new PayslipPDFResponseDTO(
+                new PayrollResponseDTO(payroll, emp),
+                emp, workHistory,
+                insuranceRate, deptName,
+                calcPensionBase(emp, year, month), calcHealthBase(emp, year, month ,
+                emp.getJoiningDate()), isRetirement(emp.getRetirementDate(),
+                year, month));
     }
 
     @Override
@@ -167,25 +171,6 @@ public class PayrollServiceImpl implements PayrollService {
 
         payrollHistoryRepository.save(payroll);
 
-        // 월차수당 발생 시 잔여휴가 초기화
-        if (payment.getMonthlyLeavePay() > 0) {
-            LocalDate previousDate = LocalDate.of(
-                    requestDTO.getYear(),
-                    requestDTO.getMonth(),
-                    1
-            ).minusMonths(1);
-
-            LeaveRecord leaveRecord = leaveRecordRepository
-                    .findByEmpIdAndYearAndMonth(
-                            emp.getId(),
-                            previousDate.getYear(),
-                            previousDate.getMonthValue())
-                    .orElseThrow(() -> new EntityNotFoundException(
-                            "휴가 정보가 존재하지 않습니다"));
-
-            leaveRecord.restLeave();
-        }
-
         return new ResultDTO("success", "급여 정보 저장 성공");
     }
 
@@ -208,18 +193,18 @@ public class PayrollServiceImpl implements PayrollService {
             try{
                 List<String> v = row.getValues();
 
-                PayrollRequestDTO dto = new PayrollRequestDTO();
-
-                dto.setEmpCode(v.get(0));
-                dto.setYear(Integer.parseInt(v.get(1)));
-                dto.setMonth(Integer.parseInt(v.get(2)));
-                dto.setRetroactivePay(Integer.parseInt(v.get(3)));
-                dto.setUnpaidAllowance(Integer.parseInt(v.get(4)));
-                dto.setUnpaidAllowanceReason(v.get(5));
-                dto.setDailyMealAllowance(Integer.parseInt(v.get(6)));
-                dto.setOtherAllowance(Integer.parseInt(v.get(7)));
-                dto.setRetirementIncomeTax(Integer.parseInt(v.get(8)));
-                dto.setIncomeTax(Integer.parseInt(v.get(9)));
+                PayrollRequestDTO dto = PayrollRequestDTO.builder()
+                        .empCode(v.get(0))
+                        .year(Integer.parseInt(v.get(1)))
+                        .month(Integer.parseInt(v.get(2)))
+                        .retroactivePay(Integer.parseInt(v.get(3)))
+                        .unpaidAllowance(Integer.parseInt(v.get(4)))
+                        .unpaidAllowanceReason(v.get(5))
+                        .dailyMealAllowance(Integer.parseInt(v.get(6)))
+                        .otherAllowance(Integer.parseInt(v.get(7)))
+                        .retirementIncomeTax(Integer.parseInt(v.get(8)))
+                        .incomeTax(Integer.parseInt(v.get(9)))
+                        .build();
 
                 excelValidator.validateDTO(dto);
                 savePayroll(dto);
@@ -264,8 +249,6 @@ public class PayrollServiceImpl implements PayrollService {
 
             LeaveRecord leaveRecord = leaveRecordRepository.findByEmpIdAndYearAndMonth(payroll.getEmpId(), previousDate.getYear(), previousDate.getMonthValue())
                     .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 휴가 기록입니다"));
-
-            leaveRecord.cancelRestLeave();
         }
 
         payroll.delete();
@@ -301,18 +284,17 @@ public class PayrollServiceImpl implements PayrollService {
             String empCode = employeeRepository.findCodeById(payroll.getEmpId())
                     .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
-            PayrollRequestDTO requestDTO = new PayrollRequestDTO();
-
-            requestDTO.setEmpCode(empCode);
-            requestDTO.setYear(payroll.getYear());
-            requestDTO.setMonth(payroll.getMonth());
-            requestDTO.setRetroactivePay(payroll.getRetroactivePay());
-            requestDTO.setUnpaidAllowance(payroll.getUnpaidAllowance());
-            requestDTO.setUnpaidAllowanceReason(payroll.getUnpaidAllowanceReason());
-            requestDTO.setDailyMealAllowance(payroll.getDailyMealAllowance());
-            requestDTO.setOtherAllowance(payroll.getOtherAllowance());
-            requestDTO.setRetirementIncomeTax(payroll.getRetirementIncomeTax());
-            requestDTO.setIncomeTax(payroll.getIncomeTax());
+            PayrollRequestDTO requestDTO = PayrollRequestDTO.builder()
+                    .empCode(empCode)
+                    .year(payroll.getYear())
+                    .month(payroll.getMonth())
+                    .retroactivePay(payroll.getRetroactivePay())
+                    .unpaidAllowance(payroll.getUnpaidAllowance())
+                    .unpaidAllowanceReason(payroll.getUnpaidAllowanceReason())
+                    .dailyMealAllowance(payroll.getDailyMealAllowance())
+                    .otherAllowance(payroll.getOtherAllowance())
+                    .incomeTax(payroll.getIncomeTax())
+                    .build();
 
             updatePayroll(requestDTO, id);
         }
@@ -413,6 +395,7 @@ public class PayrollServiceImpl implements PayrollService {
         int hourlyWage = payroll == null ? emp.getHourlyWage() : payroll.getHourlyWage();
         int contractDailyMinutes = emp.getContractDailyWorkMinutes();
         int totalWorkMinutes = workHistory.getTotalWorkMinutes();
+        int totalWorkDays = workHistory.getWorkDays();
         int weeklyHolidayDays = workHistory.getWeeklyHolidayDays();
 
         LocalDate joiningDate = emp.getJoiningDate();
@@ -485,8 +468,8 @@ public class PayrollServiceImpl implements PayrollService {
 
         // 입사 1주년 다음 달
         boolean isFirstYear =
-                previousDate.getYear() == oneYearDate.getYear()
-                        && previousDate.getMonthValue() == oneYearDate.getMonthValue();
+                year == oneYearDate.getYear()
+                        && month == oneYearDate.getMonthValue();
 
         // 입사 1년 이후 매년 1월
         boolean isYearEnd =
@@ -498,19 +481,18 @@ public class PayrollServiceImpl implements PayrollService {
                 previousDate.getYear() == retirementDate.getYear() &&
                 previousDate.getMonthValue() == retirementDate.getMonthValue();
 
-
-        if(payroll != null){
-            monthlyLeavePay = payroll.getMonthlyLeavePay();
-        } else if(isFirstYear || isYearEnd || isRetirement){
-            double remainingLeave = leaveRecordRepository
-                    .findRemainingLeaveByEmpIdAndYearAndMonth(empId, previousDate.getYear(), previousDate.getMonthValue())
+        // 월차 수당 발생
+        if(isFirstYear || isYearEnd || isRetirement){
+            double remainingLeave = leaveRecordRepository.findRemainingLeaveByEmpIdAndYearAndMonth(empId, previousDate.getYear(), previousDate.getMonthValue())
                     .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 휴가 정보입니다"));
-
+            System.out.println("잔여 휴가: " + remainingLeave);
             monthlyLeavePay = (int)(remainingLeave * hourlyWage * contractDailyMinutes / 60);
         }
 
+
         // 식대
         int dailyMealAllowance = requestDTO.getDailyMealAllowance();
+        int mealAllowance = requestDTO.getDailyMealAllowance() * totalWorkDays;
         // 연장근로수당
         int overtimePay = (int) (workHistory.getOvertimeWorkMinutes() * hourlyWage * 1.5 / 60);
         // 미지급수당
@@ -539,6 +521,7 @@ public class PayrollServiceImpl implements PayrollService {
                 .overTimePay(overtimePay)
                 .holidayWorkPay(holidayWorkPay)
                 .dailyMealAllowance(dailyMealAllowance)
+                .mealAllowance(mealAllowance)
                 .retroactivePay(retroactivePay)
                 .unpaidAllowance(unpaidAllowance)
                 .unpaidAllowanceReason(unpaidAllowanceReason)

@@ -39,5 +39,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
 
     @Query("SELECT e.id FROM Employee e WHERE e.deptId = :deptId")
     List<Long> findIdsByDeptId(@Param("deptId") Long deptId);
+
+    @Query("SELECT e.hourlyWage FROM Employee e WHERE e.id = :id")
+    Optional<Integer> findHourlyWageById(@Param("id") Long id);
 }
 

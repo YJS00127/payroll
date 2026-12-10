@@ -41,6 +41,8 @@ async function loadPayrollData(page=searchParams.get("page") ?? 0, params = sear
     ]);
 
     createPagination(pageData, nextPage => loadPayrollData(nextPage));
+
+    document.getElementById("selectAll").checked = false;
 }
 
 async function uploadPayrollExcel() {
@@ -84,6 +86,12 @@ async function recalculation() {
     const ids = [...document.querySelectorAll(".payroll-checkbox:checked")]
         .map(checkbox => Number(checkbox.value));
 
+    if(ids.length === 0 ){
+        throw new Error("선택된 급여 정보가 없습니다")
+    }
+
+    if(!confirm(`${ids.length}건의 급여를 재집계하시겠습니까?`)) return;
+
     const response = await csrfFetch(`/api/payroll/recalculation`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
@@ -108,7 +116,7 @@ function addPayroll(){
             {name: "month", label: "월", type: "number"},
             {name: "retroactivePay", label: "전월소급분", type: "number"},
             {name: "unpaidAllowance", label: "미지급수당", type: "number"},
-            {name: "unpaidAllowanceReason", label: "미지급수당 사유", type: "number"},
+            {name: "unpaidAllowanceReason", label: "미지급수당 사유"},
             {name: "dailyMealAllowance", label: "식대", type: "number"},
             {name: "otherAllowance", label: "기타수당", type: "number"},
             {name: "retirementIncomeTax", label: "퇴직정산소득세", type: "number", newRow: true},
@@ -139,6 +147,8 @@ async function editPayroll(payroll){
     const response = await fetch(`/api/payroll/${payroll.id}`);
     const payrollData = await response.json();
 
+    console.log(payrollData)
+
     openModal({
         title: "급여 수정",
         fields: [
@@ -147,7 +157,7 @@ async function editPayroll(payroll){
             {name: "month", label: "월", type: "number", disabled: true},
             {name: "retroactivePay", label: "전월소급분", type: "number"},
             {name: "unpaidAllowance", label: "미지급수당", type: "number"},
-            {name: "unpaidAllowanceReason", label: "미지급수당 사유", type: "number"},
+            {name: "unpaidAllowanceReason", label: "미지급수당 사유"},
             {name: "dailyMealAllowance", label: "식대", type: "number"},
             {name: "otherAllowance", label: "기타수당", type: "number"},
             {name: "retirementIncomeTax", label: "퇴직정산소득세", type: "number", newRow: true},

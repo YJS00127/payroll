@@ -63,6 +63,8 @@ async function loadAttendanceData(page = searchParams.get("page") ?? 0, params =
         `총 ${pageData.totalElements}건`;
 
     createPagination(pageData, nextPage => loadAttendanceData(nextPage));
+
+    document.getElementById("selectAll").checked = false;
 }
 
 async function uploadAttendanceExcel(){

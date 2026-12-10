@@ -58,6 +58,8 @@ async function loadUserData(page= searchUserParams.get("page") ?? 0, params = se
     ])
 
     createPagination(pageData, nextPage => loadUserData(nextPage), "userInfoPagination");
+
+    document.getElementById("selectAll").checked = false;
 }
 
 async function addUser(){

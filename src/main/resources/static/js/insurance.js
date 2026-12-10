@@ -39,6 +39,8 @@ async function loadInsuranceData(params = searchParams){
             ]
         }
     ]);
+
+    document.getElementById("selectAll").checked = false;
 }
 
 function addInsurance(){

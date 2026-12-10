@@ -6,6 +6,9 @@ async function loadPayslipData(id){
 
     const payrollData = data.payroll;
 
+    console.log(data);
+    console.log(payrollData)
+
     document.getElementById("yearMonth").innerText =
         `${payrollData.year}년 ${payrollData.month}월 급여명세서`
 
@@ -45,6 +48,8 @@ async function loadPayslipData(id){
         {name: "weeklyHolidayHour"}
     ])
 
+    console.log(workData)
+
     // payment-list (지급내역)
     const paymentData = [
         createPayment("기본급", payrollData.basicSalary, "총 근로시간", "시급"),
@@ -52,7 +57,7 @@ async function loadPayslipData(id){
         createPayment("전월소급분", payrollData.retroactivePay),
         createPayment("공제금", payrollData.deductionAmount),
         createPayment("월차수당", payrollData.monthlyLeavePay, "미사용월차", "일급"),
-        createPayment("식대", payrollData.daliyMealAllowance, "일일 식대", "근로일수"),
+        createPayment("식대", data.mealAllowance, "일일 식대", "근로일수"),
         createPayment("연장근로수당", payrollData.overtimePay, "연장근로시간", "시급", "1.5"),
         createPayment("미지급수당", payrollData.unpaidAllowance, payrollData.unpaidAllowanceReason),
         createPayment("기타수당", payrollData.otherAllowance),
@@ -70,7 +75,14 @@ async function loadPayslipData(id){
         {name: "rate"}
     ]);
 
+    // 미지급수당 사유 열 구분 X
+    const unpaidRow = document.querySelector(".payment-list tr:nth-child(8)");
 
+    unpaidRow.cells[2].colSpan = 5;
+
+    while(unpaidRow.cells.length > 3){
+        unpaidRow.deleteCell(3);
+    }
 
     // deduction-list (공제내역)
     const deductionData = [
@@ -81,7 +93,7 @@ async function loadPayslipData(id){
             data.healthBase===0 ? "계약직평균급여" : "보수월액",
             data.healthInsuranceRate),
         createDeduction("노인장기요양", payrollData.longTermCareInsurance, "건강보험공제금", data.longTermCareInsuranceRate),
-        createDeduction("고용보험", payrollData.employmentInsurance, "계약직평균급여", data.employmentInsuranceRate),
+        createDeduction("고용보험", payrollData.employmentInsurance, "지급합계", data.employmentInsuranceRate),
         // 퇴직으로 인한 건강보험정산 발생 시 "퇴직정산" 출력
         createDeduction("건강보험정산", payrollData.healthInsuranceAdjustment,
             payrollData.healthInsuranceAdjustment ? "건강보험정산" : data.isRetirement ? "퇴직정산" : ""),

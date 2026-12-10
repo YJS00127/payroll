@@ -12,6 +12,7 @@ public class PayrollHistoryPaymentDTO {
     private int deductionAmount;
     private int monthlyLeavePay;
     private int dailyMealAllowance;
+    private int mealAllowance;
     private int overTimePay;
     private int unpaidAllowance;
     private String unpaidAllowanceReason;
@@ -24,7 +25,7 @@ public class PayrollHistoryPaymentDTO {
                 this.retroactivePay +
                 this.deductionAmount +
                 this.monthlyLeavePay +
-                this.dailyMealAllowance +
+                this.mealAllowance +
                 this.overTimePay +
                 this.unpaidAllowance +
                 this.otherAllowance +

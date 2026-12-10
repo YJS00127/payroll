@@ -3,6 +3,7 @@ package payroll.salaryHistory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import payroll.common.dto.ResultDTO;
+import payroll.salaryHistory.dto.SalaryHistoriesRequestDTO;
 import payroll.salaryHistory.dto.SalaryHistoryRequestDTO;
 import payroll.salaryHistory.dto.SalaryHistoryResponseDTO;
 import payroll.salaryHistory.dto.SalaryHistorySearchDTO;
@@ -18,6 +19,8 @@ public interface SalaryHistoryService {
     ResultDTO saveSalaryHistory(SalaryHistoryRequestDTO requestDTO);
 
     ResultDTO updateSalaryHistory(Long id, SalaryHistoryRequestDTO requestDTO);
+
+    ResultDTO saveSalaryHistories(SalaryHistoriesRequestDTO requestDTO);
 
     ResultDTO deleteSalaryHistory(Long id);
 
