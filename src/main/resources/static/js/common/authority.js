@@ -10,6 +10,7 @@ async function loadAuthority(){
     currentRole = await response.text();
 
     applyAuthority();
+    applyTabAuthority();
 }
 
 function applyAuthority(){
@@ -23,6 +24,20 @@ function applyAuthority(){
 
 function hasAuthority(roles){
     return roles.includes(currentRole)
+}
+
+function applyTabAuthority(){
+    const activeTab = document.querySelector(".tab-button.active")
+
+    if(!activeTab) return;
+
+    if(!activeTab.dataset.roles || activeTab.classList.contains("authorized")) return;
+
+    const availableTab = document.querySelector(".tab-button:not([data-roles]), .tab-button.authorized");
+
+    if(availableTab){
+        availableTab.click();
+    }
 }
 
 document.addEventListener("DOMContentLoaded", loadAuthority);

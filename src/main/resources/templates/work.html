@@ -12,10 +12,10 @@
 <h1>근무 관리</h1>
 <div class="app">
     <div class="tabs">
-        <button type="button" class="tab-button active" data-tab="attendance-record">근태 관리</button>
+        <button type="button" class="tab-button active" data-tab="attendance-record" data-roles="SUPER_ADMIN,ADMIN,ATTENDANCE_MANAGER">근태 관리</button>
         <button type="button" class="tab-button" data-tab="work-history">근무 기록 조회</button>
     </div>
-    <div id="attendance-record" class="tab-content active">
+    <div id="attendance-record" class="tab-content active" data-roles="SUPER_ADMIN,ADMIN,ATTENDANCE_MANAGER">
         <div id="attendanceRecordSearchBox"></div>
         <div id="attendanceList">
             <div class="list-container">
