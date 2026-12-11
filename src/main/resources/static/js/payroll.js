@@ -45,7 +45,7 @@ async function loadPayrollData(page=searchParams.get("page") ?? 0, params = sear
     document.getElementById("selectAll").checked = false;
 }
 
-async function uploadPayrollExcel() {
+function uploadPayrollExcel() {
     openModal({
         title: "급여 엑셀 업로드",
         fields: [{
@@ -120,7 +120,7 @@ function addPayroll(){
             {name: "dailyMealAllowance", label: "식대", type: "number"},
             {name: "otherAllowance", label: "기타수당", type: "number"},
             {name: "retirementIncomeTax", label: "퇴직정산소득세", type: "number", newRow: true},
-            {name: "retirementLocalIncomeTax", label: "소득세", type: "number"}
+            {name: "incomeTax", label: "소득세", type: "number"}
         ], onSubmit : async data => {
             await savePayroll(data);
             await loadPayrollData(0, searchParams);
@@ -147,8 +147,6 @@ async function editPayroll(payroll){
     const response = await fetch(`/api/payroll/${payroll.id}`);
     const payrollData = await response.json();
 
-    console.log(payrollData)
-
     openModal({
         title: "급여 수정",
         fields: [
@@ -161,7 +159,7 @@ async function editPayroll(payroll){
             {name: "dailyMealAllowance", label: "식대", type: "number"},
             {name: "otherAllowance", label: "기타수당", type: "number"},
             {name: "retirementIncomeTax", label: "퇴직정산소득세", type: "number", newRow: true},
-            {name: "retirementLocalIncomeTax", label: "소득세", type: "number"}
+            {name: "incomeTax", label: "소득세", type: "number"}
         ], values: {
             ...payrollData,
             empInfo: `${payrollData.empName} (${payrollData.empCode})`
@@ -179,6 +177,7 @@ async function editPayroll(payroll){
 }
 
 async function updatePayroll(data){
+    console.log(data);
     const response = await csrfFetch(`/api/payroll/${data.id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
@@ -254,7 +253,16 @@ document.addEventListener("DOMContentLoaded", () => {
     createSearchBox([
         {name: "keyword", placeholder: "사원명 또는 사원코드 검색"},
         {name: "year", placeholder: "연도"},
-        {name: "month", placeholder: "월"}
+        {name: "month", placeholder: "월"},
+        {
+            name: "confirmed",
+            placeholder: "급여 확정 여부",
+            type: "select",
+            options: [
+                {value: "확정", label: "확정"},
+                {value: "미확정", label: "미확정"}
+            ]
+        }
     ], params => {
         loadPayrollData(0, params)
     })

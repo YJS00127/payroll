@@ -1,14 +1,15 @@
 package payroll.salaryHistory;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
 import payroll.common.dto.ResultDTO;
 import payroll.salaryHistory.dto.SalaryHistoriesRequestDTO;
 import payroll.salaryHistory.dto.SalaryHistoryRequestDTO;
 import payroll.salaryHistory.dto.SalaryHistoryResponseDTO;
 import payroll.salaryHistory.dto.SalaryHistorySearchDTO;
 
-import java.time.LocalDate;
 import java.util.List;
 
 public interface SalaryHistoryService {
@@ -16,7 +17,11 @@ public interface SalaryHistoryService {
 
     SalaryHistoryResponseDTO findSalaryHistoryById(Long id);
 
+    void downloadSalaryHistoryExcel(HttpServletResponse response);
+
     ResultDTO saveSalaryHistory(SalaryHistoryRequestDTO requestDTO);
+
+    ResultDTO uploadSalaryHistoryExcel(MultipartFile file);
 
     ResultDTO updateSalaryHistory(Long id, SalaryHistoryRequestDTO requestDTO);
 

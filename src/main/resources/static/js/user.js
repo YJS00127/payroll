@@ -24,8 +24,6 @@ async function loadUserData(page= searchUserParams.get("page") ?? 0, params = se
     const response = await fetch(`/api/user?${searchUserParams.toString()}`);
     const pageData = await response.json();
 
-    console.log(pageData.content)
-
     const userData = pageData.content.map(user => ({
         ...user,
         lastLoginAt: user.lastLoginAt ?

@@ -9,4 +9,5 @@ public class PayrollSearchDTO {
     private String keyword;
     private Integer year;
     private Integer month;
+    private String confirmed;
 }

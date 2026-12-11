@@ -25,11 +25,6 @@ public class ViewController {
         return "dept";
     }
 
-    @GetMapping("/attendance")
-    public String attendance(){
-        return "attendance";
-    }
-
     @GetMapping("/work")
     public String work(){
         return "work";

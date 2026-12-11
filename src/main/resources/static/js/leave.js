@@ -161,8 +161,6 @@ async function editLeaveUsage(leaveUsage){
             empInfo: `${leaveUsageData.empName} (${leaveUsageData.empCode})`
         },
         onSubmit: async data => {
-            console.log("수정 전:", leaveUsageData);
-            console.log("수정 후:", data);
             if(data.leaveType !== "휴가") {
                 data.endDate = data.startDate;
             }

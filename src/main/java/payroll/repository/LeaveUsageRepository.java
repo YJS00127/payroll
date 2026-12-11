@@ -35,4 +35,6 @@ public interface LeaveUsageRepository extends JpaRepository<LeaveUsage, Long>, J
     """, nativeQuery = true)
     List<LeaveUsage> findLeave(@Param("empId")Long empId, @Param("start") LocalDate start,
                                           @Param("end") LocalDate end);
+
+
 }

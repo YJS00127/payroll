@@ -118,21 +118,20 @@
             '월차수당', ${p.monthlyLeavePay}, '미사용월차', '일급', '')}">
         </tr>
 
-        <tr>
+        <tr th:with="hasPayment=${data.mealAllowance != 0}">
             <td>식대</td>
-            <td th:text="${p.mealAllowance != 0 ? #numbers.formatInteger(p.mealAllowance, 1, 'COMMA') : ''}"></td>
+            <td th:text="${data.mealAllowance != 0 ? #numbers.formatInteger(data.mealAllowance, 1, 'COMMA') : ''}"></td>
             <td th:text="${hasPayment ? '일일 식대' : ''}"></td>
-
             <td th:text="${hasPayment ? 'x' : ''}"></td>
-
-            <td colspan="3" th:text="${hasPayment ? '근로일수' : ''}"></td>
+            <td colspan="3" class="right-description"
+                th:text="${hasPayment ? '근로일수' : ''}"></td>
         </tr>
 
         <tr th:replace="~{::paymentRow(
             '연장근로수당', ${p.overtimePay}, '연장근로시간', '시급', '1.5')}">
         </tr>
 
-        <tr>
+        <tr th:with="hasPayment=${p.unpaidAllowance != 0}">
             <td>미지급수당</td>
             <td th:text="${p.unpaidAllowance != 0 ? #numbers.formatInteger(p.unpaidAllowance, 1, 'COMMA') : ''}"></td>
             <td colspan="5" style="white-space: nowrap;"
@@ -202,8 +201,7 @@
             ${p.healthInsuranceAdjustment},
             ${p.healthInsuranceAdjustment != 0
                 ? '건강보험정산'
-                : (data.isRetirement ? '퇴직정산' : '')},
-            null)}">
+                : (data.retirement ? '퇴직정산' : '')}, null)}">
         </tr>
 
         <tr th:replace="~{::deductionRow(
@@ -211,7 +209,7 @@
             ${p.longTermCareAdjustment},
             ${p.longTermCareAdjustment != 0
                 ? '건강보험 정산'
-                : (data.isRetirement ? '퇴직정산' : '')},
+                : (data.retirement ? '퇴직정산' : '')},
             ${p.longTermCareAdjustment != 0
                 ? data.longTermCareInsuranceRate : null})}">
         </tr>
@@ -294,7 +292,7 @@
 
         <td th:text="${checkReason and !#strings.isEmpty(leftDes) ? 'x' : ''}"></td>
 
-        <td th:text="${checkReason ? rightDes : ''}"></td>
+        <td class="right-description" th:text="${checkReason ? rightDes : ''}"></td>
 
         <td th:text="${checkReason and !#strings.isEmpty(rate) ? 'x' : ''}"></td>
 

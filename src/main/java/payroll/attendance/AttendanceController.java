@@ -5,7 +5,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -17,7 +16,6 @@ import payroll.attendance.dto.AttendanceResponseDTO;
 import payroll.attendance.dto.AttendanceSearchDTO;
 import payroll.common.dto.ResultDTO;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -25,7 +23,6 @@ import java.util.List;
 @RequiredArgsConstructor
 @RequestMapping("/api/attendance")
 public class AttendanceController {
-
     private final AttendanceService attendanceService;
 
     @GetMapping
@@ -40,7 +37,7 @@ public class AttendanceController {
     }
 
     @GetMapping("/excel")
-    public void downloadAttendanceExcel(HttpServletResponse response) throws IOException{
+    public void downloadAttendanceExcel(HttpServletResponse response){
         response.setHeader(
                 HttpHeaders.CONTENT_DISPOSITION,
                 ContentDisposition.attachment()
@@ -58,7 +55,7 @@ public class AttendanceController {
     }
 
     @PostMapping("/excel")
-    public ResponseEntity<ResultDTO> uploadAttendanceExcel(MultipartFile file) throws IOException{
+    public ResponseEntity<ResultDTO> uploadAttendanceExcel(MultipartFile file){
         return ResponseEntity.ok(attendanceService.uploadAttendanceExcel(file));
     }
 

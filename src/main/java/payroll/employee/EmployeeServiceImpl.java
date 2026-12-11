@@ -22,7 +22,6 @@ import payroll.employee.dto.*;
 import payroll.entity.*;
 import payroll.repository.*;
 
-import java.io.IOException;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -59,7 +58,7 @@ public class EmployeeServiceImpl implements EmployeeService{
 
     @Override
     @Transactional
-    public void downloadEmpExcel(HttpServletResponse response) throws IOException{
+    public void downloadEmpExcel(HttpServletResponse response){
         List<String> headers = List.of(
                 "이름", "사원코드", "부서명", "직급", "입사일", "생년월일",
                 "성별", "시급", "월평균 급여", "소정근로시간");
@@ -85,7 +84,7 @@ public class EmployeeServiceImpl implements EmployeeService{
 
     @Override
     @Transactional
-    public ResultDTO uploadEmpExcel(MultipartFile file) throws IOException {
+    public ResultDTO uploadEmpExcel(MultipartFile file){
         List<String> headers = List.of(
                 "이름", "사원코드", "부서명", "직급", "입사일", "생년월일",
                 "성별", "시급", "월평균 급여", "소정근로시간");

@@ -1,5 +1,6 @@
 package payroll.leave;
 
+import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -17,6 +18,7 @@ import payroll.common.dto.ResultDTO;
 import payroll.common.excel.ExcelRow;
 import payroll.common.excel.ExcelService;
 import payroll.common.excel.ExcelValidator;
+import payroll.common.leave.LeavePeriod;
 import payroll.entity.Employee;
 import payroll.entity.LeaveRecord;
 import payroll.leave.dto.LeaveRequestDTO;
@@ -26,8 +28,8 @@ import payroll.leave.dto.LeaveUpdateRequestDTO;
 import payroll.repository.EmployeeRepository;
 import payroll.repository.LeaveRecordRepository;
 
-import java.io.IOException;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -69,7 +71,7 @@ public class LeaveServiceImpl implements LeaveService{
     }
 
     @Override
-    public void downloadLeaveRecordExcel(HttpServletResponse response) throws IOException{
+    public void downloadLeaveRecordExcel(HttpServletResponse response){
         List<String> headers = List.of("사원코드", "발생 휴가 수", "연도", "월");
 
         excelService.downloadExcel("휴가 등록", headers, response);
@@ -85,16 +87,21 @@ public class LeaveServiceImpl implements LeaveService{
 
         LocalDate requestDate = LocalDate.of(requestDTO.getYear(), requestDTO.getMonth(), 1);
         LocalDate previousDate = requestDate.minusMonths(1);
-        LocalDate oneYearDate = emp.getJoiningDate().plusYears(1);
 
-        boolean isFirstYear = requestDate.getYear() == oneYearDate.getYear() && requestDate.getMonthValue() == oneYearDate.getMonthValue();
-
-        boolean isYearEnd = requestDTO.getMonth() == 1 && !requestDate.isBefore(oneYearDate);
+        if(leaveRecordRepository.existsByEmpIdAndYearAndMonthAndDeleteYn(empId, requestDTO.getYear(), requestDTO.getMonth(), "N")){
+            throw new EntityExistsException("이미 존재하는 휴가 정보입니다");
+        }
 
         double carriedLeave = 0;
 
-        if(!isFirstYear && !isYearEnd){
-            carriedLeave = leaveRecordRepository.findRemainingLeaveByEmpIdAndYearAndMonth(empId, previousDate.getYear(), previousDate.getMonthValue())
+        if(!LeavePeriod.isLeaveReset(emp, requestDate)){
+            YearMonth resetMonth = LeavePeriod.getLeaveResetMonth(emp, requestDate);
+
+            carriedLeave = leaveRecordRepository.findRecentLeaveRecord(
+                            empId,
+                            resetMonth.getYear(), resetMonth.getMonthValue(),
+                            previousDate.getYear(), previousDate.getMonthValue())
+                    .map(LeaveRecord::getRemainingLeave)
                     .orElse(0.0);
         }
 
@@ -107,7 +114,7 @@ public class LeaveServiceImpl implements LeaveService{
 
     @Override
     @Transactional
-    public ResultDTO uploadLeaveRecordExcel(MultipartFile file) throws IOException{
+    public ResultDTO uploadLeaveRecordExcel(MultipartFile file){
         List<String> headers = List.of("사원코드", "발생 휴가 수", "연도", "월");
 
         List<ExcelRow> rows = excelService.readExcel(file, headers);

@@ -4,6 +4,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -11,7 +12,12 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
+import payroll.attendance.dto.AttendanceRequestDTO;
 import payroll.common.dto.ResultDTO;
+import payroll.common.excel.ExcelRow;
+import payroll.common.excel.ExcelService;
+import payroll.common.excel.ExcelValidator;
 import payroll.employee.EmployeeService;
 import payroll.entity.Employee;
 import payroll.entity.SalaryHistory;
@@ -22,6 +28,7 @@ import payroll.salaryHistory.dto.SalaryHistoryRequestDTO;
 import payroll.salaryHistory.dto.SalaryHistoryResponseDTO;
 import payroll.salaryHistory.dto.SalaryHistorySearchDTO;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -32,6 +39,8 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
     private final SalaryHistoryRepository salaryHistoryRepository;
     private final EmployeeRepository employeeRepository;
     private final EmployeeService employeeService;
+    private final ExcelService excelService;
+    private final ExcelValidator excelValidator;
 
     @Override
     public Page<SalaryHistoryResponseDTO> findSalaryHistory(SalaryHistorySearchDTO searchDTO,
@@ -62,6 +71,13 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
     }
 
     @Override
+    public void downloadSalaryHistoryExcel(HttpServletResponse response) {
+        List<String> headers = List.of("사원코드", "변경될 시급", "변경일", "변경 사유");
+
+        excelService.downloadExcel("급여 변경", headers, response);
+    }
+
+    @Override
     @Transactional
     public ResultDTO saveSalaryHistory(SalaryHistoryRequestDTO requestDTO) {
         if(requestDTO.getPreviousHourlyWage() == requestDTO.getNewHourlyWage()){
@@ -77,6 +93,45 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
 
         employeeService.updateHourlyWage(requestDTO.getEmpId(), requestDTO.getNewHourlyWage());
         return new ResultDTO("success", "급여 변경 성공");
+    }
+
+    @Override
+    @Transactional
+    public ResultDTO uploadSalaryHistoryExcel(MultipartFile file){
+        List<String> headers = List.of("사원코드", "변경될 시급", "변경일", "변경 사유");
+
+        List<ExcelRow> rows = excelService.readExcel(file, headers);
+
+        if(rows.isEmpty()){
+            throw new IllegalArgumentException("변경될 급여 정보가 없습니다");
+        }
+
+        for(ExcelRow row : rows){
+            int rowNum = row.getRowNum();
+
+            try{
+                List<String> v = row.getValues();
+
+                Employee emp = employeeRepository.findByCodeAndDeleteYn(v.get(0))
+                        .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
+
+                SalaryHistoryRequestDTO dto = new SalaryHistoryRequestDTO();
+
+
+                dto.setEmpId(emp.getId());
+                dto.setPreviousHourlyWage(emp.getHourlyWage());
+                dto.setNewHourlyWage(Integer.parseInt(v.get(1)));
+                dto.setEffectiveDate(LocalDate.parse(v.get(2)));
+                dto.setReason(v.get(3));
+
+                excelValidator.validateDTO(dto);
+
+                saveSalaryHistory(dto);
+            } catch(IllegalArgumentException e){
+                throw new IllegalArgumentException(rowNum + " 행: " + e.getMessage());
+            }
+        }
+        return new ResultDTO("success", rows.size() + "명 급여 변경 완료");
     }
 
     @Override

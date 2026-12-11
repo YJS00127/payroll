@@ -5,7 +5,6 @@ import payroll.entity.Employee;
 import payroll.entity.InsuranceRateHistory;
 import payroll.entity.WorkHistory;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Getter
@@ -27,11 +26,11 @@ public class PayslipPDFResponseDTO {
     private double deductionHour;
     private int mealAllowance;
 
-    private BigDecimal nationalPensionRate;
-    private BigDecimal healthInsuranceRate;
-    private BigDecimal longTermCareInsuranceRate;
-    private BigDecimal employmentInsuranceRate;
-    private BigDecimal localIncomeTaxRate;
+    private String nationalPensionRate;
+    private String healthInsuranceRate;
+    private String longTermCareInsuranceRate;
+    private String employmentInsuranceRate;
+    private String localIncomeTaxRate;
 
     private int pensionBase;
     private int healthBase;
@@ -51,11 +50,11 @@ public class PayslipPDFResponseDTO {
         this.weeklyHolidayHour = (double) (workHistory.getWeeklyHolidayDays() * emp.getContractDailyWorkMinutes())/60;
         this.deductionHour = (double) workHistory.getDeductionMinutes()/60;
         this.mealAllowance = (int) (workDays * payroll.getDailyMealAllowance());
-        this.nationalPensionRate = insuranceRateHistory.getNationalPensionRate();
-        this.healthInsuranceRate = insuranceRateHistory.getHealthInsuranceRate();
-        this.longTermCareInsuranceRate = insuranceRateHistory.getLongTermCareInsuranceRate();
-        this.employmentInsuranceRate = insuranceRateHistory.getEmploymentInsuranceRate();
-        this.localIncomeTaxRate = insuranceRateHistory.getLocalIncomeTaxRate();
+        this.nationalPensionRate = insuranceRateHistory.getNationalPensionRate().stripTrailingZeros().toPlainString();
+        this.healthInsuranceRate = insuranceRateHistory.getHealthInsuranceRate().stripTrailingZeros().toPlainString();
+        this.longTermCareInsuranceRate = insuranceRateHistory.getLongTermCareInsuranceRate().stripTrailingZeros().toPlainString();
+        this.employmentInsuranceRate = insuranceRateHistory.getEmploymentInsuranceRate().stripTrailingZeros().toPlainString();
+        this.localIncomeTaxRate = insuranceRateHistory.getLocalIncomeTaxRate().stripTrailingZeros().toPlainString();
         this.pensionBase = pensionBase;
         this.healthBase = healthBase;
     }

@@ -15,8 +15,7 @@ import java.util.List;
 @Service
 public class ExcelService {
     // 엑셀 양식 다운로드
-    public void downloadExcel(String sheetName, List<String> headers, HttpServletResponse response)
-            throws IOException {
+    public void downloadExcel(String sheetName, List<String> headers, HttpServletResponse response) {
         try (Workbook workbook = new XSSFWorkbook()) {
 
             Sheet sheet = workbook.createSheet(sheetName);
@@ -28,11 +27,13 @@ public class ExcelService {
             }
 
             workbook.write(response.getOutputStream());
+        } catch(IOException e){
+            throw new IllegalArgumentException("엑셀 파일을 다운로드할 수 없습니다.");
         }
     }
 
     // 엑셀 업로드
-    public List<ExcelRow> readExcel(MultipartFile file, List<String> headers) throws IOException {
+    public List<ExcelRow> readExcel(MultipartFile file, List<String> headers) {
         List<ExcelRow> rows = new ArrayList<>();
 
         try (Workbook workbook = new XSSFWorkbook(file.getInputStream())) {
@@ -95,6 +96,8 @@ public class ExcelService {
 
                 rows.add(new ExcelRow(i + 1, values));
             }
+        } catch (IOException e){
+            throw new IllegalArgumentException("엑셀 파일을 읽을 수 없습니다", e);
         }
 
         return rows;

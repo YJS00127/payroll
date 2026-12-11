@@ -9,30 +9,69 @@
 <body>
 <div th:replace="~{fragment/sidebar::sidebar}"></div>
 <div th:replace="~{fragment/modal::modal}"></div>
-<h1>월별 근무기록</h1>
+<h1>근무 관리</h1>
 <div class="app">
-    <div id="searchBox"></div>
-    <div class="list-header">
-        <span id="totalCount">총 0건</span>
+    <div class="tabs">
+        <button type="button" class="tab-button active" data-tab="attendance-record">근태 관리</button>
+        <button type="button" class="tab-button" data-tab="work-history">근무 기록 조회</button>
     </div>
-    <table class="list-table">
-        <thead>
-        <tr>
-            <th>근무연월</th>
-            <th>사원코드</th>
-            <th>사원명</th>
-            <th>총 근로 일수</th>
-            <th>총 근로 시간</th>
-            <th>연장근로 시간</th>
-            <th>휴일근로 시간</th>
-            <th>주차일수</th>
-        </tr>
-        </thead>
-        <tbody class="work-list"></tbody>
-    </table>
+    <div id="attendance-record" class="tab-content active">
+        <div id="attendanceRecordSearchBox"></div>
+        <div id="attendanceList">
+            <div class="list-container">
+                <div class="list-header">
+                    <span id="totalAttendanceCount">총 0건</span>
+                    <div class="top-button">
+                        <a href="/api/attendance/excel" id="excelDownload" class="excel-download">엑셀 양식 다운로드</a>
+                        <button id="excelUpload" class="excel-upload" onclick="uploadAttendanceExcel()">엑셀 업로드</button>
+                        <button id="deleteSelectedBtn" onclick="delSelectedAttendance()">일괄 삭제</button>
+                        <button id="addBtn" onclick="addAttendance()">등록</button>
+                    </div>
+                </div>
+            </div>
+            <table class="list-table">
+                <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll"></th>
+                    <th>사원코드</th>
+                    <th>사원명</th>
+                    <th>근태 날짜</th>
+                    <th>근로 시간</th>
+                    <th>총 근로 시간</th>
+                    <th>근로 상태</th>
+                    <th>관리</th>
+                </tr>
+                </thead>
+                <tbody class="attendance-record-list"></tbody>
+            </table>
+        </div>
+        <div id="attendanceRecordPagination" class="pagination"></div>
+    </div>
+    <div id="work-history" class="tab-content">
+        <div id="workHistorySearchBox"></div>
+        <div class="list-header">
+            <span id="totalWorkHistoryCount">총 0건</span>
+        </div>
+        <table class="list-table">
+            <thead>
+            <tr>
+                <th>근무연월</th>
+                <th>사원코드</th>
+                <th>사원명</th>
+                <th>총 근로 일수</th>
+                <th>총 근로 시간</th>
+                <th>연장근로 시간</th>
+                <th>휴일근로 시간</th>
+                <th>주차일수</th>
+            </tr>
+            </thead>
+            <tbody class="work-history-list"></tbody>
+        </table>
+        <div id="workHistoryPagination" class="pagination"></div>
+    </div>
 </div>
-<div class="pagination"></div>
 <script src="/js/common/common.js"></script>
+<script src="/js/common/tabs.js"></script>
 <script src="/js/common/table.js"></script>
 <script src="/js/common/modal.js"></script>
 <script src="/js/common/search.js"></script>

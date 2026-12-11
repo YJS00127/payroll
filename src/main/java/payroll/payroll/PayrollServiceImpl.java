@@ -18,6 +18,7 @@ import payroll.common.dto.ResultDTO;
 import payroll.common.excel.ExcelRow;
 import payroll.common.excel.ExcelService;
 import payroll.common.excel.ExcelValidator;
+import payroll.common.leave.LeavePeriod;
 import payroll.common.pdf.PdfService;
 import payroll.entity.*;
 import payroll.holiday.HolidayService;
@@ -25,10 +26,10 @@ import payroll.payroll.dto.*;
 import payroll.repository.*;
 import tools.jackson.databind.JsonNode;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -100,7 +101,6 @@ public class PayrollServiceImpl implements PayrollService {
         InsuranceRateHistory insuranceRate = insuranceRateHistoryRepository.findInsuranceRate(LocalDate.of(year, month, 1))
                 .orElseThrow(() -> new IllegalArgumentException("다시 시도해주세요"));
 
-
         return new PayslipPDFResponseDTO(
                 new PayrollResponseDTO(payroll, emp),
                 emp, workHistory,
@@ -112,7 +112,7 @@ public class PayrollServiceImpl implements PayrollService {
 
     @Override
     @Transactional
-    public void downloadPayrollExcel(HttpServletResponse response) throws IOException{
+    public void downloadPayrollExcel(HttpServletResponse response){
         List<String> headers = List.of(
                 "사원코드", "연도", "월", "전월소급분", "미지급수당", "미지급수당 사유",
                 "식대", "기타수당", "퇴직정산소득세", "소득세"
@@ -135,7 +135,7 @@ public class PayrollServiceImpl implements PayrollService {
         LocalDate requestDate = LocalDate.of(
                 requestDTO.getYear(), requestDTO.getMonth(), 1);
 
-        if (retirementDate != null && requestDate.isAfter(retirementDate.plusMonths(1))) {
+        if (retirementDate != null && requestDate.isAfter(retirementDate)) {
             throw new IllegalArgumentException("퇴사 이후의 급여는 생성할 수 없습니다");
         }
 
@@ -176,7 +176,7 @@ public class PayrollServiceImpl implements PayrollService {
 
     @Override
     @Transactional
-    public ResultDTO uploadPayrollExcel(MultipartFile file) throws IOException {
+    public ResultDTO uploadPayrollExcel(MultipartFile file){
         List<String> headers = List.of(
                 "사원코드", "연도", "월", "전월소급분", "미지급수당", "미지급수당 사유",
                 "식대", "기타수당", "퇴직정산소득세", "소득세");
@@ -244,13 +244,6 @@ public class PayrollServiceImpl implements PayrollService {
         PayrollHistory payroll = payrollHistoryRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 정보입니다"));
 
-        if(payroll.getMonthlyLeavePay() > 0){
-            LocalDate previousDate = LocalDate.of(payroll.getYear(), payroll.getMonth(), 1).minusDays(1);
-
-            LeaveRecord leaveRecord = leaveRecordRepository.findByEmpIdAndYearAndMonth(payroll.getEmpId(), previousDate.getYear(), previousDate.getMonthValue())
-                    .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 휴가 기록입니다"));
-        }
-
         payroll.delete();
 
         return new ResultDTO("success", "급여 삭제 성공");
@@ -269,16 +262,17 @@ public class PayrollServiceImpl implements PayrollService {
     @Override
     @Transactional
     public ResultDTO recalculation(List<Long> ids){
-        for(Long id:ids){
-            PayrollHistory payroll = payrollHistoryRepository.findById(id)
-                    .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 정보입니다"));
+        List<PayrollHistory> payrolls = payrollHistoryRepository.findByIdsOrderByDate(ids);
 
-            if(payroll.getDeleteYn().equals("Y")){
-                throw new IllegalArgumentException("삭제된 급여는 재집계할 수 없습니다");
-            }
+        if(payrolls.size() != ids.stream().distinct().count()){
+            throw new IllegalArgumentException("존재하지 않거나 삭제된 급여 정보가 포함되어 있습니다");
+        }
 
+
+//        for(Long id:ids){
+        for(PayrollHistory payroll : payrolls){
             if(payroll.getConfirmedAt() != null || payroll.getPaymentDate() != null){
-                throw new IllegalArgumentException("확정되거나 지급된 급여는 재집계 할 수 없습니다");
+                throw new IllegalArgumentException("확정된 급여는 재집계 할 수 없습니다");
             }
 
             String empCode = employeeRepository.findCodeById(payroll.getEmpId())
@@ -293,10 +287,11 @@ public class PayrollServiceImpl implements PayrollService {
                     .unpaidAllowanceReason(payroll.getUnpaidAllowanceReason())
                     .dailyMealAllowance(payroll.getDailyMealAllowance())
                     .otherAllowance(payroll.getOtherAllowance())
+                    .retirementIncomeTax(payroll.getRetirementIncomeTax())
                     .incomeTax(payroll.getIncomeTax())
                     .build();
 
-            updatePayroll(requestDTO, id);
+            updatePayroll(requestDTO, payroll.getId());
         }
         return new ResultDTO("success", "급여 " + ids.size() + "건 재집계 완료");
     }
@@ -350,7 +345,7 @@ public class PayrollServiceImpl implements PayrollService {
 
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
-            if (StringUtils.hasText(searchDTO.getKeyword())) {
+            if(StringUtils.hasText(searchDTO.getKeyword())) {
                 String keyword = "%" + searchDTO.getKeyword() + "%";
 
                 List<Long> empIds = employeeRepository.findIdsByNameOrCode(keyword);
@@ -358,12 +353,22 @@ public class PayrollServiceImpl implements PayrollService {
                 predicates.add(root.get("empId").in(empIds));
             }
 
-            if (searchDTO.getYear() != null) {
+            if(searchDTO.getYear() != null) {
                 predicates.add(cb.equal(root.get("year"), searchDTO.getYear()));
             }
 
-            if (searchDTO.getMonth() != null) {
+            if(searchDTO.getMonth() != null) {
                 predicates.add(cb.equal(root.get("month"), searchDTO.getMonth()));
+            }
+
+            if(StringUtils.hasText(searchDTO.getConfirmed())){
+                String confirmed = searchDTO.getConfirmed();
+                if(confirmed.equals("확정")){
+                    predicates.add(cb.isNotNull(root.get("confirmedAt")));
+                }
+                if(confirmed.equals("미확정")){
+                    predicates.add(cb.isNull(root.get("confirmedAt")));
+                }
             }
 
             query.orderBy(
@@ -462,33 +467,36 @@ public class PayrollServiceImpl implements PayrollService {
         // 월차수당
         int monthlyLeavePay = 0;
 
-        LocalDate oneYearDate = joiningDate.plusYears(1);
         LocalDate previousDate = start.minusMonths(1);
         LocalDate retirementDate = emp.getRetirementDate();
 
-        // 입사 1주년 다음 달
-        boolean isFirstYear =
-                year == oneYearDate.getYear()
-                        && month == oneYearDate.getMonthValue();
+        // 입사 1주년 또는 신년 휴가 정산
+        if(LeavePeriod.isLeaveReset(emp, start)){
+            YearMonth resetMonth = LeavePeriod.getLeaveResetMonth(emp, previousDate);
 
-        // 입사 1년 이후 매년 1월
-        boolean isYearEnd =
-                month == 1 && !previousDate.withDayOfMonth(
-                        previousDate.lengthOfMonth()).isBefore(oneYearDate);
+            double remainingLeave = leaveRecordRepository.findRecentLeaveRecord(
+                            empId,
+                            resetMonth.getYear(), resetMonth.getMonthValue(),
+                            previousDate.getYear(), previousDate.getMonthValue())
+                    .map(LeaveRecord::getRemainingLeave)
+                    .orElseThrow(() -> new EntityNotFoundException("정기정산 대상 휴가 정보가 없습니다"));
 
-        // 퇴직 여부 확인
-        boolean isRetirement = retirementDate != null &&
-                previousDate.getYear() == retirementDate.getYear() &&
-                previousDate.getMonthValue() == retirementDate.getMonthValue();
-
-        // 월차 수당 발생
-        if(isFirstYear || isYearEnd || isRetirement){
-            double remainingLeave = leaveRecordRepository.findRemainingLeaveByEmpIdAndYearAndMonth(empId, previousDate.getYear(), previousDate.getMonthValue())
-                    .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 휴가 정보입니다"));
-            System.out.println("잔여 휴가: " + remainingLeave);
-            monthlyLeavePay = (int)(remainingLeave * hourlyWage * contractDailyMinutes / 60);
+            monthlyLeavePay += (int)(remainingLeave * hourlyWage * contractDailyMinutes / 60);
         }
 
+        // 퇴직 당월 휴가 정산
+        if(isRetirement(retirementDate, year, month)){
+            YearMonth resetMonth = LeavePeriod.getLeaveResetMonth(emp, start);
+
+            double remainingLeave = leaveRecordRepository.findRecentLeaveRecord(
+                            empId,
+                            resetMonth.getYear(), resetMonth.getMonthValue(),
+                            year, month)
+                    .map(LeaveRecord::getRemainingLeave)
+                    .orElseThrow(() -> new EntityNotFoundException("퇴직정산 대상 휴가 정보가 없습니다"));
+
+            monthlyLeavePay += (int)(remainingLeave * hourlyWage * contractDailyMinutes / 60);
+        }
 
         // 식대
         int dailyMealAllowance = requestDTO.getDailyMealAllowance();
@@ -575,13 +583,21 @@ public class PayrollServiceImpl implements PayrollService {
         if(healthInsuranceBase == 0){
             healthInsuranceBase = emp.getInitialMonthlyIncome();
         }
-        // 건강보험정산
-        int healthAdjustment;
 
-        if (month == 4) {
-            healthAdjustment = calcHealthAdjustment(empId, year, month, joiningDate, emp);
-        } else {
-            healthAdjustment = 0;
+        // 건강보험정산
+        int healthAdjustment = 0;
+
+        // 정기 건강보험 정산
+        if(month == 4){
+            healthAdjustment += calcHealthAdjustment(
+                    emp, year, month, false, 0, 0);
+        }
+
+        // 퇴직 건강보험 정산
+        if(isRetirement(emp.getRetirementDate(), year, month)){
+            healthAdjustment += calcHealthAdjustment(
+                    emp, year, month, true, grossSalary,
+                    floorUnderTen(healthInsuranceBase, healthInsuranceRate));
         }
 
         // 국민연금 계산
@@ -688,49 +704,95 @@ public class PayrollServiceImpl implements PayrollService {
         int workMonths = workEnd.getMonthValue() - workStart.getMonthValue() + 1;
 
         return totalSalary / workMonths;
-}
+    }
 
-    private int calcHealthAdjustment(Long empId, int year, int month, LocalDate joiningDate, Employee emp) {
-        int baseYear = month >= 4 ? year - 1 : year - 2;
-        // 보험금 부과 시작일
-        LocalDate insuranceStart = joiningDate.getDayOfMonth() == 1 ? joiningDate : joiningDate.plusMonths(1).withDayOfMonth(1);
+    // 건강보험 정산
+    private int calcHealthAdjustment(
+            Employee emp, int year, int month,
+            boolean isRetirement, int grossSalary, int healthInsurance){
 
-        LocalDate startYear = LocalDate.of(baseYear, 1, 1);
-        LocalDate endYear = LocalDate.of(baseYear, 12, 31);
-
-        if (insuranceStart.isBefore(startYear)) {
-            insuranceStart = startYear;
-        } else if (insuranceStart.isAfter(endYear)) {
-            return 0;
-        }
-
+        Long empId = emp.getId();
+        LocalDate joiningDate = emp.getJoiningDate();
         LocalDate retirementDate = emp.getRetirementDate();
 
-        LocalDate insuranceEnd = retirementDate != null && !retirementDate.isAfter(endYear)
-                ? retirementDate : endYear;
+        // 정산 대상 연월
+        int baseYear = isRetirement ? year : year - 1;
+        int baseMonth = isRetirement ? month : 12;
 
-        if (insuranceStart.isAfter(insuranceEnd)) {
+        LocalDate startYear = LocalDate.of(baseYear, 1, 1);
+        LocalDate endDate = LocalDate.of(baseYear, baseMonth, 1);
+        endDate = endDate.withDayOfMonth(endDate.lengthOfMonth());
+
+        // 근무 시작일
+        LocalDate workStart = joiningDate.isAfter(startYear)
+                ? joiningDate : startYear;
+
+        // 근무 종료일
+        LocalDate workEnd = retirementDate != null && retirementDate.isBefore(endDate)
+                ? retirementDate : endDate;
+
+        if(workStart.isAfter(workEnd)){
             return 0;
         }
 
-        int insuranceMonths = insuranceEnd.getMonthValue() - insuranceStart.getMonthValue() + 1;
+        // 근무 개월 수
+        int workMonths = workEnd.getMonthValue() - workStart.getMonthValue() + 1;
 
-        int previousSumHealthInsurance = payrollHistoryRepository.sumYearHealthInsurance(empId, baseYear)
-                .orElse(0);
+        // 급여 조회
+        int searchMonth = isRetirement ? baseMonth : baseMonth + 1;
 
-        if(previousSumHealthInsurance == 0){
+        List<PayrollHistory> payrolls = payrollHistoryRepository
+                .findPayrollForAdjustment(empId, baseYear, searchMonth);
+
+        // 보수총액
+        int totalSalary = payrolls.stream()
+                .mapToInt(PayrollHistory::getGrossSalary)
+                .sum();
+
+        // 기존 건강보험 공제금 합계
+        int previousSumHealthInsurance = payrolls.stream()
+                .mapToInt(PayrollHistory::getHealthInsurance)
+                .sum();
+
+        // 퇴직정산 시 당월 급여 및 건강보험료 포함
+        if(isRetirement){
+            totalSalary += grossSalary;
+            previousSumHealthInsurance += healthInsurance;
+        }
+
+        if(totalSalary == 0){
             return 0;
         }
 
-        int healthAdjustmentBase = calcHealthBase(emp, year, month, joiningDate);
+        // 정산 보수월액
+        int healthAdjustmentBase = totalSalary / workMonths;
 
-        BigDecimal previousRate = insuranceRateHistoryRepository
-                .findInsuranceRate(LocalDate.of(baseYear, 12, 15))
-                .orElseThrow(() -> new EntityNotFoundException("전년도 공제율이 없습니다"))
+        // 보험료 부과 시작일
+        LocalDate insuranceStart = joiningDate.getDayOfMonth() == 1
+                ? joiningDate
+                : joiningDate.plusMonths(1).withDayOfMonth(1);
+
+        if(insuranceStart.isBefore(startYear)){
+            insuranceStart = startYear;
+        }
+
+        if(insuranceStart.isAfter(workEnd)){
+            return 0;
+        }
+
+        // 보험료 부과 개월 수
+        int insuranceMonths =
+                workEnd.getMonthValue() - insuranceStart.getMonthValue() + 1;
+
+        // 건강보험 공제율
+        BigDecimal healthInsuranceRate = insuranceRateHistoryRepository
+                .findInsuranceRate(LocalDate.of(baseYear, baseMonth, 15))
+                .orElseThrow(() -> new EntityNotFoundException("정산 대상 공제율이 없습니다"))
                 .getHealthInsuranceRate();
 
+        // 재산정 건강보험료 합계
         int newSumHealthInsurance =
-                floorUnderTen(healthAdjustmentBase, previousRate) * insuranceMonths;
+                floorUnderTen(healthAdjustmentBase, healthInsuranceRate) * insuranceMonths;
 
         return newSumHealthInsurance - previousSumHealthInsurance;
     }

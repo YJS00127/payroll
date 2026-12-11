@@ -17,7 +17,6 @@ import payroll.leaveUsage.dto.LeaveUsageRequestDTO;
 import payroll.leaveUsage.dto.LeaveUsageResponseDTO;
 import payroll.leaveUsage.dto.LeaveUsageSearchDTO;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -39,7 +38,7 @@ public class LeaveUsageController {
     }
 
     @GetMapping("/excel")
-    public void downloadLeaveUsageExcel(HttpServletResponse response) throws IOException{
+    public void downloadLeaveUsageExcel(HttpServletResponse response){
         response.setHeader(
                 HttpHeaders.CONTENT_DISPOSITION,
                 ContentDisposition.attachment()
@@ -58,7 +57,7 @@ public class LeaveUsageController {
 
     @PostMapping("/excel")
     @Transactional
-    public ResponseEntity<ResultDTO> uploadLeaveUsageExcel(MultipartFile file) throws IOException{
+    public ResponseEntity<ResultDTO> uploadLeaveUsageExcel(MultipartFile file){
         return ResponseEntity.ok(leaveUsageService.uploadLeaveUsageExcel(file));
     }
 

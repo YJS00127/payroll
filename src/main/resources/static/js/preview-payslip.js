@@ -6,9 +6,6 @@ async function loadPayslipData(id){
 
     const payrollData = data.payroll;
 
-    console.log(data);
-    console.log(payrollData)
-
     document.getElementById("yearMonth").innerText =
         `${payrollData.year}년 ${payrollData.month}월 급여명세서`
 
@@ -47,8 +44,6 @@ async function loadPayslipData(id){
         {name: "deductionHour"},
         {name: "weeklyHolidayHour"}
     ])
-
-    console.log(workData)
 
     // payment-list (지급내역)
     const paymentData = [
@@ -96,9 +91,9 @@ async function loadPayslipData(id){
         createDeduction("고용보험", payrollData.employmentInsurance, "지급합계", data.employmentInsuranceRate),
         // 퇴직으로 인한 건강보험정산 발생 시 "퇴직정산" 출력
         createDeduction("건강보험정산", payrollData.healthInsuranceAdjustment,
-            payrollData.healthInsuranceAdjustment ? "건강보험정산" : data.isRetirement ? "퇴직정산" : ""),
+            data.retirement ? "퇴직정산" : payrollData.healthInsuranceAdjustment ? "건강보험정산" : ""),
         createDeduction("요양보험정산", payrollData.longTermCareAdjustment,
-            payrollData.longTermCareAdjustment ? "건강보험 정산" : data.isRetirement ? "퇴직정산" : "",
+            payrollData.longTermCareAdjustment ? "건강보험정산" : "",
             payrollData.longTermCareAdjustment ? data.longTermCareInsuranceRate : ""),
         createDeduction("퇴직정산소득세", payrollData.retirementIncomeTax),
         createDeduction("퇴직정산주민세", payrollData.retirementLocalIncomeTax, "퇴직정산소득세공제금", data.localIncomeTaxRate),
@@ -123,7 +118,8 @@ async function loadPayslipData(id){
 }
 
 function getNumByGender(birth, gender){
-    if(birth.Year < 2000){
+    const year = Number(birth.slice(0,4));
+    if(year < 2000){
         if(gender === "남"){
             return "1"
         } else{

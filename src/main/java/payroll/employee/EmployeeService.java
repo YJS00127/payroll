@@ -7,8 +7,6 @@ import org.springframework.web.multipart.MultipartFile;
 import payroll.common.dto.ResultDTO;
 import payroll.employee.dto.*;
 
-import java.io.IOException;
-import java.io.OutputStream;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -17,11 +15,11 @@ public interface EmployeeService {
 
     EmpResponseDTO findEmpById(Long id);
 
-    void downloadEmpExcel(HttpServletResponse response) throws IOException;
+    void downloadEmpExcel(HttpServletResponse response);
 
     ResultDTO saveEmp(EmpRequestDTO requestDTO);
 
-    ResultDTO uploadEmpExcel(MultipartFile file) throws IOException;
+    ResultDTO uploadEmpExcel(MultipartFile file);
 
     ResultDTO updateEmp(Long id, EmpUpdateRequestDTO requestDTO);
 

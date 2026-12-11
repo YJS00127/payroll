@@ -5,7 +5,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -18,7 +17,6 @@ import payroll.leave.dto.LeaveResponseDTO;
 import payroll.leave.dto.LeaveSearchDTO;
 import payroll.leave.dto.LeaveUpdateRequestDTO;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -41,7 +39,7 @@ public class LeaveController {
     }
 
     @GetMapping("/excel")
-    public void downloadLeaveRecordExcel(HttpServletResponse response) throws IOException{
+    public void downloadLeaveRecordExcel(HttpServletResponse response){
         response.setHeader(
                 HttpHeaders.CONTENT_DISPOSITION,
                 ContentDisposition.attachment()
@@ -59,7 +57,7 @@ public class LeaveController {
     }
 
     @PostMapping("/excel")
-    public ResponseEntity<ResultDTO> uploadLeaveRecordExcel(MultipartFile file) throws IOException{
+    public ResponseEntity<ResultDTO> uploadLeaveRecordExcel(MultipartFile file){
         return ResponseEntity.ok(leaveService.uploadLeaveRecordExcel(file));
     }
 

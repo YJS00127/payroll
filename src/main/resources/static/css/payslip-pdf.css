@@ -76,14 +76,6 @@ table tr > :last-child {
     width: 20%;
 }
 
-.work-info-list, .work-info th, .payment-head th, .deduction-head th {
-    text-align: center;
-}
-
-.work-info-list td {
-    width: 20%;
-}
-
 .basic-info tr:first-child th,
 .basic-info tr:first-child td,
 .work-info tr:first-child th {
@@ -94,6 +86,20 @@ table tr > :last-child {
 .basic-info tr:last-child td,
 .work-info tr:last-child td {
     border-bottom: 2px solid black;
+}
+
+
+.work-info-list, .work-info th, .payment-head th, .deduction-head th {
+    text-align: center;
+}
+
+.work-info-list td {
+    width: 20%;
+}
+
+.payment-info td.right-description {
+    text-align: left;
+    white-space: nowrap;
 }
 
 .payment-info tr:last-child td,

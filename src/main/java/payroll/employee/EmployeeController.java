@@ -14,7 +14,6 @@ import org.springframework.web.multipart.MultipartFile;
 import payroll.common.dto.ResultDTO;
 import payroll.employee.dto.*;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
@@ -39,7 +38,7 @@ public class EmployeeController {
     }
 
     @GetMapping("/excel")
-    public void downloadEmpExcel(HttpServletResponse response) throws IOException {
+    public void downloadEmpExcel(HttpServletResponse response){
         response.setHeader(
                 HttpHeaders.CONTENT_DISPOSITION,
                 ContentDisposition.attachment()
@@ -57,7 +56,7 @@ public class EmployeeController {
     }
 
     @PostMapping("/excel")
-    public ResponseEntity<ResultDTO> uploadEmpExcel(@RequestParam("file") MultipartFile file) throws IOException{
+    public ResponseEntity<ResultDTO> uploadEmpExcel(@RequestParam("file") MultipartFile file){
         return ResponseEntity.ok(employeeService.uploadEmpExcel(file));
     }
 

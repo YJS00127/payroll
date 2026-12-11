@@ -49,6 +49,44 @@ async function loadHourlyWageData(page=searchHourlyWageParams.get("page") ?? 0, 
     document.getElementById("selectAll").checked = false;
 }
 
+function uploadSalaryExcel(){
+    openModal({
+        title: "급여 변경 엑셀 업로드",
+        fields: [{
+            name: "file",
+            label: "엑셀파일",
+            type: "file",
+            accept: ".xlsx"
+        }],
+        onSubmit: async data => {
+            await uploadSalaryHistoryExcelData(data.file);
+            await loadSalaryData();
+        }
+    })
+}
+
+async function uploadSalaryHistoryExcelData(file){
+    if(!file){
+        throw new Error("선택된 파일이 없습니다")
+    }
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+
+    const response = await csrfFetch(`/api/salary/excel`, {
+        method: "POST",
+        body: formData
+    })
+    const result = await response.json();
+
+    if(!response.ok || result.result === "fail"){
+        throw new Error(result.message || "엑셀 등록 실패")
+    }
+
+    alert(result.message);
+}
+
 async function editHourlyWage(hourlyWage){
     const response = await fetch(`/api/emp/${hourlyWage.id}`);
     const hourlyWageData = await response.json();
@@ -56,8 +94,8 @@ async function editHourlyWage(hourlyWage){
     openModal({
         title: "급여 변경",
         fields: [
-            {name: "empInfo", label: "사원정보", disabled: true, newRow: true},
-            {name: "previousHourlyWage", label: "변경 전 시급", disabled: true},
+            {name: "empInfo", label: "사원정보", disabled: true},
+            {name: "previousHourlyWage", label: "변경 전 시급", disabled: true, newRow: true},
             {name: "newHourlyWage", label: "변경 후 시급", type: "number"},
             {name: "effectiveDate", label: "변경일", type: "date"},
             {name: "reason", label: "변경 사유"}

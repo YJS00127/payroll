@@ -2,11 +2,13 @@ package payroll.salaryHistory.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
+import lombok.Setter;
 import payroll.entity.SalaryHistory;
 
 import java.time.LocalDate;
 
 @Getter
+@Setter
 public class SalaryHistoryRequestDTO {
     private Long empId;
     private int previousHourlyWage;

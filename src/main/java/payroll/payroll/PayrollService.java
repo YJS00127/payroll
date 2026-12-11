@@ -10,7 +10,6 @@ import payroll.payroll.dto.PayrollResponseDTO;
 import payroll.payroll.dto.PayrollSearchDTO;
 import payroll.payroll.dto.PayslipPDFResponseDTO;
 
-import java.io.IOException;
 import java.util.List;
 
 public interface PayrollService {
@@ -22,9 +21,9 @@ public interface PayrollService {
 
     ResultDTO savePayroll(PayrollRequestDTO requestDTO);
 
-    void downloadPayrollExcel(HttpServletResponse response) throws IOException;
+    void downloadPayrollExcel(HttpServletResponse response);
 
-    ResultDTO uploadPayrollExcel(MultipartFile file) throws IOException;
+    ResultDTO uploadPayrollExcel(MultipartFile file);
 
     ResultDTO updatePayroll(PayrollRequestDTO requestDTO, Long id);
 

@@ -187,12 +187,13 @@
 #recalculationBtn {
     color: #6B7280;
     background-color: #fff;
+    border-color: #515865;
 }
 
 #recalculationBtn:hover {
     color: #fff;
     background-color: #6B7280;
-    border-color: #6B7280;
+    border-color: #515865;
     transition: color 0.15s, background-color 0.5s;
 }
 
@@ -200,12 +201,13 @@
 #confirmedPayrollBtn {
     color: #526B84;
     background-color: #fff;
+    border-color: #3C536B;
 }
 
 #confirmedPayrollBtn:hover {
     color: #fff;
     background-color: #526B84;
-    border-color: 	#526B84;
+    border-color: #3C536B;
     transition: color 0.15s, background-color 0.5s;
 }
 
@@ -213,12 +215,13 @@
 #cancelConfirmedBtn{
     color: #B47D42;
     background-color: #fff;
+    border-color: #966331;
 }
 
 #cancelConfirmedBtn:hover{
     color: #fff;
     background-color: #B47D42;
-    border-color: #B47D42;
+    border-color: #966331;
     transition: color 0.15s, background-color 0.5s;
 }
 
@@ -226,12 +229,13 @@
 #confirmedPaymentBtn{
     color: #47756D;
     background-color: #fff;
+    border-color: #345C55;
 }
 
 #confirmedPaymentBtn:hover{
     color: #fff;
     background-color: #47756D;
-    border-color: #47756D;
+    border-color: #345C55;
     transition: color 0.15s, background-color 0.5s;
 }
 
@@ -240,12 +244,13 @@
 #pdf{
     color: #C54B4B;
     background-color: #fff;
+    border-color: #A63838;
 }
 
 #pdf:hover{
     color: #fff;
     background-color: #C54B4B;
-    border-color: 	#C54B4B;
+    border-color: #A63838;
     transition: color 0.15s, background-color 0.5s;
 }
 

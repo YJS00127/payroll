@@ -28,7 +28,6 @@ import payroll.repository.AttendanceRecordRepository;
 import payroll.repository.EmployeeRepository;
 import payroll.workHistory.WorkService;
 
-import java.io.IOException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -72,7 +71,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
-    public void downloadAttendanceExcel(HttpServletResponse response) throws IOException {
+    public void downloadAttendanceExcel(HttpServletResponse response){
         List<String> headers = List.of(
                 "사원코드", "근로일", "출근 시간", "퇴근 시간", "근로 상태");
 
@@ -140,14 +139,14 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     @Transactional
-    public ResultDTO uploadAttendanceExcel(MultipartFile file) throws IOException{
+    public ResultDTO uploadAttendanceExcel(MultipartFile file){
         List<String> headers = List.of(
                 "사원코드", "근로일", "출근 시간", "퇴근 시간", "근로 상태");
 
         List<ExcelRow> rows = excelService.readExcel(file, headers);
 
         if(rows.isEmpty()){
-            throw new IllegalArgumentException("등록할 근태 정보가 없습니다");
+            throw new IllegalArgumentException("등록될 근태 정보가 없습니다");
         }
 
         for(ExcelRow row : rows){

@@ -8,7 +8,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,7 +16,6 @@ import payroll.payroll.dto.PayrollRequestDTO;
 import payroll.payroll.dto.PayrollResponseDTO;
 import payroll.payroll.dto.PayrollSearchDTO;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -39,7 +37,7 @@ public class PayrollController {
     }
 
     @GetMapping("/excel")
-    public void downloadPayrollExcel(HttpServletResponse response) throws IOException{
+    public void downloadPayrollExcel(HttpServletResponse response){
 
         response.setHeader(
                 HttpHeaders.CONTENT_DISPOSITION,
@@ -59,7 +57,7 @@ public class PayrollController {
     }
 
     @PostMapping("/excel")
-    public ResponseEntity<ResultDTO> uploadPayrollExcel(MultipartFile file) throws IOException {
+    public ResponseEntity<ResultDTO> uploadPayrollExcel(MultipartFile file){
         return ResponseEntity.ok(payrollService.uploadPayrollExcel(file));
     }
 

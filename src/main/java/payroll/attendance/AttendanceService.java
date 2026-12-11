@@ -9,7 +9,6 @@ import payroll.attendance.dto.AttendanceResponseDTO;
 import payroll.attendance.dto.AttendanceSearchDTO;
 import payroll.common.dto.ResultDTO;
 
-import java.io.IOException;
 import java.util.List;
 
 public interface AttendanceService {
@@ -19,11 +18,11 @@ public interface AttendanceService {
 
     AttendanceResponseDTO getAttendanceById(Long id);
 
-    void downloadAttendanceExcel(HttpServletResponse response) throws IOException;
+    void downloadAttendanceExcel(HttpServletResponse response);
 
     ResultDTO saveAttendance(AttendanceRequestDTO requestDTO);
 
-    ResultDTO uploadAttendanceExcel(MultipartFile file) throws IOException;
+    ResultDTO uploadAttendanceExcel(MultipartFile file);
 
     ResultDTO updateAttendance(Long id, AttendanceRequestDTO requestDTO);
 

@@ -115,12 +115,7 @@ async function delDept(id){
         method: "DELETE"
     })
 
-    console.log("id: ", id)
-    console.log("status: ", response.status)
-
     const result = await response.json();
-
-    console.log("result: ", result);
 
     if(!response.ok || result.result === "fail"){
         throw new Error(result.message || "부서 삭제 실패");

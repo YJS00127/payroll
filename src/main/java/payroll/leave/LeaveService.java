@@ -10,7 +10,6 @@ import payroll.leave.dto.LeaveResponseDTO;
 import payroll.leave.dto.LeaveSearchDTO;
 import payroll.leave.dto.LeaveUpdateRequestDTO;
 
-import java.io.IOException;
 import java.util.List;
 
 public interface LeaveService {
@@ -18,11 +17,11 @@ public interface LeaveService {
 
     LeaveResponseDTO findLeaveById(Long id);
 
-    void downloadLeaveRecordExcel(HttpServletResponse response) throws IOException;
+    void downloadLeaveRecordExcel(HttpServletResponse response);
 
     ResultDTO saveLeave(LeaveRequestDTO requestDTO);
 
-    ResultDTO uploadLeaveRecordExcel(MultipartFile file) throws IOException;
+    ResultDTO uploadLeaveRecordExcel(MultipartFile file);
 
     ResultDTO updateLeave(Long id, LeaveUpdateRequestDTO requestDTO);
 
