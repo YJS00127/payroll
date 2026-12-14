@@ -413,8 +413,7 @@ public class LeaveUsageServiceImpl implements LeaveUsageService{
 
         while(!month.isAfter(YearMonth.from(endDate))){
             if(LeavePeriod.isLeaveReset(emp, month.atDay(1))){
-                throw new IllegalArgumentException(
-                        "휴가 초기화 시점이 포함된 휴가는 나누어 신청해주세요");
+                throw new IllegalArgumentException("휴가 초기화 시점이 포함된 휴가는 나누어 신청해주세요");
             }
 
             month = month.plusMonths(1);
@@ -422,8 +421,7 @@ public class LeaveUsageServiceImpl implements LeaveUsageService{
 
         // 당월 휴가 현황 조회
         LeaveRecord leaveRecord = leaveRecordRepository
-                .findByEmpIdAndYearAndMonth(
-                        emp.getId(), startDate.getYear(), startDate.getMonthValue())
+                .findByEmpIdAndYearAndMonth(emp.getId(), startDate.getYear(), startDate.getMonthValue())
                 .orElse(null);
 
         if(leaveRecord != null){

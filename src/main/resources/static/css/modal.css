@@ -149,3 +149,23 @@ input[type="number"]::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
 }
+
+.modal-field:has(:required) > label::after {
+    content: " *";
+    color: red;
+}
+
+.modal-field .invalid {
+    border-color: #dc2626;
+}
+
+.modal-field .invalid:focus {
+    border-color: #dc2626;
+    outline: none;
+}
+
+.field-error {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 4px;
+}

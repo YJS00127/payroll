@@ -20,7 +20,7 @@ async function loadEmpData(page = searchParams.get("page") ?? 0, params = search
         {name: "rank"},
         {name: "joiningDate"},
         {name: "hourlyWage"},
-        ...(isRetire ? [{name: "retirementDate"}] : []),
+        {name: "retirementDate"},
         {
             type: "button",
             roles: ["SUPER_ADMIN", "ADMIN"],
@@ -38,6 +38,11 @@ async function loadEmpData(page = searchParams.get("page") ?? 0, params = search
             ]
         }
     ]);
+
+    // 퇴직일 컬럼 표시 여부
+    document.querySelectorAll(".employee-list tr").forEach(tr => {
+        tr.children[retirementHeader.cellIndex].hidden = !isRetire;
+    });
 
     // 전체 사원 수 출력
     document.getElementById("totalCount").textContent =
@@ -110,48 +115,47 @@ function addEmp() {
     openModal({
         title: "사원 등록",
         fields: [
-            {name: "name", label: "이름"},
-            {name: "code", label: "사원코드"},
+            {name: "name", label: "이름", required: true},
             {
-                name: "deptName",
-                label: "부서명",
+                name: "deptCode",
+                label: "부서정보",
                 type: "select",
-                options: deptOptions
+                options: deptOptions,
+                required: true
             },
             {
                 name: "rank",
                 label: "직급",
                 type: "select",
-                options: rankOptions
+                options: rankOptions,
+                required: true
             },
-            {name: "joiningDate", label: "입사일", type: "date"},
-            {name: "birth", label: "생년월일", type: "date"},
+            {name: "joiningDate", label: "입사일", type: "date", newRow: true, required: true},
+            {name: "birth", label: "생년월일", type: "date", required: true},
             {
                 name: "gender",
                 label: "성별",
                 type: "select",
-                options: genderOptions
+                options: genderOptions,
+                required: true
             },
             {
                 name: "hourlyWage",
                 label: "시급",
                 type: "number",
-                min: 9000,
-                max: 50000
+                required: true
             },
             {
                 name: "initialMonthlyIncome",
                 label: "월평균 급여",
                 type: "number",
-                min: 500000,
-                max: 5000000
+                required: true
             },
             {
                 name: "contractDailyWorkMinutes",
                 label: "소정근로시간",
                 type: "number",
-                min: 1,
-                max: 10
+                required: true
             }
         ],
         onSubmit: async data => {
@@ -160,6 +164,7 @@ function addEmp() {
         }
     });
 }
+
 // 사원 등록
 async function saveEmp(data){
     const response = await csrfFetch("/api/emp", {
@@ -170,7 +175,10 @@ async function saveEmp(data){
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.maessage || "사원 등록 실패");
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);
@@ -184,47 +192,49 @@ async function editEmp(emp) {
     openModal( {
         title: "사원 수정",
         fields: [
-            {name: "name", label: "이름"},
-            {name: "code", label: "사원코드"},
+            {name: "name", label: "이름", required: true},
+            {name: "code", label: "사원코드", required: true},
             {
                 name: "deptName",
                 label: "부서명",
                 type: "select",
-                options: deptOptions
+                options: deptOptions,
+                required: true
             },
             {
                 name: "rank",
                 label: "직급",
                 type: "select",
-                options: rankOptions
+                options: rankOptions,
+                required: true
             },
-            {name: "joiningDate", label: "입사일", type: "date"},
-            {name: "birth", label: "생년월일", type: "date"},
+            {name: "joiningDate", label: "입사일", type: "date", required: true},
+            {name: "birth", label: "생년월일", type: "date", required: true},
             {
                 name: "gender",
                 label: "성별",
                 type: "select",
-                options: genderOptions
+                options: genderOptions,
+                required: true
             },
             {
                 name: "contractDailyWorkHour",
                 label: "소정근로시간",
                 type: "number",
-                min: 1,
-                max: 10
+                required: true
             },
             {
                 name: "initialMonthlyIncome",
                 label: "월평균 급여",
                 type: "number",
-                min: 500000,
-                max: 5000000
+                required: true
             },
             {
                 name: "hourlyWage",
                 label: "시급",
                 type: "number",
-                disabled: true
+                disabled: true,
+                required: true
             },
         ],
         values: {
@@ -248,8 +258,12 @@ async function updateEmp(id, data){
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message || "사원 수정 실패");
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
+
     alert(result.message);
 }
 
@@ -333,8 +347,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const deptData = await response.json();
 
     deptOptions = deptData.map(dept => ({
-        value: dept.name,
-        label: dept.name
+        value: dept.code,
+        label: `${dept.name} (${dept.code})`
     }));
 
     // 전체 선택 시 모든 행 선택, 해제
@@ -380,4 +394,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     ], params => {
         loadEmpData(0, params)
     })
+
+    await loadEmpData();
 })

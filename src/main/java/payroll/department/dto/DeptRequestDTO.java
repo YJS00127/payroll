@@ -16,17 +16,13 @@ public class DeptRequestDTO {
     @Size(max = 20, message="부서명을 다시 입력해주세요")
     private String name;
 
-    @NotBlank(message="부서코드를 입력해주세요")
-    @Size(max = 20, message="부서코드를 다시 입력해주세요")
-    private String code;
-
     @NotNull(message="부서생성일을 입력해주세요")
     private LocalDate createdDeptDate;
 
-    public Department toEntity(){
+    public Department toEntity(String code){
         return Department.builder()
                 .name(this.name)
-                .code(this.code)
+                .code(code)
                 .createdDeptDate(this.createdDeptDate)
                 .build();
     }

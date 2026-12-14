@@ -30,8 +30,7 @@ public class LeavePeriod {
     // 휴가 초기화 여부 확인
     public static boolean isLeaveReset(Employee emp, LocalDate date){
         YearMonth requestMonth = YearMonth.from(date);
-        YearMonth oneYearMonth = YearMonth.from(
-                emp.getJoiningDate().plusYears(1));
+        YearMonth oneYearMonth = YearMonth.from(emp.getJoiningDate().plusYears(1));
 
         boolean isFirstYear = requestMonth.equals(oneYearMonth);
 

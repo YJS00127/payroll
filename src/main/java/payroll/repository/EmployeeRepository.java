@@ -12,12 +12,8 @@ import java.util.Optional;
 public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSpecificationExecutor<Employee> {
     Optional<Employee> findByCode(@Param("code") String code);
 
-    @Query("SELECT e.id FROM Employee e WHERE e.code = :code AND e.deleteYn = 'N'")
-    Optional<Long> findIdByCodeAndDeleteYn(@Param("code") String code);
-
     @Query("SELECT e FROM Employee e WHERE e.id = :id AND e.deleteYn = 'N'")
     Optional<Employee> findByIdAndDeleteYn(@Param("id") Long id);
-
 
     @Query("SELECT e.code FROM Employee e WHERE e.id = :id")
     Optional<String> findCodeById(@Param("id") Long id);
@@ -42,5 +38,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
 
     @Query("SELECT e.hourlyWage FROM Employee e WHERE e.id = :id")
     Optional<Integer> findHourlyWageById(@Param("id") Long id);
+
+    @Query("SELECT Max(e.code) FROM Employee e WHERE e.code LIKE CONCAT(:yearMonth, '%')")
+    Optional<String> findMaxCode(@Param("yearMonth")String yearMonth);
 }
 

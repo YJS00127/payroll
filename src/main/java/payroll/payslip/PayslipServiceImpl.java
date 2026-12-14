@@ -130,6 +130,20 @@ public class PayslipServiceImpl implements PayslipService{
                 predicates.add(cb.equal(root.get("month"), searchDTO.getMonth()));
             }
 
+            if(StringUtils.hasText(searchDTO.getStatus())){
+                String confirmed = searchDTO.getStatus();
+                if(confirmed.equals("미확정")){
+                    predicates.add(cb.isNull(root.get("confirmedAt")));
+                    predicates.add(cb.isNull(root.get("paymentDate")));
+                } else if(confirmed.equals("급여 확정")){
+                    predicates.add(cb.isNotNull(root.get("confirmedAt")));
+                    predicates.add(cb.isNull(root.get("paymentDate")));
+                } else if(confirmed.equals("지급 확정")){
+                    predicates.add(cb.isNotNull(root.get("confirmedAt")));
+                    predicates.add(cb.isNotNull(root.get("paymentDate")));
+                }
+            }
+
             query.orderBy(
                     cb.desc(root.get("year")),
                     cb.desc(root.get("month")),

@@ -49,6 +49,7 @@ function openModal({title, fields= [], values = {}, buttons = [], showSave= true
         input.id = `modal-${field.name}`;
         input.disabled = field.disabled ?? false;
         input.readOnly = field.readOnly ?? false;
+        input.required = field.required ?? false;
         if(field.min !== undefined) input.min = field.min;
         if(field.max !== undefined) input.max = field.max;
         if (field.step !== undefined) input.step = field.step;
@@ -58,6 +59,7 @@ function openModal({title, fields= [], values = {}, buttons = [], showSave= true
             input.checked = values[field.name] ?? field.value ?? false;
         }
 
+        input.addEventListener("input", () => clearFieldError(input));
         label.htmlFor = input.id;
 
         div.appendChild(label);
@@ -81,6 +83,54 @@ function openModal({title, fields= [], values = {}, buttons = [], showSave= true
     modal.hidden = false;
 }
 
+// 필드별 오류 표시
+function showFieldErrors(errors){
+    const unmatchedErrors = [];
+
+    Object.entries(errors).forEach(([name, message]) => {
+        const input = document.getElementById(`modal-${name}`);
+
+        if(!input){
+            unmatchedErrors.push(message);
+            return;
+        }
+
+        clearFieldError(input);
+
+        input.classList.add("invalid");
+
+        const errorMessage = document.createElement("div");
+        errorMessage.className = "field-error";
+        errorMessage.textContent = message;
+
+        input.closest(".modal-field").appendChild(errorMessage);
+    });
+
+    if(unmatchedErrors.length > 0){
+        alert(unmatchedErrors.join("\n"));
+    }
+}
+
+// 개별 필드 오류 제거
+function clearFieldError(input){
+    input.classList.remove("invalid");
+
+    input.closest(".modal-field")
+        ?.querySelector(".field-error")
+        ?.remove();
+}
+
+// 전체 필드 오류 제거
+function clearFieldErrors(){
+    const container = document.getElementById("modalFields");
+
+    container.querySelectorAll(".invalid").forEach(input => {
+        clearFieldError(input);
+    });
+}
+
+
+
 function closeModal() {
     document.getElementById("modal").hidden = true;
     modalSubmitHandler = null;
@@ -91,12 +141,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const modal = document.getElementById("modal");
 
     if (!form || !modal) return;
+    form.noValidate = true;
 
     document.getElementById("modalCancel")
         .addEventListener("click", closeModal);
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
+        clearFieldErrors();
 
         const data = Object.fromEntries(new FormData(form));
 
@@ -111,7 +163,11 @@ document.addEventListener("DOMContentLoaded", () => {
             await modalSubmitHandler(data);
             closeModal();
         } catch (error) {
-            alert(error.message);
+            if(error.errors && Object.keys(error.errors).length > 0){
+                showFieldErrors(error.errors);
+            } else{
+                alert(error.message);
+            }
         } finally {
             saveBtn.disabled = false;
         }

@@ -226,7 +226,17 @@ document.addEventListener("DOMContentLoaded", async () => {
             options: empRankOptions
         },
         {name: "year", placeholder: "연도"},
-        {name: "month", placeholder: "월"}
+        {name: "month", placeholder: "월"},
+        {
+            name: "status",
+            type: "select",
+            placeholder: "확정 전체",
+            options: [
+                {value: "미확정", label: "미확정"},
+                {value: "급여 확정", label: "급여 확정"},
+                {value: "지급 확정", label: "지급 확정"}
+            ]
+        }
     ], params => {
         loadPayslipData(0, params)
     })

@@ -11,8 +11,8 @@ import java.time.LocalDateTime;
 @Getter
 @NoArgsConstructor
 public class EmpUpdateRequestDTO {
-    @NotBlank(message = "부서명을 입력해주세요")
-    private String deptName;
+    @NotBlank(message = "부서코드를 입력해주세요")
+    private String deptCode;
     @NotBlank(message = "사원명을 입력해주세요")
     private String name;
     @NotBlank(message = "사원 코드를 입력해주세요")

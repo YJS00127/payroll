@@ -43,42 +43,32 @@ public class SecurityConfig {
                 // ---------------페이지 접근 권한--------------- //
 
                 // 급여 명세서 페이지 권한 (모든 사용자 허가)
-                .requestMatchers(
-                        "/payslip"
-                ).authenticated()
+                .requestMatchers("/payslip")
+                .authenticated()
 
                 // 사용자 관리 (SUPER_ADMIN 전용)
-                .requestMatchers(
-                        "/user"
-                ).hasRole("SUPER_ADMIN")
+                .requestMatchers("/user").
+                hasRole("SUPER_ADMIN")
 
                 // 부서 관리 페이지 권한
-                .requestMatchers(
-                        "/dept"
-                ).hasAnyRole("SUPER_ADMIN", "ADMIN")
+                .requestMatchers("/dept").
+                hasAnyRole("SUPER_ADMIN", "ADMIN")
 
                 // 급여 관리 페이지 권한
-                .requestMatchers(
-                        "/salary",
-                        "/insurance",
-                        "/payroll"
-                ).hasAnyRole("SUPER_ADMIN", "ADMIN", "PAYROLL_MANAGER")
+                .requestMatchers("/salary", "/insurance", "/payroll")
+                .hasAnyRole("SUPER_ADMIN", "ADMIN", "PAYROLL_MANAGER")
 
                 // 근무 관리 페이지 권한
-                .requestMatchers(
-                        "/attendance"
-                ).hasAnyRole("SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER")
+                .requestMatchers("/work")
+                .hasAnyRole("SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER")
 
                 // 휴가 관리 페이지 권한
-                .requestMatchers(
-                        "/leave"
-                ).hasAnyRole("SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER", "PAYROLL_MANAGER")
+                .requestMatchers("/leave")
+                .hasAnyRole("SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER", "PAYROLL_MANAGER")
 
                 // 사원 관리 페이지 권한
-                .requestMatchers(
-                        "/emp",
-                        "/work"
-                ).hasAnyRole("SUPER_ADMIN", "ADMIN", "PAYROLL_MANAGER", "ATTENDANCE_MANAGER")
+                .requestMatchers("/emp", "/work").
+                hasAnyRole("SUPER_ADMIN", "ADMIN", "PAYROLL_MANAGER", "ATTENDANCE_MANAGER")
 
 
                 // ----------------API 접근 권한---------------- //

@@ -40,7 +40,6 @@ function addDept() {
         title: "부서 등록",
         fields: [
             {name: "name", label: "부서명", required: true},
-            {name: "code", label: "부서코드", required: true},
             {
                 name: "createdDeptDate",
                 label: "부서 생성일",
@@ -63,8 +62,11 @@ async function saveDept(data){
     });
     const result = await response.json();
 
-    if(!response.ok || result.result === "fail") {
-        throw new Error(result.message || "부서 등록 실패");
+    if(!response.ok || result.result === "fail"){
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);
@@ -77,7 +79,6 @@ async function editDept(dept){
         title: "부서 수정",
         fields: [
             {name: "name", label: "부서명", required: true},
-            {name: "code", label: "부서코드", required: true},
             {
                 name: "createdDeptDate",
                 label: "부서생성일",
@@ -101,9 +102,13 @@ async function updateDept(id, data){
     });
     const result = await res.json();
 
-    if(!res.ok || result.result === "fail"){
-        throw new Error(result.message || "부서 수정 실패");
+    if(!response.ok || result.result === "fail"){
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
+
     alert(result.message);
 }
 
@@ -152,7 +157,7 @@ async function delSelectedDept(){
     await loadDeptData();
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("selectAll").addEventListener("change", function () {
         const checkboxes = document.querySelectorAll(".dept-checkbox");
 
@@ -175,5 +180,5 @@ document.addEventListener("DOMContentLoaded", () => {
         loadDeptData(params);
     })
 
-    loadDeptData();
+    await loadDeptData();
 });

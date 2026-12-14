@@ -111,7 +111,6 @@ public class PayrollServiceImpl implements PayrollService {
     }
 
     @Override
-    @Transactional
     public void downloadPayrollExcel(HttpServletResponse response){
         List<String> headers = List.of(
                 "사원코드", "연도", "월", "전월소급분", "미지급수당", "미지급수당 사유",
@@ -132,8 +131,7 @@ public class PayrollServiceImpl implements PayrollService {
 
         LocalDate retirementDate = emp.getRetirementDate();
 
-        LocalDate requestDate = LocalDate.of(
-                requestDTO.getYear(), requestDTO.getMonth(), 1);
+        LocalDate requestDate = LocalDate.of(requestDTO.getYear(), requestDTO.getMonth(), 1);
 
         if (retirementDate != null && requestDate.isAfter(retirementDate)) {
             throw new IllegalArgumentException("퇴사 이후의 급여는 생성할 수 없습니다");
@@ -268,10 +266,8 @@ public class PayrollServiceImpl implements PayrollService {
             throw new IllegalArgumentException("존재하지 않거나 삭제된 급여 정보가 포함되어 있습니다");
         }
 
-
-//        for(Long id:ids){
         for(PayrollHistory payroll : payrolls){
-            if(payroll.getConfirmedAt() != null || payroll.getPaymentDate() != null){
+            if(payroll.getConfirmedAt() != null){
                 throw new IllegalArgumentException("확정된 급여는 재집계 할 수 없습니다");
             }
 
@@ -304,7 +300,6 @@ public class PayrollServiceImpl implements PayrollService {
         }
 
         List<PayslipPDFResponseDTO> payslips = ids.stream()
-                .distinct()
                 .map(id -> {
                     PayslipPDFResponseDTO payslip = findPayslipDataById(id);
                     if (payslip.getPayroll().getPaymentDate() == null) {
@@ -435,8 +430,8 @@ public class PayrollServiceImpl implements PayrollService {
             }
         }
 
-        List<LeaveDate> leaveDates = leaveUsageRepository.findLeave(empId, start, end).stream()
-                .filter(leave -> leave.getDeleteYn().equals("N"))
+        List<LeaveDate> leaveDates = leaveUsageRepository.findLeave(empId, start, end)
+                .stream()
                 .flatMap(leave -> leave.getStartDate()
                         .datesUntil(leave.getEndDate().plusDays(1))
                         .map(date -> new LeaveDate(date, leave.getLeaveType())))
@@ -458,7 +453,6 @@ public class PayrollServiceImpl implements PayrollService {
 
         // 기본급
         int basicSalary = ((totalWorkMinutes + leaveMinutes + holidayMinutes) * hourlyWage) / 60;
-
         // 주차수당
         int weeklyHolidayPay = (weeklyHolidayDays * hourlyWage * contractDailyMinutes) / 60;
         // 전월소급분
@@ -467,25 +461,36 @@ public class PayrollServiceImpl implements PayrollService {
         // 월차수당
         int monthlyLeavePay = 0;
 
-        LocalDate previousDate = start.minusMonths(1);
+        LocalDate previousMonthDate = start.minusMonths(1);
         LocalDate retirementDate = emp.getRetirementDate();
 
-        // 입사 1주년 또는 신년 휴가 정산
-        if(LeavePeriod.isLeaveReset(emp, start)){
-            YearMonth resetMonth = LeavePeriod.getLeaveResetMonth(emp, previousDate);
+        YearMonth requestMonth = YearMonth.from(start);
+        YearMonth oneYearMonth = YearMonth.from(emp.getJoiningDate().plusYears(1));
+
+        boolean isFirstYear = requestMonth.equals(oneYearMonth);
+
+        boolean isYearEnd = month == 12
+                && !requestMonth.isBefore(oneYearMonth);
+
+        boolean isRetirementMonth = isRetirement(retirementDate, year, month);
+
+        // 입사 1주년 휴가 정산
+        if (isFirstYear) {
+            YearMonth resetMonth = LeavePeriod.getLeaveResetMonth(emp, previousMonthDate);
 
             double remainingLeave = leaveRecordRepository.findRecentLeaveRecord(
                             empId,
                             resetMonth.getYear(), resetMonth.getMonthValue(),
-                            previousDate.getYear(), previousDate.getMonthValue())
+                            previousMonthDate.getYear(), previousMonthDate.getMonthValue())
                     .map(LeaveRecord::getRemainingLeave)
-                    .orElseThrow(() -> new EntityNotFoundException("정기정산 대상 휴가 정보가 없습니다"));
+                    .orElseThrow(() -> new EntityNotFoundException(
+                            "입사 1주년 정산 대상 휴가 정보가 없습니다"));
 
             monthlyLeavePay += (int)(remainingLeave * hourlyWage * contractDailyMinutes / 60);
         }
 
-        // 퇴직 당월 휴가 정산
-        if(isRetirement(retirementDate, year, month)){
+        // 신년 휴가 정산 또는 퇴직 당월 휴가 정산
+        if (isYearEnd || isRetirementMonth) {
             YearMonth resetMonth = LeavePeriod.getLeaveResetMonth(emp, start);
 
             double remainingLeave = leaveRecordRepository.findRecentLeaveRecord(
@@ -493,7 +498,8 @@ public class PayrollServiceImpl implements PayrollService {
                             resetMonth.getYear(), resetMonth.getMonthValue(),
                             year, month)
                     .map(LeaveRecord::getRemainingLeave)
-                    .orElseThrow(() -> new EntityNotFoundException("퇴직정산 대상 휴가 정보가 없습니다"));
+                    .orElseThrow(() -> new EntityNotFoundException(
+                            "정산 대상 휴가 정보가 없습니다"));
 
             monthlyLeavePay += (int)(remainingLeave * hourlyWage * contractDailyMinutes / 60);
         }
@@ -589,7 +595,7 @@ public class PayrollServiceImpl implements PayrollService {
 
         // 정기 건강보험 정산
         if(month == 4){
-            healthAdjustment += calcHealthAdjustment(
+            healthAdjustment = calcHealthAdjustment(
                     emp, year, month, false, 0, 0);
         }
 
@@ -654,11 +660,11 @@ public class PayrollServiceImpl implements PayrollService {
             return 0;
         }
 
-        // 기준소득월액(국민연금) : 소득총액 / 종사기간 일수 x 30
+        // 기준소득월액(국민연금) : 소득총액 / 재직일수 x 30
         return (int) (totalBase * 30L / employmentDays(pensionYear, emp) / 1000 * 1000);
     }
 
-    // 근무일수
+    // 재직일수
     private int employmentDays(int pensionYear, Employee emp) {
         LocalDate startDate = LocalDate.of(pensionYear, 1, 1);
         LocalDate endDate = LocalDate.of(pensionYear, 12, 31);
@@ -706,7 +712,7 @@ public class PayrollServiceImpl implements PayrollService {
         return totalSalary / workMonths;
     }
 
-    // 건강보험 정산
+    // 건강보험 정산 (퇴직정산 포함)
     private int calcHealthAdjustment(
             Employee emp, int year, int month,
             boolean isRetirement, int grossSalary, int healthInsurance){
@@ -727,10 +733,12 @@ public class PayrollServiceImpl implements PayrollService {
         LocalDate workStart = joiningDate.isAfter(startYear)
                 ? joiningDate : startYear;
 
-        // 근무 종료일
+        // 마지막 근무일
         LocalDate workEnd = retirementDate != null && retirementDate.isBefore(endDate)
                 ? retirementDate : endDate;
 
+
+        // 4월 전에 입사 시 해당연도 4월엔 건강보험정산 발생 X
         if(workStart.isAfter(workEnd)){
             return 0;
         }
@@ -739,7 +747,7 @@ public class PayrollServiceImpl implements PayrollService {
         int workMonths = workEnd.getMonthValue() - workStart.getMonthValue() + 1;
 
         // 급여 조회
-        int searchMonth = isRetirement ? baseMonth : baseMonth + 1;
+        int searchMonth = isRetirement ? baseMonth-1 : baseMonth;
 
         List<PayrollHistory> payrolls = payrollHistoryRepository
                 .findPayrollForAdjustment(empId, baseYear, searchMonth);
@@ -760,10 +768,6 @@ public class PayrollServiceImpl implements PayrollService {
             previousSumHealthInsurance += healthInsurance;
         }
 
-        if(totalSalary == 0){
-            return 0;
-        }
-
         // 정산 보수월액
         int healthAdjustmentBase = totalSalary / workMonths;
 
@@ -781,12 +785,14 @@ public class PayrollServiceImpl implements PayrollService {
         }
 
         // 보험료 부과 개월 수
-        int insuranceMonths =
-                workEnd.getMonthValue() - insuranceStart.getMonthValue() + 1;
+        int insuranceMonths = workEnd.getMonthValue() - insuranceStart.getMonthValue() + 1;
+
+        LocalDate insuranceRateDate = LocalDate.of(baseYear, baseMonth, 1);
+        insuranceRateDate = insuranceRateDate.withDayOfMonth(insuranceRateDate.lengthOfMonth());
 
         // 건강보험 공제율
         BigDecimal healthInsuranceRate = insuranceRateHistoryRepository
-                .findInsuranceRate(LocalDate.of(baseYear, baseMonth, 15))
+                .findInsuranceRate(insuranceRateDate)
                 .orElseThrow(() -> new EntityNotFoundException("정산 대상 공제율이 없습니다"))
                 .getHealthInsuranceRate();
 

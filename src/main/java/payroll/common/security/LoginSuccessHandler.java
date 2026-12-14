@@ -50,7 +50,7 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
 
         String uri = switch (role){
             case "ROLE_SUPER_ADMIN", "ROLE_ADMIN" -> "/emp";
-            case "ROLE_ATTENDANCE_MANAGER" -> "/attendance";
+            case "ROLE_ATTENDANCE_MANAGER" -> "/work";
             case "ROLE_PAYROLL_MANAGER" -> "/payroll";
             case "ROLE_USER" -> "/payslip";
             default -> "/";

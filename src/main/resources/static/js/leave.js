@@ -84,7 +84,7 @@ async function addLeaveUsage(){
     openModal({
         title: "휴가 이력 등록",
         fields: [
-            {name: "empCode", label: "사원코드"},
+            {name: "empCode", label: "사원코드", required: true},
             {
                 name: "leaveType",
                 label: "휴가 종류",
@@ -95,8 +95,8 @@ async function addLeaveUsage(){
                     {value: "반반차", label: "반반차"}
                 ]
             },
-            {name: "startDate", label: "휴가 시작일", type: "date"},
-            {name: "endDate", label: "휴가 종료일", type: "date"}
+            {name: "startDate", label: "휴가 시작일", type: "date", required: true},
+            {name: "endDate", label: "휴가 종료일", type: "date", required: true}
         ],
         onSubmit: async data => {
             if(data.leaveType !== "휴가") {
@@ -130,9 +130,14 @@ async function saveLeaveUsage(data){
         body: JSON.stringify(data)
     })
     const result = await response.json();
+
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message || "휴가 등록 실패");
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
+
     alert(result.message);
 }
 
@@ -152,10 +157,11 @@ async function editLeaveUsage(leaveUsage){
                     {label: "휴가", value: "휴가"},
                     {label: "반차", value: "반차"},
                     {label: "반반차", value: "반반차"}
-                ]
+                ],
+                required: true
             },
-            {name: "startDate", label: "휴가 시작일", type: "date"},
-            {name: "endDate", label: "휴가 종료일", type: "date"}
+            {name: "startDate", label: "휴가 시작일", type: "date", required: true},
+            {name: "endDate", label: "휴가 종료일", type: "date", required: true}
         ], values: {
             ...leaveUsageData,
             empInfo: `${leaveUsageData.empName} (${leaveUsageData.empCode})`
@@ -193,7 +199,10 @@ async function updateLeaveUsage(id, data){
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message || "휴가 수정 실패")
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);
@@ -313,6 +322,7 @@ async function uploadLeaveRecordExcelData(file){
         method: "POST",
         body: formData
     })
+
     const result = await response.json();
 
     if(!response.ok){
@@ -326,10 +336,10 @@ async function addLeaveRecord(){
     openModal({
         title: "휴가 정보 등록",
         fields: [
-            {name: "empCode", label: "사원코드"},
-            {name: "accruedLeave", label: "발생 휴가 수", type: "number"},
-            {name: "year", label: "연도", type: "number"},
-            {name: "month", label: "월", type: "number"}
+            {name: "empCode", label: "사원코드", required: true},
+            {name: "accruedLeave", label: "발생 휴가 수", type: "number", required: true},
+            {name: "year", label: "연도", type: "number", required: true},
+            {name: "month", label: "월", type: "number", required: true}
         ],
         onSubmit: async data => {
             await saveLeaveRecord(data)
@@ -347,7 +357,10 @@ async function saveLeaveRecord(data){
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message || "휴가 정보 등록 실패");
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);
@@ -361,11 +374,11 @@ async function editLeaveRecord(leaveRecord){
         title: "휴가 정보 수정",
         fields: [
             {name: "empInfo", label: "사원 정보", disabled: true},
-            {name: "totalLeave", label: "총 휴가", type: "number", step: 0.25},
-            {name: "accruedLeave", label: "발생 휴가", type: "number", step: 0.25},
-            {name: "usedLeave", label: "사용 휴가", type: "number", step: 0.25},
-            {name: "year", label: "연도", type: "number"},
-            {name: "month", label: "월", type: "number"}
+            {name: "totalLeave", label: "총 휴가", type: "number", required: true, step: 0.25},
+            {name: "accruedLeave", label: "발생 휴가", type: "number", required: true, step: 0.25},
+            {name: "usedLeave", label: "사용 휴가", type: "number", required: true, step: 0.25},
+            {name: "year", label: "연도", type: "number", required: true},
+            {name: "month", label: "월", type: "number", required: true}
         ], values: {
             ...recordData,
             empInfo: `${recordData.empName} (${recordData.empCode})`
@@ -388,7 +401,10 @@ async function updateLeaveRecord(id, data){
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message || "휴가 정보 수정 실패");
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);
@@ -467,10 +483,12 @@ document.addEventListener("DOMContentLoaded", () => {
         {name: "startDate", type: "date", label: "시작일"},
         {name: "endDate", type: "date", label: "~  종료일"}
     ], params => loadLeaveUsageData(0, params), "leaveUsageSearchBox")
+    loadLeaveUsageData();
 
     createSearchBox([
         {name: "keyword", placeholder: "사원명 또는 사원코드로 검색"},
         {name: "year", placeholder: "연도"},
         {name: "month", placeholder: "월"}
     ], params => loadLeaveRecordData(0, params), "leaveRecordSearchBox")
+    loadLeaveRecordData();
 })

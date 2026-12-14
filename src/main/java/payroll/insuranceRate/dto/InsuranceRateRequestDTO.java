@@ -40,11 +40,11 @@ public class InsuranceRateRequestDTO {
     @NotNull(message = "공제율 변경 적용일을 입력해주세요")
     @Max(value = 3000, message = "기준연도를 다시 입력해주세요")
     @Min(value = 1000, message = "기준연도를 다시 입력해주세요")
-    private int year;
+    private Integer year;
     @NotNull(message = "공제율 변경 적용일을 입력해주세요")
     @Max(value = 12, message = "기준월을 다시 입력해주세요")
     @Min(value = 1, message = "기준월을 다시 입력해주세요")
-    private int month;
+    private Integer month;
 
     public InsuranceRateHistory toEntity(){
         return InsuranceRateHistory.builder()

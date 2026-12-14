@@ -17,8 +17,8 @@ public interface DepartmentRepository extends JpaRepository<Department, Long>, J
     @Query("SELECT d.id FROM Department d WHERE d.name = :name")
     Optional<Long> findIdByName(@Param("name")String name);
 
-    @Query("SELECT d.id FROM Department d WHERE d.name = :name AND d.deleteYn = 'N'")
-    Optional<Long> findIdByNameAndDeleteYn(@Param("name")String name);
+    @Query("SELECT d.id FROM Department d WHERE d.code = :code AND d.deleteYn = 'N'")
+    Optional<Long> findIdByCodeAndDeleteYn(@Param("code")String code);
 
     @Query("SELECT d.id FROM Department d WHERE d.code LIKE :keyword OR d.name LIKE :keyword")
     List<Long> findIdsByCodeOrName(@Param("keyword") String keyword);

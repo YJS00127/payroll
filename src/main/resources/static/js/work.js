@@ -345,6 +345,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         {name: "month", placeholder: "월"}
     ], params =>
         loadAttendanceData(0, params), "attendanceRecordSearchBox");
+    await loadAttendanceData();
 
     createSearchBox([
         {name: "keyword", placeholder: "사원명 또는 사원코드 검색"},
@@ -352,4 +353,5 @@ document.addEventListener("DOMContentLoaded", async () => {
         {name: "month", placeholder: "월"}
     ], params =>
         loadWorkData(0, params), "workHistorySearchBox");
+    await loadWorkData();
 })

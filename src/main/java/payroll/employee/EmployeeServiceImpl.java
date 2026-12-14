@@ -23,6 +23,7 @@ import payroll.entity.*;
 import payroll.repository.*;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Slf4j
@@ -60,7 +61,7 @@ public class EmployeeServiceImpl implements EmployeeService{
     @Transactional
     public void downloadEmpExcel(HttpServletResponse response){
         List<String> headers = List.of(
-                "이름", "사원코드", "부서명", "직급", "입사일", "생년월일",
+                "이름", "부서명", "직급", "입사일", "생년월일",
                 "성별", "시급", "월평균 급여", "소정근로시간");
 
         excelService.downloadExcel("사원등록", headers, response);
@@ -69,9 +70,9 @@ public class EmployeeServiceImpl implements EmployeeService{
     @Override
     @Transactional
     public ResultDTO saveEmp(EmpRequestDTO requestDTO) {
-        Long deptId = departmentRepository.findIdByNameAndDeleteYn(requestDTO.getDeptName())
+        Long deptId = departmentRepository.findIdByCodeAndDeleteYn(requestDTO.getDeptCode())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 부서입니다"));
-        Employee emp = requestDTO.toEntity(deptId);
+        Employee emp = requestDTO.toEntity(deptId, generateEmpCode(requestDTO.getJoiningDate()));
 
         if(employeeRepository.existsByCode(emp.getCode())){
             throw new EntityExistsException("해당 코드의 사원이 이미 존재합니다");
@@ -86,7 +87,7 @@ public class EmployeeServiceImpl implements EmployeeService{
     @Transactional
     public ResultDTO uploadEmpExcel(MultipartFile file){
         List<String> headers = List.of(
-                "이름", "사원코드", "부서명", "직급", "입사일", "생년월일",
+                "이름", "부서코드", "직급", "입사일", "생년월일",
                 "성별", "시급", "월평균 급여", "소정근로시간");
 
         List<ExcelRow> rows = excelService.readExcel(file, headers);
@@ -104,15 +105,14 @@ public class EmployeeServiceImpl implements EmployeeService{
                 EmpRequestDTO dto = new EmpRequestDTO();
 
                 dto.setName(v.get(0));
-                dto.setCode(v.get(1));
-                dto.setDeptName(v.get(2));
-                dto.setRank(v.get(3));
-                dto.setJoiningDate(LocalDate.parse(v.get(4)));
-                dto.setBirth(LocalDate.parse(v.get(5)));
-                dto.setGender(v.get(6));
-                dto.setHourlyWage(Integer.parseInt(v.get(7)));
-                dto.setInitialMonthlyIncome(Integer.parseInt(v.get(8)));
-                dto.setContractDailyWorkMinutes(Integer.parseInt(v.get(9)));
+                dto.setDeptCode(v.get(1));
+                dto.setRank(v.get(2));
+                dto.setJoiningDate(LocalDate.parse(v.get(3)));
+                dto.setBirth(LocalDate.parse(v.get(4)));
+                dto.setGender(v.get(5));
+                dto.setHourlyWage(Integer.parseInt(v.get(6)));
+                dto.setInitialMonthlyIncome(Integer.parseInt(v.get(7)));
+                dto.setContractDailyWorkMinutes(Integer.parseInt(v.get(8)));
 
                 excelValidator.validateDTO(dto);
                 saveEmp(dto);
@@ -126,7 +126,7 @@ public class EmployeeServiceImpl implements EmployeeService{
     @Override
     @Transactional
     public ResultDTO updateEmp(Long id, EmpUpdateRequestDTO requestDTO){
-        Long deptId = departmentRepository.findIdByNameAndDeleteYn(requestDTO.getDeptName())
+        Long deptId = departmentRepository.findIdByCodeAndDeleteYn(requestDTO.getDeptCode())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 부서입니다"));
 
         Employee emp = employeeRepository.findByIdAndDeleteYn(id)
@@ -204,7 +204,7 @@ public class EmployeeServiceImpl implements EmployeeService{
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
             if(StringUtils.hasText(searchDTO.getDeptName())){
-                Long deptId = departmentRepository.findIdByNameAndDeleteYn(searchDTO.getDeptName())
+                Long deptId = departmentRepository.findIdByName(searchDTO.getDeptName())
                                 .orElse(null);
 
                 predicates.add(cb.equal(root.get("deptId"), deptId));
@@ -236,5 +236,19 @@ public class EmployeeServiceImpl implements EmployeeService{
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
+    }
+
+    private String generateEmpCode(LocalDate joiningDate){
+        String yearMonth = joiningDate.format(DateTimeFormatter.ofPattern("yyMM"));
+
+        int seq = employeeRepository.findMaxCode(yearMonth)
+                .map(code -> Integer.parseInt(code.substring(4)))
+                .orElse(0) - 1;
+
+        if(seq > 999){
+            throw new IllegalArgumentException("해당 연월의 사원코드 생성 한도를 초과했습니다");
+        }
+
+        return yearMonth + String.format("%03d", seq);
     }
 }

@@ -111,9 +111,9 @@ function addPayroll(){
     openModal({
         title: "급여 등록",
         fields: [
-            {name: "empCode", label: "사원코드"},
-            {name: "year", label: "연도", type: "number", newRow: true},
-            {name: "month", label: "월", type: "number"},
+            {name: "empCode", label: "사원코드", required: true},
+            {name: "year", label: "연도", type: "number", newRow: true, required: true},
+            {name: "month", label: "월", type: "number", required: true},
             {name: "retroactivePay", label: "전월소급분", type: "number"},
             {name: "unpaidAllowance", label: "미지급수당", type: "number"},
             {name: "unpaidAllowanceReason", label: "미지급수당 사유"},
@@ -126,6 +126,10 @@ function addPayroll(){
             await loadPayrollData(0, searchParams);
         }
     });
+
+    document.getElementById("modal-unpaidAllowance").addEventListener("input", event => {
+        document.getElementById("modal-unpaidAllowanceReason").required = event.target.value > 0;
+    });
 }
 
 async function savePayroll(data){
@@ -137,7 +141,10 @@ async function savePayroll(data){
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message || "급여 등록 실패");
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);
@@ -174,6 +181,10 @@ async function editPayroll(payroll){
             await loadPayrollData(searchParams);
         }
     })
+
+    document.getElementById("modal-unpaidAllowance").addEventListener("input", event => {
+        document.getElementById("modal-unpaidAllowanceReason").required = event.target.value > 0;
+    });
 }
 
 async function updatePayroll(data){
@@ -186,7 +197,10 @@ async function updatePayroll(data){
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message || "급여 수정 실패")
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);
@@ -252,8 +266,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     createSearchBox([
         {name: "keyword", placeholder: "사원명 또는 사원코드 검색"},
-        {name: "year", placeholder: "연도"},
-        {name: "month", placeholder: "월"},
+        {name: "year", placeholder: "연도", type: "number"},
+        {name: "month", placeholder: "월", type: "number"},
         {
             name: "confirmed",
             placeholder: "급여 확정 여부",

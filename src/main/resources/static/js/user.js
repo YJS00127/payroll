@@ -90,8 +90,11 @@ async function saveUser(data){
     })
     const result = await response.json();
 
-    if(!response.ok){
-        throw new Error(result.message);
+    if(!response.ok || result.result === "fail"){
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);

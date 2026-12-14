@@ -96,9 +96,9 @@ async function editHourlyWage(hourlyWage){
         fields: [
             {name: "empInfo", label: "사원정보", disabled: true},
             {name: "previousHourlyWage", label: "변경 전 시급", disabled: true, newRow: true},
-            {name: "newHourlyWage", label: "변경 후 시급", type: "number"},
-            {name: "effectiveDate", label: "변경일", type: "date"},
-            {name: "reason", label: "변경 사유"}
+            {name: "newHourlyWage", label: "변경 후 시급", type: "number", required: true},
+            {name: "effectiveDate", label: "변경일", type: "date", required: true},
+            {name: "reason", label: "변경 사유", required: true}
         ], values: {
             ...hourlyWageData,
             previousHourlyWage: hourlyWageData.hourlyWage,
@@ -123,8 +123,12 @@ async function addSalaryHistory(data){
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message || "급여 변경 실패")
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
+
     alert(result.message);
 }
 
@@ -132,9 +136,9 @@ function editSelectedHourlyWage(){
     openModal({
         title: "시급 변경",
         fields: [
-            {name: "hourlyWage", label: "변경 될 시급", type: "number"},
-            {name: "effectiveDate", label: "변경일", type: "date"},
-            {name: "reason", label: "변경 사유"}
+            {name: "hourlyWage", label: "변경 될 시급", type: "number", required: true},
+            {name: "effectiveDate", label: "변경일", type: "date", required: true},
+            {name: "reason", label: "변경 사유", required: true}
         ], onSubmit: async data => {
             await addSalaryHistories(data)
             await loadHourlyWageData(searchHourlyWageParams);
@@ -164,8 +168,11 @@ async function addSalaryHistories(data){
     });
     const result = await response.json();
 
-    if(!response.ok){
-        throw new Error(result.message);
+    if(!response.ok || result.result === "fail"){
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);
@@ -230,12 +237,14 @@ document.addEventListener("DOMContentLoaded", () => {
             options: rankOptions
         }
     ], params => loadHourlyWageData(0, params), "salaryEditSearchBox");
+    loadHourlyWageData();
 
     createSearchBox([
         {name: "keyword", placeholder: "사원명 또는 사원코드로 검색"},
         {name: "year", placeholder: "연도"},
         {name: "month", placeholder: "월"}
     ], params => loadSalaryData(0, params), "salaryHistorySearchBox");
+    loadSalaryData();
 
     document.querySelectorAll(".tab-button").forEach(button => {
         button.addEventListener("click", () => {

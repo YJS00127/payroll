@@ -11,36 +11,33 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class EmpRequestDTO {
-    @NotBlank(message = "부서명을 입력해주세요")
-    private String deptName;
+    @NotBlank(message = "부서를 선택해주세요")
+    private String deptCode;
     @NotBlank(message = "사원명을 입력해주세요")
     private String name;
-    @NotBlank(message = "사원코드를 입력해주세요")
-    private String code;
     @NotNull(message = "생년월일을 입력해주세요")
     @Past(message = "생년월일을 다시 입력해주세요")
     private LocalDate birth;
-    @NotBlank(message = "직급을 입력해주세요")
-    @Pattern(regexp = "부장|차장|과장|대리|사원|인턴|알바", message = "직급을 다시 입력해주세요")
+    @Pattern(regexp = "부장|차장|과장|대리|사원|인턴|알바", message = "직급을 선택해주세요")
     private String rank;
     @NotNull(message = "입사일을 입력해주세요")
     private LocalDate joiningDate;
-    @NotNull(message = "성별을 입력해주세요")
-    @Pattern(regexp = "남|여", message = "올바르지 않은 성별입니다")
+    @Pattern(regexp = "남|여", message = "성별을 입력해주세요")
     private String gender;
     private String deleteYn;
     private LocalDateTime createdAt;
     @NotNull(message = "시급을 입력해주세요")
-    @Max(value = 80000, message = "시급을 다시 입력해주세요")
-    @Min(value = 0, message = "시급은 음수일 수 없습니다.")
-    private int hourlyWage;
+    @Max(value = 80000, message = "80,000원 이하로 입력해주세요")
+    @Min(value = 10320, message = "최저시급 미만일 수 없습니다")
+    private Integer hourlyWage;
     @NotNull(message = "소정근로시간을 입력해주세요")
-    @Min(value = 1, message = "소정근로시간을 다시 입력해주세요")
-    private int contractDailyWorkMinutes;
+    @Min(value = 0, message = "소정근로시간을 다시 입력해주세요")
+    @Max(value = 8, message = "8시간 이하로 입력해주세요")
+    private Integer contractDailyWorkMinutes;
     @NotNull(message="계약 평균 급여를 입력해주세요")
-    @Max(value = 5000000, message = "급여를 다시 입력해주세요")
-    @Min(value = 500000, message = "급여를 다시 입력해주세요")
-    private int initialMonthlyIncome;
+    @Max(value = 5000000, message = "5,000,000 이하로 입력해주세요")
+    @Min(value = 0, message = "급여를 다시 입력해주세요")
+    private Integer initialMonthlyIncome;
 
 
     @AssertTrue(message = "입사일 기준 만 15세 이상이어야 합니다")
@@ -52,11 +49,11 @@ public class EmpRequestDTO {
         return !birth.plusYears(15).isAfter(joiningDate);
     }
 
-    public Employee toEntity(Long deptId){
+    public Employee toEntity(Long deptId, String code){
         return Employee.builder()
                 .deptId(deptId)
                 .name(this.name)
-                .code(this.code)
+                .code(code)
                 .birth(this.birth)
                 .rank(this.rank)
                 .joiningDate(this.joiningDate)

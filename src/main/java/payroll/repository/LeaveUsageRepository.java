@@ -34,7 +34,7 @@ public interface LeaveUsageRepository extends JpaRepository<LeaveUsage, Long>, J
         l.delete_yn = 'N'
     """, nativeQuery = true)
     List<LeaveUsage> findLeave(@Param("empId")Long empId, @Param("start") LocalDate start,
-                                          @Param("end") LocalDate end);
+                               @Param("end") LocalDate end);
 
 
 }

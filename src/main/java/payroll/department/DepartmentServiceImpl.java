@@ -17,6 +17,8 @@ import payroll.entity.Department;
 import payroll.repository.DepartmentRepository;
 import payroll.repository.EmployeeRepository;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -48,7 +50,7 @@ public class DepartmentServiceImpl implements DepartmentService{
     @Override
     @Transactional
     public ResultDTO saveDept(DeptRequestDTO requestDTO){
-        Department department = requestDTO.toEntity();
+        Department department = requestDTO.toEntity(generateDeptCode(requestDTO.getCreatedDeptDate()));
 
         if(departmentRepository.existsByCode(department.getCode())){
             throw new EntityExistsException("해당 코드의 부서가 이미 존재합니다");
@@ -121,5 +123,19 @@ public class DepartmentServiceImpl implements DepartmentService{
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
+    }
+
+    private String generateDeptCode(LocalDate createdDeptDate){
+        String yearMonth = "D" + createdDeptDate.format(DateTimeFormatter.ofPattern("yyMM"));
+
+        int seq = employeeRepository.findMaxCode(yearMonth)
+                .map(code -> Integer.parseInt(code.substring(4)))
+                .orElse(0) - 1;
+
+        if(seq > 999){
+            throw new IllegalArgumentException("해당 연월의 부서코드 생성 한도를 초과했습니다");
+        }
+
+        return yearMonth + String.format("%03d", seq);
     }
 }

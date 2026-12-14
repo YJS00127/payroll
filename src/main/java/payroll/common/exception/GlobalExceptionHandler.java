@@ -7,12 +7,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -43,14 +46,16 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handlerMethodArgumentNotValidException(
             MethodArgumentNotValidException e){
 
-        String message = e.getBindingResult()
-                .getFieldErrors()
-                .get(0)
-                .getDefaultMessage();
+        Map<String, String> errors = new LinkedHashMap<>();
+
+        for(FieldError error : e.getBindingResult().getFieldErrors()){
+            errors.putIfAbsent(error.getField(), error.getDefaultMessage());
+        }
 
         log.error("400 Bad Request : 입력값 검증 실패", e);
-        ErrorResponse response = new ErrorResponse("fail", message);
-        return ResponseEntity.badRequest().body(response);
+
+        return ResponseEntity.badRequest()
+                .body(new ErrorResponse("fail", "입력값을 확인해주세요", errors));
     }
 
     // 400 Bad Request 입력값 -> DTO 변환 이상 시 발생 예외

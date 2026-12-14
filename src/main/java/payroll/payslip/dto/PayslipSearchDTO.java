@@ -11,4 +11,5 @@ public class PayslipSearchDTO {
     private String empRank;
     private Integer year;
     private Integer month;
+    private String status;
 }

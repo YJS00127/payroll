@@ -51,55 +51,48 @@ function addInsurance(){
                 name: "year",
                 label: "반영 해",
                 type: "number",
-                max: 3000,
-                min: 1900
+                required: true
             },
             {
                 name: "month",
                 label: "반영 월",
                 type: "number",
-                max: 12,
-                min: 1
+                required: true
 
             },
             {
                 name: "nationalPensionRate",
                 label: "국민연금 공제율",
                 type: "number",
-                min: 0,
-                max: 99,
-                step: 0.0001
+                step: 0.0001,
+                required: true
             },
             {
                 name: "healthInsuranceRate",
                 label: "건강보험 공제율",
                 type: "number",
-                min: 0,
-                max: 99,
-                step: 0.0001
+                step: 0.0001,
+                required: true
             },
             {name: "longTermCareInsuranceRate",
                 label: "노인장기요양 공제율",
                 type: "number",
-                min: 0,
-                max: 99,
-                step: 0.0001
+                step: 0.0001,
+                required: true
             },
             {
                 name: "employmentInsuranceRate",
                 label: "고용보험 공제율",
                 type: "number",
-                min: 0,
-                max: 99,
-                step: 0.0001
+                step: 0.0001,
+                required: true
             },
             {
                 name: "localIncomeTaxRate",
                 label: "주민세 공제율",
                 type: "number",
-                min: 0,
-                max: 99,
-                step: 0.0001
+                step: 0.0001,
+                required: true
             },
         ],
         onSubmit: async data => {
@@ -118,7 +111,10 @@ async function saveInsurance(data){
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message || "공제율 등록 실패");
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);
@@ -135,55 +131,48 @@ async function editInsurance(insurance){
                 name: "year",
                 label: "반영 연도",
                 type: "number",
-                min: 1900,
-                max: 2100
+                required: true
             },
             {
                 name: "month",
                 label: "반영 월",
                 type: "number",
-                min: 1,
-                max: 12
+                required: true
             },
             {
                 name: "nationalPensionRate",
                 label: "국민연금 공제율",
                 type: "number",
-                min: 0,
-                max: 99,
-                step: 0.0001
+                step: 0.0001,
+                required: true
             },
             {
                 name: "healthInsuranceRate",
                 label: "건강보험 공제율",
                 type: "number",
-                min: 0,
-                max: 99,
-                step: 0.0001
+                step: 0.0001,
+                required: true
             },
             {
                 name: "longTermCareInsuranceRate",
                 label: "노인장기요양 공제율",
                 type: "number",
-                min: 0,
-                max: 99,
-                step: 0.0001
+                step: 0.0001,
+                required: true
             },
             {
                 name: "employmentInsuranceRate",
                 label: "고용보험 공제율",
                 type: "number",
-                min: 0,
-                max: 99,
-                step: 0.0001
+                step: 0.0001,
+                required: true
             },
             {
                 name: "localIncomeTaxRate",
                 label: "주민세 공제율",
                 type: "number",
-                min: 0,
-                max: 99,
-                step: 0.0001
+                step: 0.0001,
+                required: true
             }
         ],
         values: {
@@ -207,8 +196,12 @@ async function updateInsurance(id, data){
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message || "공제율 수정 실패")
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
+
     alert(result.message);
 }
 
