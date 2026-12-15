@@ -1,17 +1,18 @@
 let searchParams = new URLSearchParams();
 
 // 부서 목록 조회
-async function loadDeptData(params = searchParams) {
+async function loadDeptData(page = searchParams.get("page") ?? 0, params = searchParams) {
     searchParams = new URLSearchParams(params);
+    searchParams.set("page", page);
 
     const response = await fetch(`/api/dept?${searchParams.toString()}`)
-    const deptData = await response.json();
+    const pageData = await response.json();
 
-    renderTable(".dept-list", deptData, [
+    renderTable(".dept-list", pageData.content, [
         {name: "id", type: "checkbox", className: "dept-checkbox"},
         {name: "name", label: "부서명"},
-        {name: "code", label: "부서코드"},
-        {name: "createdDeptDate", label: "부서 생성일"},
+        {name: "code", label: "부서코드", sortable: true},
+        {name: "createdDeptDate", label: "부서 생성일", sortable: true},
         {
             type: "button",
             buttons: [
@@ -27,10 +28,12 @@ async function loadDeptData(params = searchParams) {
                 }
             ]
         }
-    ]);
+        ], searchParams, loadDeptData);
 
     document.getElementById("totalCount").innerHTML =
-        `총 ${deptData.length}개`;
+        `총 ${pageData.totalElements}개`;
+
+    createPagination(pageData, nextPage => loadDeptData(nextPage));
 
     document.getElementById("selectAll").checked = false;
 }
@@ -72,9 +75,11 @@ async function saveDept(data){
     alert(result.message);
 }
 
+// 부서 정보 수정
 async function editDept(dept){
     const response = await fetch(`/api/dept/${dept.id}`);
     const deptData = await response.json();
+
     openModal({
         title: "부서 수정",
         fields: [
@@ -88,19 +93,21 @@ async function editDept(dept){
         ],
         values: deptData,
         onSubmit: async data => {
-            await updateDept(dept.id, data);
+            await updateDept(dept.id, dept.name, data);
             await loadDeptData();
         }
     })
 }
 
-async function updateDept(id, data){
-    const res = await csrfFetch(`/api/dept/${id}`, {
+async function updateDept(id, name, data){
+    if(!confirm(`'${name}'의 정보를 수정하시겠습니까?`)) return;
+
+    const response = await csrfFetch(`/api/dept/${id}`, {
         method: "PUT",
         headers: {"Content-Type" : "application/json"},
         body: JSON.stringify(data)
     });
-    const result = await res.json();
+    const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
         const error = new Error(result.message);

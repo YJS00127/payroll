@@ -1,12 +1,13 @@
 let searchParams = new URLSearchParams();
 
-async function loadInsuranceData(params = searchParams){
+async function loadInsuranceData(page=searchParams.get("page") ?? 0, params = searchParams){
     searchParams = new URLSearchParams(params);
+    searchParams.set("page", page);
 
     const response = await fetch(`/api/insurance-rate?${searchParams.toString()}`);
-    const data = await response.json();
+    const pageData = await response.json();
 
-    const insuranceData = data.map(insurance => ({
+    const insuranceData = pageData.content.map(insurance => ({
         ...insurance,
         nationalPensionRate: `${insurance.nationalPensionRate}%`,
         healthInsuranceRate: `${insurance.healthInsuranceRate}%`,
@@ -17,7 +18,7 @@ async function loadInsuranceData(params = searchParams){
 
     renderTable(".insurance-list", insuranceData, [
         {name: "id", type: "checkbox", className: "insurance-checkbox"},
-        {name: "effectiveDate", label: "반영일"},
+        {name: "effectiveDate", label: "반영일", sortable: true},
         {name: "nationalPensionRate", label: "국민연금 공제율"},
         {name: "healthInsuranceRate", label: "건강보험 공제율"},
         {name: "longTermCareInsuranceRate", label: "노인장기요양 공제율"},
@@ -38,7 +39,9 @@ async function loadInsuranceData(params = searchParams){
                 }
             ]
         }
-    ]);
+    ], searchParams, loadInsuranceData);
+
+    createPagination(pageData, nextPage => loadPayrollData(nextPage));
 
     document.getElementById("selectAll").checked = false;
 }
@@ -188,6 +191,8 @@ async function editInsurance(insurance){
 }
 
 async function updateInsurance(id, data){
+    if(!confirm(`${data.year}년 ${data.month}월 공제율 정보를 수정하시겠습니까?`)) return;
+
     const response = await csrfFetch(`/api/insurance-rate/${id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},

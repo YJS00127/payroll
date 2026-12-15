@@ -1,5 +1,7 @@
 package payroll.department;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import payroll.common.dto.ResultDTO;
 import payroll.department.dto.DeptRequestDTO;
 import payroll.department.dto.DeptResponseDTO;
@@ -9,7 +11,7 @@ import java.util.List;
 
 public interface DepartmentService {
 
-    List<DeptResponseDTO> getAllDept(DeptSearchDTO searchDTO);
+    Page<DeptResponseDTO> getAllDept(DeptSearchDTO searchDTO, Pageable pageable);
 
     DeptResponseDTO getDeptById(Long id);
 

@@ -28,7 +28,7 @@ public class ExcelService {
 
             workbook.write(response.getOutputStream());
         } catch(IOException e){
-            throw new IllegalArgumentException("엑셀 파일을 다운로드할 수 없습니다.");
+            throw new IllegalArgumentException("엑셀 파일을 다운로드할 수 없습니다");
         }
     }
 

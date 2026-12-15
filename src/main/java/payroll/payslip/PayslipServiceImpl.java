@@ -79,12 +79,12 @@ public class PayslipServiceImpl implements PayslipService{
         List<PayrollHistory> payrollHistories = payrollHistoryRepository.findByIds(ids);
 
         payrollHistories.forEach(payroll -> {
-            if(payroll.getConfirmedAt() == null){
-                throw new IllegalArgumentException("확정되지 않은 급여 내역이 존재합니다");
-            }
-
             if(payroll.getPaymentDate() != null){
                 throw new IllegalArgumentException("이미 지급된 급여 내역이 존재합니다");
+            }
+
+            if(payroll.getConfirmedAt() == null){
+                throw new IllegalArgumentException("확정되지 않은 급여 내역이 존재합니다");
             }
 
             payroll.cancelConfirmedAt();
@@ -107,8 +107,8 @@ public class PayslipServiceImpl implements PayslipService{
                 predicates.add(root.get("empId").in(empIds));
             }
 
-            if (StringUtils.hasText(searchDTO.getDeptName())) {
-                Long deptId = departmentRepository.findIdByName(searchDTO.getDeptName())
+            if (StringUtils.hasText(searchDTO.getDeptCode())) {
+                Long deptId = departmentRepository.findIdByCode(searchDTO.getDeptCode())
                         .orElse(null);
 
                 List<Long> empIds = employeeRepository.findIdsByDeptId(deptId);

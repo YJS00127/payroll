@@ -19,10 +19,10 @@ async function loadPayrollData(page=searchParams.get("page") ?? 0, params = sear
         {name: "id", type: "checkbox", className: "payroll-checkbox"},
         {name: "empCode"},
         {name: "empName"},
-        {name: "payrollYearMonth"},
-        {name: "grossSalary"},
-        {name: "totalDeduction"},
-        {name: "netSalary"},
+        {name: "payrollYearMonth", sortable: true, sortField: ["year", "month"]},
+        {name: "grossSalary", sortable: true},
+        {name: "totalDeduction", sortable: true},
+        {name: "netSalary", sortable: true},
         {
             type: "button",
             buttons: [
@@ -38,7 +38,7 @@ async function loadPayrollData(page=searchParams.get("page") ?? 0, params = sear
                 }
             ]
         }
-    ]);
+    ], searchParams, loadPayrollData);
 
     createPagination(pageData, nextPage => loadPayrollData(nextPage));
 
@@ -114,13 +114,13 @@ function addPayroll(){
             {name: "empCode", label: "사원코드", required: true},
             {name: "year", label: "연도", type: "number", newRow: true, required: true},
             {name: "month", label: "월", type: "number", required: true},
-            {name: "retroactivePay", label: "전월소급분", type: "number"},
-            {name: "unpaidAllowance", label: "미지급수당", type: "number"},
+            {name: "retroactivePay", label: "전월소급분", type: "number", placeholder: "0"},
+            {name: "unpaidAllowance", label: "미지급수당", type: "number", placeholder: "0"},
             {name: "unpaidAllowanceReason", label: "미지급수당 사유"},
-            {name: "dailyMealAllowance", label: "식대", type: "number"},
-            {name: "otherAllowance", label: "기타수당", type: "number"},
-            {name: "retirementIncomeTax", label: "퇴직정산소득세", type: "number", newRow: true},
-            {name: "incomeTax", label: "소득세", type: "number"}
+            {name: "dailyMealAllowance", label: "식대", type: "number", placeholder: "0"},
+            {name: "otherAllowance", label: "기타수당", type: "number", placeholder: "0"},
+            {name: "retirementIncomeTax", label: "퇴직정산소득세", type: "number", newRow: true, placeholder: "0"},
+            {name: "incomeTax", label: "소득세", type: "number", placeholder: "0"}
         ], onSubmit : async data => {
             await savePayroll(data);
             await loadPayrollData(0, searchParams);
@@ -175,6 +175,7 @@ async function editPayroll(payroll){
                 ...data,
                 id: payroll.id,
                 empCode: payroll.empCode,
+                empName: payroll.empName,
                 year: payroll.year,
                 month: payroll.month
             });
@@ -188,7 +189,8 @@ async function editPayroll(payroll){
 }
 
 async function updatePayroll(data){
-    console.log(data);
+    if(!confirm(`'${data.empName}'의 ${data.year}년 ${data.month}월 급여 정보를 수정하시겠습니까?`)) return;
+
     const response = await csrfFetch(`/api/payroll/${data.id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
@@ -280,4 +282,6 @@ document.addEventListener("DOMContentLoaded", () => {
     ], params => {
         loadPayrollData(0, params)
     })
+
+    loadPayrollData()
 })

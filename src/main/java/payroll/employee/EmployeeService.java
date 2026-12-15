@@ -13,7 +13,7 @@ import java.util.List;
 public interface EmployeeService {
     Page<EmpResponseDTO> findAllEmp(EmpSearchDTO searchDTO, Pageable pageable);
 
-    EmpResponseDTO findEmpById(Long id);
+    EmpDetailResponseDTO findEmpById(Long id);
 
     void downloadEmpExcel(HttpServletResponse response);
 

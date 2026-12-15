@@ -51,7 +51,7 @@ public class LeaveServiceImpl implements LeaveService{
         return leaveRecordRepository.findAll(spec, pageable)
                 .map(leaveRecord -> {
                     Employee emp = employeeRepository.findById(leaveRecord.getEmpId())
-                            .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다."));
+                            .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
                     String empCode = emp.getCode();
                     String empName = emp.getName();
 
@@ -81,7 +81,7 @@ public class LeaveServiceImpl implements LeaveService{
     @Transactional
     public ResultDTO saveLeave(LeaveRequestDTO requestDTO){
         Employee emp = employeeRepository.findByCode(requestDTO.getEmpCode())
-                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다."));
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
         Long empId = emp.getId();
 
@@ -132,7 +132,7 @@ public class LeaveServiceImpl implements LeaveService{
                 LeaveRequestDTO dto = new LeaveRequestDTO();
 
                 dto.setEmpCode(v.get(0));
-                dto.setAccruedLeave(Integer.parseInt(v.get(1)));
+                dto.setAccruedLeave(Double.parseDouble(v.get(1)));
                 dto.setYear(Integer.parseInt(v.get(2)));
                 dto.setMonth(Integer.parseInt(v.get(3)));
 
@@ -150,7 +150,7 @@ public class LeaveServiceImpl implements LeaveService{
     @Transactional
     public ResultDTO updateLeave(Long id, LeaveUpdateRequestDTO requestDTO){
         LeaveRecord leaveRecord = leaveRecordRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("사원에 대한 휴가 정보가 존재하지 않습니다."));
+                .orElseThrow(() -> new EntityNotFoundException("사원에 대한 휴가 정보가 존재하지 않습니다"));
 
         leaveRecord.update(requestDTO);
 

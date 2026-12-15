@@ -21,7 +21,7 @@ async function loadAttendanceData(page = searchAttendanceParams.get("page") ?? 0
     const pageData = await response.json();
 
     if (!response.ok) {
-        throw new Error(pageData.message || "근태 조회 실패");
+        throw new Error(pageData.message);
     }
     const attendanceList = pageData.content.map(attendance => {
         const totalMinutes = attendance.workMinutes + attendance.overtimeWorkMinutes + attendance.holidayWorkMinutes;
@@ -39,9 +39,9 @@ async function loadAttendanceData(page = searchAttendanceParams.get("page") ?? 0
         {name: "id", type: "checkbox", className: "attendance-record-checkbox"},
         {name: "empCode", label: "사원코드"},
         {name: "empName", label: "사원명"},
-        {name: "workDate", label: "근로 날짜"},
+        {name: "workDate", label: "근로 날짜", sortable: true},
         {name: "workTime", label: "근로 시간"},
-        {name: "totalWorkHour", label: "총 근로 시간"},
+        {name: "totalWorkHour", label: "총 근로 시간", sortable: true, sortField: "workMinutes"},
         {name: "status", label: "근로 상태"},
         {
             type: "button",
@@ -57,8 +57,8 @@ async function loadAttendanceData(page = searchAttendanceParams.get("page") ?? 0
                     onClick: attendance => delAttendance(attendance.id)
                 }
             ]
-        }]
-    );
+        }
+        ], searchAttendanceParams, loadAttendanceData);
 
     document.getElementById("totalAttendanceCount").textContent =
         `총 ${pageData.totalElements}건`;
@@ -147,17 +147,19 @@ async function addAttendance(){
                 label: keyword ? "사원 선택" : "사원코드",
                 type: keyword ? "select" : "text",
                 options: empOptions,
-                fullWidth: true
+                fullWidth: true,
+                required: true
             },
-            {name: "workDate", label: "근로일", type: "date"},
+            {name: "workDate", label: "근로일", type: "date", required: true},
             {
                 name: "status",
                 label: "근로 상태",
                 type: "select",
-                options: statusOptions
+                options: statusOptions,
+                required: true
             },
-            {name: "checkIn", label: "출근 시간", type: "time", newRow: true},
-            {name: "checkOut", label: "퇴근 시간", type: "time"}
+            {name: "checkIn", label: "출근 시간", type: "time", newRow: true, required: true},
+            {name: "checkOut", label: "퇴근 시간", type: "time", required: true}
         ],
         values: {
             workDate: new Date().toLocaleDateString("sv-SE"),
@@ -185,8 +187,12 @@ async function saveAttendance(data){
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message)
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
+
     alert(result.message);
 }
 
@@ -197,43 +203,40 @@ async function editAttendance(attendance){
     openModal({
         title: "근태 수정",
         fields: [
-            {name: "workDate", label: "근로일", type: "date"},
+            {name: "workDate", label: "근로일", type: "date", required: true},
             {
                 name: "status",
                 label: "근로 상태",
                 type: "select",
                 options: statusOptions,
+                required: true
             },
-            {
-                name: "checkIn",
-                label: "출근 시간",
-                type: "time",
-                min: "06:00",
-                max: "15:00"
-            },
-            {name: "checkOut", label: "퇴근 시간", type: "time"}
+            {name: "checkIn", label: "출근 시간", type: "time", required: true},
+            {name: "checkOut", label: "퇴근 시간", type: "time", required: true}
         ],
         values: attendanceData,
         onSubmit: async data => {
-            await updateAttendance(attendance.id, data, attendanceData.empCode);
+            await updateAttendance(attendance.id, attendance.empName, data);
             await loadAttendanceData();
         }
     })
 }
 
-async function updateAttendance(id, data, empCode){
-    const res = await csrfFetch(`/api/attendance/${id}`, {
+async function updateAttendance(id, name, data){
+    if(!confirm(`'${name}'의 ${data.workDate} 근태 정보를 수정하시겠습니까?`)) return;
+
+    const response = await csrfFetch(`/api/attendance/${id}`, {
         method: "PUT",
         headers: {"Content-Type" : "application/json"},
-        body: JSON.stringify({
-            ...data,
-            empCode: empCode
-        })
+        body: JSON.stringify(data)
     });
-    const result = await res.json();
+    const result = await response.json();
 
-    if(!res.ok || result.result === "fail"){
-        throw new Error(result.message || "근태 수정 실패");
+    if(!response.ok || result.result === "fail"){
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);
@@ -305,15 +308,15 @@ async function loadWorkData(page=searchWorkHistoryParams.get("page") ?? 0,params
     });
 
     renderTable(".work-history-list", workData, [
-        {name: "workYearMonth"},
+        {name: "workYearMonth", sortable: true, sortField: ["year", "month"]},
         {name: "empCode"},
         {name: "empName"},
-        {name: "workDays"},
-        {name: "totalWorkHour"},
-        {name: "overtimeWorkHour"},
-        {name: "holidayWorkHour"},
-        {name: "weeklyHolidayDays"}
-    ]);
+        {name: "workDays", sortable: true, sortField: "workDays"},
+        {name: "totalWorkHour", sortable: true, sortField: "totalWorkMinutes"},
+        {name: "overtimeWorkHour", sortable: true, sortField: "overtimeWorkMinutes"},
+        {name: "holidayWorkHour", sortable: true, sortField: "holidayWorkMinutes"},
+        {name: "weeklyHolidayDays", sortable: true}
+    ], searchWorkHistoryParams, loadWorkData);
 
     document.getElementById("totalWorkHistoryCount").innerText = `총 ${pageData.totalElements}건`;
 

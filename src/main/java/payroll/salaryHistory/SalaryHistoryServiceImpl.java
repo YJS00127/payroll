@@ -50,7 +50,7 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
         return salaryHistoryRepository.findAll(spec, pageable)
                 .map(salaryHistory -> {
                     Employee emp = employeeRepository.findById(salaryHistory.getEmpId())
-                            .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다."));
+                            .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
                     String empCode = emp.getCode();
                     String empName = emp.getName();
@@ -165,7 +165,7 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
     @Transactional
     public ResultDTO updateSalaryHistory(Long id, SalaryHistoryRequestDTO requestDTO){
         SalaryHistory salaryHistory = salaryHistoryRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 변경 기록입니다."));
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 변경 기록입니다"));
 
         salaryHistory.update(requestDTO);
 
@@ -176,7 +176,7 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
     @Transactional
     public ResultDTO deleteSalaryHistory(Long id){
         SalaryHistory salaryHistory = salaryHistoryRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 변경 기록입니다."));
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 변경 기록입니다"));
 
         salaryHistory.delete();
 

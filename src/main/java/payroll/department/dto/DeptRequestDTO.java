@@ -13,16 +13,15 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class DeptRequestDTO {
     @NotBlank(message="부서명을 입력해주세요")
-    @Size(max = 20, message="부서명을 다시 입력해주세요")
+    @Size(max = 20, message="20자 이하로 입력해주세요")
     private String name;
 
     @NotNull(message="부서생성일을 입력해주세요")
     private LocalDate createdDeptDate;
 
-    public Department toEntity(String code){
+    public Department toEntity(){
         return Department.builder()
                 .name(this.name)
-                .code(code)
                 .createdDeptDate(this.createdDeptDate)
                 .build();
     }

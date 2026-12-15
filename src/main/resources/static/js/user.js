@@ -225,8 +225,8 @@ async function loadLoginHistoryData(page=searchLoginHistoryParams.get("page") ??
         {name: "userId", label: "사용자 ID"},
         {name: "loginResult", label: "로그인 결과"},
         {name: "failReason", label: "실패 사유"},
-        {name: "createdAt", label: "로그인 시도 시각"}
-    ])
+        {name: "createdAt", label: "로그인 시도 시각", sortable: true}
+    ], searchLoginHistoryParams, loadLoginHistoryData);
 
     createPagination(pageData, nextPage => loadLoginHistoryData(nextPage), "loginHistoryPagination");
 }
@@ -259,8 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
             options: roleOptions
         }
     ], params => loadUserData(0, params), "userInfoSearchBox")
-
-    loadUserData("userSearchBox");
+    loadUserData();
 
     createSearchBox([
         {name: "userId", placeholder: "사용자 아이디로 검색"},
@@ -272,6 +271,7 @@ document.addEventListener("DOMContentLoaded", () => {
             options: changeTypeOptions
         }
     ], params => loadUserHistoryData(0, params), "userHistorySearchBox")
+    loadUserHistoryData();
 
     createSearchBox([
         {name: "userId", placeholder: "사용자 아이디로 검색"},
@@ -286,5 +286,7 @@ document.addEventListener("DOMContentLoaded", () => {
         },
         {name: "createdAt", type: "date", placeholder: "로그인 날짜"}
     ], params => loadLoginHistoryData(0, params), "loginHistorySearchBox")
+    loadLoginHistoryData();
+
 })
 

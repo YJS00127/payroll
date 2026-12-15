@@ -7,7 +7,7 @@ import lombok.Setter;
 @Setter
 public class PayslipSearchDTO {
     private String keyword;
-    private String deptName;
+    private String deptCode;
     private String empRank;
     private Integer year;
     private Integer month;

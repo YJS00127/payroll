@@ -17,7 +17,7 @@ async function loadLeaveUsageData(page= searchUsageParams.get("page") ?? 0, para
         {name: "id", type: "checkbox", className: "leave-usage-checkbox"},
         {name: "empCode", label: "사원코드"},
         {name: "empName", label: "사원명"},
-        {name: "leaveDate", label: "휴가 날짜"},
+        {name: "leaveDate", label: "휴가 날짜", sortable: true, sortField: "startDate"},
         {name: "usedDays", label: "사용 휴가일수"},
         {name: "leaveType", label: "휴가 종류"},
         {
@@ -35,8 +35,7 @@ async function loadLeaveUsageData(page= searchUsageParams.get("page") ?? 0, para
                     onClick: leaveUsage => delLeaveUsage(leaveUsage.id)
                 }
             ]
-        }]
-    );
+        }], searchUsageParams, loadLeaveUsageData);
 
     createPagination(data, nextPage => loadLeaveUsageData(nextPage), "leaveUsagePagination");
 
@@ -170,7 +169,10 @@ async function editLeaveUsage(leaveUsage){
             if(data.leaveType !== "휴가") {
                 data.endDate = data.startDate;
             }
-            await updateLeaveUsage(leaveUsageData.id, data);
+            await updateLeaveUsage(leaveUsageData.id, {
+                ...data,
+                empName: leaveUsage.empName
+            });
             await loadLeaveUsageData(searchUsageParams);
         }
     })
@@ -191,6 +193,8 @@ async function editLeaveUsage(leaveUsage){
 }
 
 async function updateLeaveUsage(id, data){
+    if(!confirm(`'${data.empName}'의 신청된 휴가를 수정하시겠습니까?`)) return;
+
     const response = await csrfFetch(`/api/leave-usage/${id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
@@ -267,11 +271,11 @@ async function loadLeaveRecordData(page=searchRecordParams.get("page") ?? 0, par
         {name: "id", type: "checkbox", className: "leave-record-checkbox"},
         {name: "empCode", label: "사원코드"},
         {name: "empName", label: "사원명"},
-        {name: "yearMonth", label: "기준연월"},
-        {name: "totalLeave", label: "총 휴가"},
+        {name: "yearMonth", label: "기준연월", sortable: true},
+        {name: "totalLeave", label: "총 휴가", sortable: true},
         {name: "accruedLeave", label: "발생 휴가"},
-        {name: "usedLeave", label: "사용 휴가"},
-        {name: "remainingLeave", label: "잔여 휴가"},
+        {name: "usedLeave", label: "사용 휴가", sortable: true},
+        {name: "remainingLeave", label: "잔여 휴가", sortable: true},
         {
             type: "button",
             roles: ["SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER"],
@@ -287,8 +291,7 @@ async function loadLeaveRecordData(page=searchRecordParams.get("page") ?? 0, par
                     onClick: leaveRecord => delLeaveRecord(leaveRecord.id)
                 }
             ]
-        }]
-    );
+        }], searchRecordParams, loadLeaveRecordData);
 
     createPagination(pageData, nextPage => loadLeaveRecordData(nextPage), "leaveRecordPagination")
 
@@ -337,7 +340,7 @@ async function addLeaveRecord(){
         title: "휴가 정보 등록",
         fields: [
             {name: "empCode", label: "사원코드", required: true},
-            {name: "accruedLeave", label: "발생 휴가 수", type: "number", required: true},
+            {name: "accruedLeave", label: "발생 휴가 수", type: "number", step: 0.25, required: true},
             {name: "year", label: "연도", type: "number", required: true},
             {name: "month", label: "월", type: "number", required: true}
         ],
@@ -385,7 +388,7 @@ async function editLeaveRecord(leaveRecord){
         }, onSubmit: async data => {
             await updateLeaveRecord(leaveRecord.id, {
                 ...data,
-                empCode: recordData.empCode
+                empName: leaveRecord.empName
             })
             await loadLeaveRecordData()
         }
@@ -393,6 +396,8 @@ async function editLeaveRecord(leaveRecord){
 }
 
 async function updateLeaveRecord(id, data){
+    if(!confirm(`'${data.empName}'의 휴가 정보를 수정하시겠습니까?`)) return;
+
     const response = await csrfFetch(`/api/leave-record/${id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},

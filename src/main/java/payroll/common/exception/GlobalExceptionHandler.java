@@ -34,7 +34,7 @@ public class GlobalExceptionHandler {
     // 404 Not Found Entity 존재하지 않을 시 발생 예외
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<ErrorResponse> handlerEntityNotFoundException(
-            EntityExistsException e){
+            EntityNotFoundException e){
 
         log.error("404 Not Found : {}", e.getMessage());
         ErrorResponse response = new ErrorResponse("fail", e.getMessage());
@@ -49,7 +49,13 @@ public class GlobalExceptionHandler {
         Map<String, String> errors = new LinkedHashMap<>();
 
         for(FieldError error : e.getBindingResult().getFieldErrors()){
-            errors.putIfAbsent(error.getField(), error.getDefaultMessage());
+            String field = switch (error.getField()){
+                case "validCheckIn" -> "checkIn";
+                case "validCheckOut" -> "checkOut";
+                default -> error.getField();
+            };
+
+            errors.putIfAbsent(field, error.getDefaultMessage());
         }
 
         log.error("400 Bad Request : 입력값 검증 실패", e);
@@ -64,7 +70,7 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException e){
 
         log.error("400 Bad Request : {}", e.getMessage());
-        ErrorResponse response = new ErrorResponse("fail", "잘못된 요청입니다.");
+        ErrorResponse response = new ErrorResponse("fail", e.getMessage());
         return ResponseEntity.badRequest().body(response);
     }
 

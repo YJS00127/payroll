@@ -4,6 +4,8 @@ import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,12 +27,11 @@ public class InsuranceRateServiceImpl implements InsuranceRateService{
     private final InsuranceRateHistoryRepository insuranceRateHistoryRepository;
 
     @Override
-    public List<InsuranceRateResponseDTO> findInsuranceRate(InsuranceRateSearchDTO searchDTO){
+    public Page<InsuranceRateResponseDTO> findInsuranceRate(InsuranceRateSearchDTO searchDTO, Pageable pageable){
         Specification<InsuranceRateHistory> spec = createSpec(searchDTO);
 
-        return insuranceRateHistoryRepository.findAll(spec).stream()
-                .map(InsuranceRateResponseDTO::new)
-                .toList();
+        return insuranceRateHistoryRepository.findAll(spec, pageable)
+                .map(InsuranceRateResponseDTO::new);
     }
 
     @Override

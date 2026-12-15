@@ -50,6 +50,7 @@ function openModal({title, fields= [], values = {}, buttons = [], showSave= true
         input.disabled = field.disabled ?? false;
         input.readOnly = field.readOnly ?? false;
         input.required = field.required ?? false;
+        input.placeholder = field.placeholder ?? "";
         if(field.min !== undefined) input.min = field.min;
         if(field.max !== undefined) input.max = field.max;
         if (field.step !== undefined) input.step = field.step;

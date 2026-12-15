@@ -56,6 +56,11 @@ public class AttendanceRecord {
     @Column(name = "status")
     private String status;
 
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "emp_id", insertable = false, updatable = false)
+    private Employee employee;
+
     @Builder
     public AttendanceRecord(Long empId, LocalDate workDate, LocalTime checkIn, LocalTime checkOut, int workMinutes,
                             int overtimeWorkMinutes, int holidayWorkMinutes, String status, int deductionMinutes){

@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.Setter;
 import payroll.entity.LeaveRecord;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 public class LeaveRequestDTO {
@@ -22,7 +24,7 @@ public class LeaveRequestDTO {
     @NotNull(message = "발생 월차를 입력해주세요")
     @Max(value = 70, message = "발생 월차를 다시 입력해주세요")
     @PositiveOrZero(message="발생 월차는 음수가 될 수 없습니다")
-    private Integer accruedLeave;
+    private Double accruedLeave;
 
     public LeaveRecord toEntity(Long empId, double carriedLeave) {
         return LeaveRecord.builder()

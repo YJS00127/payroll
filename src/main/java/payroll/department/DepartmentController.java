@@ -3,6 +3,9 @@ package payroll.department;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import payroll.common.dto.ResultDTO;
@@ -20,8 +23,9 @@ public class DepartmentController {
     private final DepartmentService deptService;
 
     @GetMapping
-    public ResponseEntity<List<DeptResponseDTO>> getAllDept(@ModelAttribute DeptSearchDTO searchDTO){
-        return ResponseEntity.ok(deptService.getAllDept(searchDTO));
+    public ResponseEntity<Page<DeptResponseDTO>> getAllDept(@ModelAttribute DeptSearchDTO searchDTO,
+                                                            @PageableDefault(size = 10) Pageable pageable){
+        return ResponseEntity.ok(deptService.getAllDept(searchDTO, pageable));
     }
 
     @GetMapping("/{id}")

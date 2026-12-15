@@ -44,11 +44,11 @@ public class LeaveRecord {
 
     @Comment("발생 월차")
     @Column(name = "accrued_leave")
-    private int accruedLeave;
+    private double accruedLeave;
 
     @Builder
     public LeaveRecord(Long empId, int year, int month, double totalLeave,
-                       double usedLeave, int accruedLeave){
+                       double usedLeave, double accruedLeave){
         this.empId = empId;
         this.year = year;
         this.month = month;

@@ -26,10 +26,10 @@ async function loadPayslipData(page = searchParams.get("page") ?? 0, params = se
 
     renderTable(".payslip-list", paySlipData, [
         {name: "id", type: "checkbox", className: "payslip-checkbox"},
-        {name: "yearMonth"},
+        {name: "yearMonth", sortable: true, sortField: ["year", "month"]},
         {name: "empCode"},
         {name: "empName"},
-        {name: "paymentDate"},
+        {name: "paymentDate", sortable: true},
         {name: "payrollStatus"},
         {
             type: "button",
@@ -39,8 +39,7 @@ async function loadPayslipData(page = searchParams.get("page") ?? 0, params = se
                     className: "preview-btn",
                     onClick: payslip => previewPayslip(payslip.id)}
             ]
-        }]
-    )
+        }], searchParams, loadPayslipData);
 
     document.getElementById("totalCount").innerText = `총 ${pageData.totalElements}건`;
 
@@ -189,7 +188,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const response = await fetch(`/api/dept`);
     const deptData = await response.json();
 
-    deptOptions = deptData.map(dept => ({
+    deptOptions = deptData.content.map(dept => ({
         value: dept.name,
         label: dept.name
     }))
@@ -240,6 +239,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     ], params => {
         loadPayslipData(0, params)
     })
+
+    loadPayslipData();
 })
 
 

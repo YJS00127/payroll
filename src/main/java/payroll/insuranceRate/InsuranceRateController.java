@@ -2,6 +2,9 @@ package payroll.insuranceRate;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import payroll.insuranceRate.dto.InsuranceRateRequestDTO;
@@ -18,8 +21,9 @@ public class InsuranceRateController {
     private final InsuranceRateService insuranceRateService;
 
     @GetMapping
-    public ResponseEntity<List<InsuranceRateResponseDTO>> findInsuranceRate(@ModelAttribute @Valid InsuranceRateSearchDTO searchDTO){
-        return ResponseEntity.ok(insuranceRateService.findInsuranceRate(searchDTO));
+    public ResponseEntity<Page<InsuranceRateResponseDTO>> findInsuranceRate(@ModelAttribute InsuranceRateSearchDTO searchDTO,
+                                                                            @PageableDefault(size=10) Pageable pageable){
+        return ResponseEntity.ok(insuranceRateService.findInsuranceRate(searchDTO, pageable));
     }
 
     @GetMapping("/{id}")

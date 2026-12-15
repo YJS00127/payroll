@@ -4,6 +4,8 @@ import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,12 +33,11 @@ public class DepartmentServiceImpl implements DepartmentService{
     private final EmployeeRepository employeeRepository;
 
     @Override
-    public List<DeptResponseDTO> getAllDept(DeptSearchDTO searchDTO){
+    public Page<DeptResponseDTO> getAllDept(DeptSearchDTO searchDTO, Pageable pageable){
         Specification<Department> spec = createSpec(searchDTO);
 
-        return departmentRepository.findAll(spec).stream()
-                .map(DeptResponseDTO::new)
-                .toList();
+        return departmentRepository.findAll(spec, pageable)
+                .map(DeptResponseDTO::new);
     }
 
     @Override
@@ -50,7 +51,7 @@ public class DepartmentServiceImpl implements DepartmentService{
     @Override
     @Transactional
     public ResultDTO saveDept(DeptRequestDTO requestDTO){
-        Department department = requestDTO.toEntity(generateDeptCode(requestDTO.getCreatedDeptDate()));
+        Department department = requestDTO.toEntity();
 
         if(departmentRepository.existsByCode(department.getCode())){
             throw new EntityExistsException("해당 코드의 부서가 이미 존재합니다");
@@ -125,17 +126,4 @@ public class DepartmentServiceImpl implements DepartmentService{
         };
     }
 
-    private String generateDeptCode(LocalDate createdDeptDate){
-        String yearMonth = "D" + createdDeptDate.format(DateTimeFormatter.ofPattern("yyMM"));
-
-        int seq = employeeRepository.findMaxCode(yearMonth)
-                .map(code -> Integer.parseInt(code.substring(4)))
-                .orElse(0) - 1;
-
-        if(seq > 999){
-            throw new IllegalArgumentException("해당 연월의 부서코드 생성 한도를 초과했습니다");
-        }
-
-        return yearMonth + String.format("%03d", seq);
-    }
 }

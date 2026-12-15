@@ -1,6 +1,7 @@
 package payroll.leaveUsage;
 
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.data.domain.Page;
@@ -51,7 +52,7 @@ public class LeaveUsageController {
     }
 
     @PostMapping
-    public ResponseEntity<ResultDTO> createLeaveUsage(@RequestBody LeaveUsageRequestDTO requestDTO){
+    public ResponseEntity<ResultDTO> createLeaveUsage(@RequestBody @Valid LeaveUsageRequestDTO requestDTO){
         return ResponseEntity.ok(leaveUsageService.saveLeaveUsage(requestDTO));
     }
 
@@ -63,7 +64,7 @@ public class LeaveUsageController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ResultDTO> updateLeaveUsage(@PathVariable Long id,
-                                                      @RequestBody LeaveUsageRequestDTO requestDTO){
+                                                      @RequestBody @Valid LeaveUsageRequestDTO requestDTO){
         return ResponseEntity.ok(leaveUsageService.updateLeaveUsage(id, requestDTO));
     }
 

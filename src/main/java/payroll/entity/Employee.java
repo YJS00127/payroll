@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Comment;
 import payroll.employee.dto.EmpUpdateRequestDTO;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -89,17 +90,17 @@ public class Employee {
         this.initialMonthlyIncome = initialMonthlyIncome;
     }
 
-    public void update(EmpUpdateRequestDTO request, Long deptId){
+    public void update(EmpUpdateRequestDTO requestDTO, Long deptId){
         this.deptId = deptId;
-        this.name = request.getName();
-        this.code = request.getCode();
-        this.birth = request.getBirth();
-        this.gender = request.getGender();
-        this.rank = request.getRank();
-        this.joiningDate = request.getJoiningDate();
-        this.retirementDate = request.getRetirementDate();
-        this.contractDailyWorkMinutes = (int)(request.getContractDailyWorkHour() * 60);
-        this.initialMonthlyIncome = request.getInitialMonthlyIncome();
+        this.name = requestDTO.getName();
+        this.birth = requestDTO.getBirth();
+        this.gender = requestDTO.getGender();
+        this.rank = requestDTO.getRank();
+        this.joiningDate = requestDTO.getJoiningDate();
+        this.contractDailyWorkMinutes = requestDTO.getContractDailyWorkHour()
+                .multiply(BigDecimal.valueOf(60))
+                .intValueExact();
+        this.initialMonthlyIncome = requestDTO.getInitialMonthlyIncome();
     }
 
     public void updateHourlyWage(int hourlyWage){

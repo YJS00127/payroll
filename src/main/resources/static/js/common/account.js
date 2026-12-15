@@ -35,7 +35,7 @@ function editUserName(userData){
     openModal({
         title: "사용자 이름 변경",
         fields: [
-            {name: "userName", label: "사용자 이름"}
+            {name: "userName", label: "사용자 이름", required: true}
         ],
         values: {
             userName: userData.userName
@@ -56,6 +56,8 @@ function editUserName(userData){
 }
 
 async function updateUserName(data){
+    if(!confirm("사용자명을 변경하시겠습니까?")) return;
+
     const response = await csrfFetch(`/api/user/account/name`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
@@ -63,8 +65,11 @@ async function updateUserName(data){
     });
     const result = await response.json();
 
-    if(!response.ok){
-        throw new Error(result.message)
+    if(!response.ok || result.result === "fail"){
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message)
@@ -74,9 +79,9 @@ function editPassword(){
     openModal({
         title: "비밀번호 변경",
         fields: [
-            {name: "currentPassword", label: "기존 비밀번호", type: "password"},
-            {name: "newPassword", label: "새 비밀번호", type: "password", newRow: true},
-            {name: "newPasswordConfirm", label: "새 비밀번호 확인", type: "password"},
+            {name: "currentPassword", label: "기존 비밀번호", type: "password", required: true},
+            {name: "newPassword", label: "새 비밀번호", type: "password", newRow: true, required: true},
+            {name: "newPasswordConfirm", label: "새 비밀번호 확인", type: "password", required: true},
         ],
         showSave: false,
         buttons: [
@@ -93,6 +98,8 @@ function editPassword(){
 }
 
 async function updatePassword(data){
+    if(!confirm("비밀번호를 변경하시겠습니까?")) return;
+
     const response = await csrfFetch(`/api/user/account/password`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
@@ -100,8 +107,11 @@ async function updatePassword(data){
     });
     const result = await response.json();
 
-    if(!response.ok){
-        throw new Error(result.message);
+    if(!response.ok || result.result === "fail"){
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);

@@ -29,8 +29,8 @@ async function loadHourlyWageData(page=searchHourlyWageParams.get("page") ?? 0, 
         {name: "code", label: "사원코드"},
         {name: "name", label: "사원명"},
         {name: "rank", label: "직급"},
-        {name: "joiningDate", label: "입사일"},
-        {name: "hourlyWage", label: "시급"},
+        {name: "joiningDate", label: "입사일", sortable: true},
+        {name: "hourlyWage", label: "시급", sortable: true},
         {
             type: "button",
             buttons: [{
@@ -39,7 +39,7 @@ async function loadHourlyWageData(page=searchHourlyWageParams.get("page") ?? 0, 
                 onClick: hourlyWage => editHourlyWage(hourlyWage)
             }]
         }
-    ]);
+    ], searchHourlyWageParams, loadHourlyWageData);
 
     document.getElementById("totalEmpCount").textContent =
         `총 ${pageData.totalElements}명`
@@ -104,7 +104,7 @@ async function editHourlyWage(hourlyWage){
             previousHourlyWage: hourlyWageData.hourlyWage,
             empInfo: `${hourlyWageData.name} (${hourlyWageData.code})`
         }, onSubmit: async data => {
-            await addSalaryHistory({
+            await addSalaryHistory(hourlyWageData.name, {
                 ...data,
                 empId: hourlyWage.id,
                 previousHourlyWage: hourlyWageData.hourlyWage
@@ -114,7 +114,9 @@ async function editHourlyWage(hourlyWage){
     })
 }
 
-async function addSalaryHistory(data){
+async function addSalaryHistory(name, data){
+    if(!confirm(`'${name}'의 시급을 변경하시겠습니까?`)) return;
+
     const response = await csrfFetch(`/api/salary`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
@@ -196,11 +198,11 @@ async function loadSalaryData(page=searchSalaryHistoryParams.get("page") ?? 0, p
     renderTable(".salary-history-list", salaryData, [
         {name: "empCode", label: "사원코드"},
         {name: "empName", label: "사원명"},
-        {name: "effectiveDate", label: "변경일"},
-        {name: "previousHourlyWage", label: "변경 전 시급"},
-        {name: "newHourlyWage", label: "변경 후 시급"},
+        {name: "effectiveDate", label: "변경일", sortable: true},
+        {name: "previousHourlyWage", label: "변경 전 시급", sortable: true},
+        {name: "newHourlyWage", label: "변경 후 시급", sortable: true},
         {name: "reason", label: "변경 사유"},
-    ]);
+    ], searchSalaryHistoryParams, loadSalaryData);
 
     document.getElementById("totalSalaryCount").textContent =
         `총 ${pageData.totalElements}건`;

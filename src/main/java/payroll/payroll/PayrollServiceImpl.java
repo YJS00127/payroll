@@ -267,6 +267,7 @@ public class PayrollServiceImpl implements PayrollService {
         }
 
         for(PayrollHistory payroll : payrolls){
+            System.out.println("급여 확정일: " + payroll.getConfirmedAt());
             if(payroll.getConfirmedAt() != null){
                 throw new IllegalArgumentException("확정된 급여는 재집계 할 수 없습니다");
             }
@@ -704,7 +705,7 @@ public class PayrollServiceImpl implements PayrollService {
                 ? retirementDate : end;
 
         if (workStart.isAfter(workEnd)) {
-            throw new IllegalArgumentException("해당 연도의 근무 기록이 없습니다.");
+            throw new IllegalArgumentException("해당 연도의 근무 기록이 없습니다");
         }
 
         int workMonths = workEnd.getMonthValue() - workStart.getMonthValue() + 1;

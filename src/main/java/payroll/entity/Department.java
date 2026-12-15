@@ -27,7 +27,7 @@ public class Department {
     private String name;
 
     @Comment("부서 코드")
-    @Column(name="code")
+    @Column(name="code", insertable = false, updatable = false)
     private String code;
 
     @Comment("부서 존재 여부")
@@ -50,10 +50,9 @@ public class Department {
         this.createdDeptDate = createdDeptDate;
     }
 
-//    부서 정보 수정
+    // 부서 정보 수정
     public void update(DeptRequestDTO request){
         this.name = request.getName();
-        this.code = request.getCode();
         this.createdDeptDate = request.getCreatedDeptDate();
     }
 

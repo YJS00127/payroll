@@ -14,8 +14,8 @@ public interface DepartmentRepository extends JpaRepository<Department, Long>, J
 
     boolean existsByCode(@Param("code") String code);
 
-    @Query("SELECT d.id FROM Department d WHERE d.name = :name")
-    Optional<Long> findIdByName(@Param("name")String name);
+    @Query("SELECT d.id FROM Department d WHERE d.code = :code")
+    Optional<Long> findIdByCode(@Param("code")String code);
 
     @Query("SELECT d.id FROM Department d WHERE d.code = :code AND d.deleteYn = 'N'")
     Optional<Long> findIdByCodeAndDeleteYn(@Param("code")String code);

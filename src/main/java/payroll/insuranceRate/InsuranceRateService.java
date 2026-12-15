@@ -1,5 +1,7 @@
 package payroll.insuranceRate;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import payroll.insuranceRate.dto.InsuranceRateRequestDTO;
 import payroll.insuranceRate.dto.InsuranceRateResponseDTO;
 import payroll.insuranceRate.dto.InsuranceRateSearchDTO;
@@ -8,7 +10,7 @@ import payroll.common.dto.ResultDTO;
 import java.util.List;
 
 public interface InsuranceRateService {
-    List<InsuranceRateResponseDTO> findInsuranceRate(InsuranceRateSearchDTO searchDTO);
+    Page<InsuranceRateResponseDTO> findInsuranceRate(InsuranceRateSearchDTO searchDTO, Pageable pageable);
 
     InsuranceRateResponseDTO findInsuranceRateById(Long Id);
 

@@ -13,27 +13,27 @@ import java.time.LocalDate;
 @Getter
 public class InsuranceRateRequestDTO {
     @NotNull(message = "국민연금 공제율을 입력해주세요")
-    @DecimalMax(value = "100.0", message = "국민연금 공제율은 100 미만이어야 합니다")
+    @DecimalMax(value = "99.0", inclusive = false, message = "100 미만으로 입력해주세요")
     @Min(value = 0, message = "국민연금 공제율은 음수가 될 수 없습니다")
     private BigDecimal nationalPensionRate;
 
     @NotNull(message = "건강보험 공제율을 입력해주세요")
-    @DecimalMax(value = "100.0", message = "건강보험 공제율은 100 미만이어야 합니다")
+    @DecimalMax(value = "99.0", inclusive = false, message = "100 미만으로 입력해주세요")
     @Min(value = 0, message = "건강보험 공제율은 음수가 될 수 없습니다")
     private BigDecimal healthInsuranceRate;
 
     @NotNull(message = "노인장기요양 공제율을 입력해주세요")
-    @DecimalMax(value = "100.0", message = "노인장기요양 공제율은 100 미만이어야 합니다")
+    @DecimalMax(value = "99.0", inclusive = false, message = "100 미만으로 입력해주세요")
     @Min(value = 0, message = "노인장기요양 공제율은 음수가 될 수 없습니다")
     private BigDecimal longTermCareInsuranceRate;
 
     @NotNull(message = "고용보험 공제율을 입력해주세요")
-    @DecimalMax(value = "100.0", message = "고용보험 공제율은 100 미만이어야 합니다")
+    @DecimalMax(value = "99.0", inclusive = false, message = "100 미만으로 입력해주세요")
     @Min(value = 0, message = "고용보험 공제율은 음수가 될 수 없습니다")
     private BigDecimal employmentInsuranceRate;
 
     @NotNull(message = "주민세 공제율을 입력해주세요")
-    @DecimalMax(value = "100.0", message = "주민세 공제율은 100 미만이어야 합니다")
+    @DecimalMax(value = "99.0", inclusive = false, message = "100 미만으로 입력해주세요")
     @Min(value = 0, message = "주민세 공제율은 음수가 될 수 없습니다")
     private BigDecimal localIncomeTaxRate;
 

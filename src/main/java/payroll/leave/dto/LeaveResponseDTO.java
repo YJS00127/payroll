@@ -13,7 +13,7 @@ public class LeaveResponseDTO {
     private double totalLeave;
     private double usedLeave;
     private double remainingLeave;
-    private int accruedLeave;
+    private double accruedLeave;
 
     public LeaveResponseDTO(LeaveRecord leaveRecord,
                             String empCode, String empName){

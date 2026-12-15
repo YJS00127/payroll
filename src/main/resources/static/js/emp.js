@@ -14,13 +14,13 @@ async function loadEmpData(page = searchParams.get("page") ?? 0, params = search
     // 사원 목록 출력
     renderTable(".employee-list", pageData.content, [
         {name: "id", type: "checkbox", className: "emp-checkbox"},
-        {name: "code"},
+        {name: "code", sortable: true},
         {name: "name"},
         {name: "deptName"},
         {name: "rank"},
-        {name: "joiningDate"},
-        {name: "hourlyWage"},
-        {name: "retirementDate"},
+        {name: "joiningDate", sortable: true},
+        {name: "hourlyWage", sortable: true},
+        {name: "retirementDate", sortable: true},
         {
             type: "button",
             roles: ["SUPER_ADMIN", "ADMIN"],
@@ -37,7 +37,7 @@ async function loadEmpData(page = searchParams.get("page") ?? 0, params = search
                 }
             ]
         }
-    ]);
+    ], searchParams, loadEmpData);
 
     // 퇴직일 컬럼 표시 여부
     document.querySelectorAll(".employee-list tr").forEach(tr => {
@@ -155,6 +155,7 @@ function addEmp() {
                 name: "contractDailyWorkMinutes",
                 label: "소정근로시간",
                 type: "number",
+                step: 0.5,
                 required: true
             }
         ],
@@ -193,10 +194,10 @@ async function editEmp(emp) {
         title: "사원 수정",
         fields: [
             {name: "name", label: "이름", required: true},
-            {name: "code", label: "사원코드", required: true},
+            {name: "code", label: "사원코드", disabled: true},
             {
-                name: "deptName",
-                label: "부서명",
+                name: "deptCode",
+                label: "부서정보",
                 type: "select",
                 options: deptOptions,
                 required: true
@@ -221,6 +222,7 @@ async function editEmp(emp) {
                 name: "contractDailyWorkHour",
                 label: "소정근로시간",
                 type: "number",
+                step: 0.5,
                 required: true
             },
             {
@@ -242,14 +244,16 @@ async function editEmp(emp) {
             contractDailyWorkHour : empData.contractDailyWorkMinutes / 60
         },
         onSubmit: async data => {
-            await updateEmp(emp.id, data);
+            await updateEmp(emp.id, emp.name, data);
             await loadEmpData(searchParams.get("page") ?? 0, searchParams);
         }
     })
 }
 
 // 사원 정보 수정
-async function updateEmp(id, data){
+async function updateEmp(id, name, data){
+    if(!confirm(`'${name}'의 정보를 수정하시겠습니까?`)) return;
+
     const response = await csrfFetch(`/api/emp/${id}`, {
       method: "PUT",
       headers: {"Content-Type" : "application/json"},
@@ -315,7 +319,7 @@ async function cancelRetirement(emp){
     await loadEmpData(searchParams);
 }
 
-// 사원 다중 삭제
+// 사원 다건 삭제
 async function delSelectedEmp(){
     const ids = [...document.querySelectorAll(".emp-checkbox:checked")]
         .map(checkbox => Number(checkbox.value));
@@ -346,7 +350,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const response = await fetch("/api/dept");
     const deptData = await response.json();
 
-    deptOptions = deptData.map(dept => ({
+    deptOptions = deptData.content.map(dept => ({
         value: dept.code,
         label: `${dept.name} (${dept.code})`
     }));
@@ -372,7 +376,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     createSearchBox([
         {name: "keyword", placeholder: "사원명 또는 사원코드 검색"},
         {
-            name: "deptName",
+            name: "deptCode",
             type: "select",
             placeholder: "부서 전체",
             options: deptOptions

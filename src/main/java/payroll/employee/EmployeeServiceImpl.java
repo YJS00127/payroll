@@ -43,25 +43,30 @@ public class EmployeeServiceImpl implements EmployeeService{
         return employeeRepository.findAll(spec, pageable)
                 .map(employee -> {
                     String deptName = departmentRepository.findNameById(employee.getDeptId());
+
                     return new EmpResponseDTO(employee, deptName);
                 });
     }
 
     @Override
-    public EmpResponseDTO findEmpById(Long id) {
+    public EmpDetailResponseDTO findEmpById(Long id) {
         Employee emp =  employeeRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
-        String deptName = departmentRepository.findNameById(emp.getDeptId());
+        Department dept = departmentRepository.findById(emp.getDeptId())
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 부서입니다"));
 
-        return new EmpResponseDTO(emp, deptName);
+        String deptCode = dept.getCode();
+        String deptName = dept.getName();
+
+        return new EmpDetailResponseDTO(emp, deptCode, deptName);
     }
 
     @Override
     @Transactional
     public void downloadEmpExcel(HttpServletResponse response){
         List<String> headers = List.of(
-                "이름", "부서명", "직급", "입사일", "생년월일",
+                "이름", "부서코드", "직급", "입사일", "생년월일",
                 "성별", "시급", "월평균 급여", "소정근로시간");
 
         excelService.downloadExcel("사원등록", headers, response);
@@ -153,11 +158,11 @@ public class EmployeeServiceImpl implements EmployeeService{
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
         if(emp.getJoiningDate().isAfter(retirementDate)){
-            throw new ValidationException("퇴사일은 입사일 이전일 수 없습니다");
+            throw new IllegalArgumentException("퇴사일은 입사일 이전일 수 없습니다");
         }
 
         if(emp.getRetirementDate() != null){
-            throw new ValidationException("이미 퇴사 처리된 사원입니다");
+            throw new IllegalArgumentException("이미 퇴사 처리된 사원입니다");
         }
 
         emp.updateRetirementDate(retirementDate);
@@ -172,7 +177,7 @@ public class EmployeeServiceImpl implements EmployeeService{
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
         if(emp.getRetirementDate() == null){
-            throw new ValidationException("이미 퇴사 취소된 사원입니다.");
+            throw new ValidationException("이미 퇴사 취소된 사원입니다");
         }
 
         emp.cancelRetirement();
@@ -203,8 +208,8 @@ public class EmployeeServiceImpl implements EmployeeService{
 
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
-            if(StringUtils.hasText(searchDTO.getDeptName())){
-                Long deptId = departmentRepository.findIdByName(searchDTO.getDeptName())
+            if(StringUtils.hasText(searchDTO.getDeptCode())){
+                Long deptId = departmentRepository.findIdByCode(searchDTO.getDeptCode())
                                 .orElse(null);
 
                 predicates.add(cb.equal(root.get("deptId"), deptId));
@@ -243,7 +248,7 @@ public class EmployeeServiceImpl implements EmployeeService{
 
         int seq = employeeRepository.findMaxCode(yearMonth)
                 .map(code -> Integer.parseInt(code.substring(4)))
-                .orElse(0) - 1;
+                .orElse(0) + 1;
 
         if(seq > 999){
             throw new IllegalArgumentException("해당 연월의 사원코드 생성 한도를 초과했습니다");
