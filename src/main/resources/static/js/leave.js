@@ -271,7 +271,7 @@ async function loadLeaveRecordData(page=searchRecordParams.get("page") ?? 0, par
         {name: "id", type: "checkbox", className: "leave-record-checkbox"},
         {name: "empCode", label: "사원코드"},
         {name: "empName", label: "사원명"},
-        {name: "yearMonth", label: "기준연월", sortable: true},
+        {name: "yearMonth", label: "기준연월", sortable: true, sortField: ["year", "month"]},
         {name: "totalLeave", label: "총 휴가", sortable: true},
         {name: "accruedLeave", label: "발생 휴가"},
         {name: "usedLeave", label: "사용 휴가", sortable: true},
