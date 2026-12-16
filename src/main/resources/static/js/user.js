@@ -76,7 +76,10 @@ async function addUser(){
             }
         ],
         onSubmit: async data => {
-            await saveUser(data);
+            await saveUser({
+                ...data,
+                role: data.role === "" ? null : data.role
+            });
             await loadUserData();
         }
     })

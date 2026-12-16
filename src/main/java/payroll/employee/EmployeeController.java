@@ -78,7 +78,7 @@ public class EmployeeController {
     }
 
     @DeleteMapping
-    public ResponseEntity<ResultDTO> deleteEmpAll(@RequestBody List<Long> id){
+    public ResponseEntity<ResultDTO> deleteSelectedEmp(@RequestBody List<Long> id){
         return ResponseEntity.ok(employeeService.delSelectedEmp(id));
     }
 }

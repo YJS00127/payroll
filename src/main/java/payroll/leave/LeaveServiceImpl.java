@@ -21,10 +21,7 @@ import payroll.common.excel.ExcelValidator;
 import payroll.common.leave.LeavePeriod;
 import payroll.entity.Employee;
 import payroll.entity.LeaveRecord;
-import payroll.leave.dto.LeaveRequestDTO;
-import payroll.leave.dto.LeaveResponseDTO;
-import payroll.leave.dto.LeaveSearchDTO;
-import payroll.leave.dto.LeaveUpdateRequestDTO;
+import payroll.leave.dto.*;
 import payroll.repository.EmployeeRepository;
 import payroll.repository.LeaveRecordRepository;
 
@@ -133,8 +130,11 @@ public class LeaveServiceImpl implements LeaveService{
 
                 dto.setEmpCode(v.get(0));
                 dto.setAccruedLeave(Double.parseDouble(v.get(1)));
-                dto.setYear(Integer.parseInt(v.get(2)));
-                dto.setMonth(Integer.parseInt(v.get(3)));
+                dto.setYearMonth(
+                        String.format("%04d-%02d",
+                                Integer.parseInt(v.get(1)),
+                                Integer.parseInt(v.get(2)))
+                );
 
                 excelValidator.validateDTO(dto);
 

@@ -112,8 +112,7 @@ function addPayroll(){
         title: "급여 등록",
         fields: [
             {name: "empCode", label: "사원코드", required: true},
-            {name: "year", label: "연도", type: "number", newRow: true, required: true},
-            {name: "month", label: "월", type: "number", required: true},
+            {name: "yearMonth", label: "기준연월", type: "text", yearMonthFormat: true, required: true},
             {name: "retroactivePay", label: "전월소급분", type: "number", placeholder: "0"},
             {name: "unpaidAllowance", label: "미지급수당", type: "number", placeholder: "0"},
             {name: "unpaidAllowanceReason", label: "미지급수당 사유"},
@@ -158,8 +157,7 @@ async function editPayroll(payroll){
         title: "급여 수정",
         fields: [
             {name: "empInfo", label: "사원정보", disabled: true},
-            {name: "year", label: "연도", type: "number", disabled: true, newRow: true},
-            {name: "month", label: "월", type: "number", disabled: true},
+            {name: "yearMonth", label: "기준연월", type: "text", yearMonthFormat: true, disabled: true},
             {name: "retroactivePay", label: "전월소급분", type: "number"},
             {name: "unpaidAllowance", label: "미지급수당", type: "number"},
             {name: "unpaidAllowanceReason", label: "미지급수당 사유"},
@@ -169,15 +167,17 @@ async function editPayroll(payroll){
             {name: "incomeTax", label: "소득세", type: "number"}
         ], values: {
             ...payrollData,
-            empInfo: `${payrollData.empName} (${payrollData.empCode})`
+            empInfo: `${payrollData.empName} (${payrollData.empCode})`,
+            yearMonth: `${payrollData.year}-${payrollData.month>9 ? payrollData.month : `0${payrollData.month}`}`
         }, onSubmit: async data => {
             await updatePayroll({
                 ...data,
                 id: payroll.id,
                 empCode: payroll.empCode,
                 empName: payroll.empName,
-                year: payroll.year,
-                month: payroll.month
+                year: payrollData.year,
+                month: payrollData.month,
+                yearMonth: document.querySelector('[name="yearMonth"]').value
             });
             await loadPayrollData(searchParams);
         }
@@ -189,6 +189,7 @@ async function editPayroll(payroll){
 }
 
 async function updatePayroll(data){
+    console.log("updatePayroll: ", data)
     if(!confirm(`'${data.empName}'의 ${data.year}년 ${data.month}월 급여 정보를 수정하시겠습니까?`)) return;
 
     const response = await csrfFetch(`/api/payroll/${data.id}`, {

@@ -163,8 +163,8 @@ public class LeaveUsageServiceImpl implements LeaveUsageService{
                 LeaveUsageRequestDTO dto = new LeaveUsageRequestDTO();
 
                 dto.setEmpCode(v.get(0));
-                dto.setStartDate(LocalDate.parse(v.get(1)));
-                dto.setEndDate(LocalDate.parse(v.get(2)));
+                dto.setStartDate(v.get(1));
+                dto.setEndDate(v.get(2));
                 dto.setLeaveType(v.get(3));
 
                 excelValidator.validateDTO(dto);

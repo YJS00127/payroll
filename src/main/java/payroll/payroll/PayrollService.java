@@ -21,7 +21,7 @@ public interface PayrollService {
 
     ResultDTO savePayroll(PayrollRequestDTO requestDTO);
 
-    void downloadPayrollExcel(HttpServletResponse response);
+    void downloadPayrollExcel(String yearMonth, HttpServletResponse response);
 
     ResultDTO uploadPayrollExcel(MultipartFile file);
 

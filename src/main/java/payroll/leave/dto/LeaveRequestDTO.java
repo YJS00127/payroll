@@ -5,32 +5,35 @@ import lombok.Getter;
 import lombok.Setter;
 import payroll.entity.LeaveRecord;
 
-import java.math.BigDecimal;
-
 @Getter
 @Setter
 public class LeaveRequestDTO {
     @NotBlank(message = "사원 코드를 입력해주세요")
     private String empCode;
-    @NotNull(message = "월차 발생 연도를 입력해주세요")
-    @Max(value = 2100, message = "기준 연도를 다시 입력해주세요")
-    @Min(value = 1900, message = "기준 연도를 다시 입력해주세요")
-    private Integer year;
-    @NotNull(message = "월차 발생 월을 입력해주세요")
-    @Max(value = 12, message = "기준 월을 다시 입력해주세요")
-    @Min(value = 1, message = "기준 월을 다시 입력해주세요")
-    private Integer month;
-    private String deleteYn;
+    @NotBlank(message = "월차 발생연월을 입려해주세요")
+    @Pattern(
+            regexp = "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$",
+            message = "올바른 연월을 입력해주세요"
+    )
+    private String yearMonth;
     @NotNull(message = "발생 월차를 입력해주세요")
     @Max(value = 70, message = "발생 월차를 다시 입력해주세요")
     @PositiveOrZero(message="발생 월차는 음수가 될 수 없습니다")
     private Double accruedLeave;
 
+    public int getYear(){
+        return Integer.parseInt(yearMonth.split("-")[0]);
+    }
+
+    public int getMonth(){
+        return Integer.parseInt(yearMonth.split("-")[1]);
+    }
+
     public LeaveRecord toEntity(Long empId, double carriedLeave) {
         return LeaveRecord.builder()
                 .empId(empId)
-                .year(this.year)
-                .month(this.month)
+                .year(getYear())
+                .month(getMonth())
                 .totalLeave(carriedLeave + this.accruedLeave)
                 .accruedLeave(this.accruedLeave)
                 .build();

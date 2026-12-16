@@ -1,6 +1,8 @@
 let searchUsageParams = new URLSearchParams();
 let searchRecordParams = new URLSearchParams();
+let searchHistoryParams = new URLSearchParams();
 
+// 휴가 이력 조회
 async function loadLeaveUsageData(page= searchUsageParams.get("page") ?? 0, params = searchUsageParams){
     searchUsageParams = new URLSearchParams(params);
     searchUsageParams.set("page", page);
@@ -42,6 +44,7 @@ async function loadLeaveUsageData(page= searchUsageParams.get("page") ?? 0, para
     document.querySelector(".selectAll").checked = false;
 }
 
+// 휴가 이력 엑셀 업로드
 async function uploadLeaveUsageExcel(){
     openModal({
         title: "엑셀 업로드",
@@ -58,6 +61,7 @@ async function uploadLeaveUsageExcel(){
     })
 }
 
+// 휴가 이력 엑셀 다운로드
 async function uploadLeaveUsageExcelData(file){
     if(!file){
         throw new Error("선택된 파일이 없습니다")
@@ -79,6 +83,7 @@ async function uploadLeaveUsageExcelData(file){
     alert(result.message)
 }
 
+// 휴가 이력 등록
 async function addLeaveUsage(){
     openModal({
         title: "휴가 이력 등록",
@@ -94,11 +99,11 @@ async function addLeaveUsage(){
                     {value: "반반차", label: "반반차"}
                 ]
             },
-            {name: "startDate", label: "휴가 시작일", type: "date", required: true},
-            {name: "endDate", label: "휴가 종료일", type: "date", required: true}
+            {name: "startDate", label: "휴가 시작일", type: "text",dateFormat: true, required: true},
+            {name: "endDate", label: "휴가 종료일", type: "text", dateFormat: true, required: true}
         ],
         onSubmit: async data => {
-            if(data.leaveType !== "휴가") {
+            if (data.leaveType === "반차" || data.leaveType === "반반차") {
                 data.endDate = data.startDate;
             }
             await saveLeaveUsage(data)
@@ -110,12 +115,13 @@ async function addLeaveUsage(){
     const endDate = document.querySelector('[name="endDate"]');
 
     function updateDateField() {
-        const isFullLeave = leaveType.value === "휴가";
+        const isPartialLeave =
+            leaveType.value === "반차" || leaveType.value === "반반차";
 
         endDate.closest(".modal-field").style.display =
-            isFullLeave ? "" : "none";
+            isPartialLeave ? "none" : "";
 
-        endDate.disabled = !isFullLeave;
+        endDate.disabled = isPartialLeave;
     }
 
     leaveType.addEventListener("change", updateDateField);
@@ -140,6 +146,8 @@ async function saveLeaveUsage(data){
     alert(result.message);
 }
 
+
+// 휴가 이력 수정
 async function editLeaveUsage(leaveUsage){
     const response = await fetch(`/api/leave-usage/${leaveUsage.id}`);
     const leaveUsageData = await response.json();
@@ -159,19 +167,21 @@ async function editLeaveUsage(leaveUsage){
                 ],
                 required: true
             },
-            {name: "startDate", label: "휴가 시작일", type: "date", required: true},
-            {name: "endDate", label: "휴가 종료일", type: "date", required: true}
+            {name: "startDate", label: "휴가 시작일", type: "text", dateFormat: true, required: true},
+            {name: "endDate", label: "휴가 종료일", type: "text", dateFormat: true, required: true}
         ], values: {
             ...leaveUsageData,
             empInfo: `${leaveUsageData.empName} (${leaveUsageData.empCode})`
         },
         onSubmit: async data => {
-            if(data.leaveType !== "휴가") {
+            if (data.leaveType === "반차" || data.leaveType === "반반차") {
                 data.endDate = data.startDate;
             }
+
             await updateLeaveUsage(leaveUsageData.id, {
                 ...data,
-                empName: leaveUsage.empName
+                empName: leaveUsage.empName,
+                empCode: leaveUsage.empCode
             });
             await loadLeaveUsageData(searchUsageParams);
         }
@@ -181,15 +191,17 @@ async function editLeaveUsage(leaveUsage){
     const endDate = document.querySelector('[name="endDate"]');
 
     function updateDateField() {
-        const isFullLeave = leaveType.value === "휴가";
+        const isPartialLeave =
+            leaveType.value === "반차" || leaveType.value === "반반차";
 
         endDate.closest(".modal-field").style.display =
-            isFullLeave ? "" : "none";
+            isPartialLeave ? "none" : "";
 
-        endDate.disabled = !isFullLeave;
+        endDate.disabled = isPartialLeave;
     }
 
     leaveType.addEventListener("change", updateDateField);
+    updateDateField();
 }
 
 async function updateLeaveUsage(id, data){
@@ -212,6 +224,8 @@ async function updateLeaveUsage(id, data){
     alert(result.message);
 }
 
+
+// 휴가 이력 단건 삭제
 async function delLeaveUsage(id){
     if(!confirm("해당 휴가를 삭제하시겠습니까?")) return;
 
@@ -228,6 +242,7 @@ async function delLeaveUsage(id){
     await loadLeaveUsageData(searchUsageParams);
 }
 
+// 휴가 이력 다건 삭제
 async function delSelectedLeaveUsage(){
     if(!confirm("선택된 휴가를 삭제하시겠습니까?")) return;
 
@@ -298,6 +313,7 @@ async function loadLeaveRecordData(page=searchRecordParams.get("page") ?? 0, par
     document.querySelector(".selectAll").checked = false;
 }
 
+// 휴가 현황 엑셀 업로드
 function uploadLeaveRecordExcel(){
     openModal({
         title: "엑셀 업로드",
@@ -314,6 +330,7 @@ function uploadLeaveRecordExcel(){
     })
 }
 
+// 휴가 현황 엑셀 다운로드
 async function uploadLeaveRecordExcelData(file){
     if(!file){
         throw new Error("선택한 파일이 없습니다");
@@ -335,14 +352,15 @@ async function uploadLeaveRecordExcelData(file){
     alert(result.message);
 }
 
+
+// 휴가 현황 등록
 async function addLeaveRecord(){
     openModal({
         title: "휴가 정보 등록",
         fields: [
             {name: "empCode", label: "사원코드", required: true},
-            {name: "accruedLeave", label: "발생 휴가 수", type: "number", step: 0.25, required: true},
-            {name: "year", label: "연도", type: "number", required: true},
-            {name: "month", label: "월", type: "number", required: true}
+            {name: "yearMonth", label: "기준연월", type: "text", yearMonthFormat: true, required: true},
+            {name: "accruedLeave", label: "발생 휴가 수", type: "number", step: 0.25, required: true}
         ],
         onSubmit: async data => {
             await saveLeaveRecord(data)
@@ -369,6 +387,8 @@ async function saveLeaveRecord(data){
     alert(result.message);
 }
 
+
+// 휴가 현황 수정
 async function editLeaveRecord(leaveRecord){
     const response = await fetch(`/api/leave-record/${leaveRecord.id}`)
     const recordData = await response.json();
@@ -377,20 +397,21 @@ async function editLeaveRecord(leaveRecord){
         title: "휴가 정보 수정",
         fields: [
             {name: "empInfo", label: "사원 정보", disabled: true},
+            {name: "yearMonth", label: "기준연월", type: "text", yearMonthFormat: true, required: true},
             {name: "totalLeave", label: "총 휴가", type: "number", required: true, step: 0.25},
             {name: "accruedLeave", label: "발생 휴가", type: "number", required: true, step: 0.25},
-            {name: "usedLeave", label: "사용 휴가", type: "number", required: true, step: 0.25},
-            {name: "year", label: "연도", type: "number", required: true},
-            {name: "month", label: "월", type: "number", required: true}
+            {name: "usedLeave", label: "사용 휴가", type: "number", required: true, step: 0.25}
         ], values: {
             ...recordData,
-            empInfo: `${recordData.empName} (${recordData.empCode})`
+            empInfo: `${recordData.empName} (${recordData.empCode})`,
+            yearMonth: `${recordData.year}-${recordData.month>9 ? recordData.month : `0${recordData.month}`}`
         }, onSubmit: async data => {
             await updateLeaveRecord(leaveRecord.id, {
                 ...data,
+                empCode: leaveRecord.empCode,
                 empName: leaveRecord.empName
-            })
-            await loadLeaveRecordData()
+            });
+            await loadLeaveRecordData();
         }
     })
 }
@@ -415,6 +436,7 @@ async function updateLeaveRecord(id, data){
     alert(result.message);
 }
 
+// 휴가 현황 단건 삭제
 async function delLeaveRecord(id){
     if(!confirm("해당 휴가 정보를 삭제하시겠습니까?")) return;
 
@@ -431,6 +453,7 @@ async function delLeaveRecord(id){
     await loadLeaveRecordData();
 }
 
+// 휴가 현황 다건 삭제
 async function delSelectedLeaveRecord(){
     if(!confirm("선택된 휴가 정보를 삭제하시겠습니까?")) return;
 
@@ -457,6 +480,7 @@ async function delSelectedLeaveRecord(){
     await loadLeaveRecordData();
 }
 
+// 탭별 체크박스 생성
 function setCheckbox(tabId, checkboxClass){
     const tab = document.getElementById(tabId);
     const selectAll = tab.querySelector(".selectAll");

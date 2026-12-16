@@ -27,6 +27,7 @@ import payroll.repository.*;
 import tools.jackson.databind.JsonNode;
 
 import java.math.BigDecimal;
+import java.time.DateTimeException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -111,9 +112,22 @@ public class PayrollServiceImpl implements PayrollService {
     }
 
     @Override
-    public void downloadPayrollExcel(HttpServletResponse response){
+    public void downloadPayrollExcel(String yearMonth, HttpServletResponse response){
+
+        YearMonth targetMonth;
+
+        try {
+            targetMonth = YearMonth.parse(yearMonth);
+        } catch (DateTimeException e){
+            throw new IllegalArgumentException("올바른 연월을 선택해주세요");
+        }
+
+        int year = targetMonth.getYear();
+        int month = targetMonth.getMonthValue();
+
+        
         List<String> headers = List.of(
-                "사원코드", "연도", "월", "전월소급분", "미지급수당", "미지급수당 사유",
+                "사원코드", "사원명", "연도", "월", "전월소급분", "미지급수당", "미지급수당 사유",
                 "식대", "기타수당", "퇴직정산소득세", "소득세"
         );
 
@@ -193,8 +207,7 @@ public class PayrollServiceImpl implements PayrollService {
 
                 PayrollRequestDTO dto = PayrollRequestDTO.builder()
                         .empCode(v.get(0))
-                        .year(Integer.parseInt(v.get(1)))
-                        .month(Integer.parseInt(v.get(2)))
+                        .yearMonth(v.get(1) + "-" + v.get(2))
                         .retroactivePay(Integer.parseInt(v.get(3)))
                         .unpaidAllowance(Integer.parseInt(v.get(4)))
                         .unpaidAllowanceReason(v.get(5))
@@ -277,8 +290,7 @@ public class PayrollServiceImpl implements PayrollService {
 
             PayrollRequestDTO requestDTO = PayrollRequestDTO.builder()
                     .empCode(empCode)
-                    .year(payroll.getYear())
-                    .month(payroll.getMonth())
+                    .yearMonth(payroll.getYear() + "-" + payroll.getMonth())
                     .retroactivePay(payroll.getRetroactivePay())
                     .unpaidAllowance(payroll.getUnpaidAllowance())
                     .unpaidAllowanceReason(payroll.getUnpaidAllowanceReason())

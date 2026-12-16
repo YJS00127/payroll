@@ -46,7 +46,8 @@ function addDept() {
             {
                 name: "createdDeptDate",
                 label: "부서 생성일",
-                type: "date",
+                type: "text",
+                dateFormat: true,
                 required: true
             }
         ],
@@ -87,7 +88,8 @@ async function editDept(dept){
             {
                 name: "createdDeptDate",
                 label: "부서생성일",
-                type: "date",
+                type: "type",
+                dateFormat: true,
                 required: true
             }
         ],

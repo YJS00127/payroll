@@ -55,7 +55,7 @@ public class PayslipServiceImpl implements PayslipService{
         payrollHistories.forEach(payroll -> payroll.confirmPayroll(requestDTO.getDate()));
 
 
-        return new ResultDTO("success", requestDTO.getIds().size() + "건 급여 확정 완료");
+        return new ResultDTO("success", "급여" + requestDTO.getIds().size() + "건 확정 완료");
     }
 
     @Override
@@ -70,7 +70,7 @@ public class PayslipServiceImpl implements PayslipService{
 
         payrollHistories.forEach(payroll -> payroll.confirmPaymentDate(requestDTO.getDate()));
 
-        return new ResultDTO("success", requestDTO.getIds().size() + "건 급여 지급 완료");
+        return new ResultDTO("success", "급여" + requestDTO.getIds().size() + "건 지급 완료");
     }
 
     @Override
@@ -90,7 +90,7 @@ public class PayslipServiceImpl implements PayslipService{
             payroll.cancelConfirmedAt();
         });
 
-        return new ResultDTO("success", "급여 확정 취소");
+        return new ResultDTO("success", "급여" + ids.size() + "건 확정 취소");
     }
 
     private Specification<PayrollHistory> createSpec(PayslipSearchDTO searchDTO){

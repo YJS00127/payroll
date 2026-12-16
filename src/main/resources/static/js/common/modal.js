@@ -40,9 +40,27 @@ function openModal({title, fields= [], values = {}, buttons = [], showSave= true
             });
         } else if(field.type === "textarea"){
             input = document.createElement("textarea");
-        } else{
+        } else {
             input = document.createElement("input");
             input.type = field.type ?? "text";
+        }
+
+        if (field.dateFormat) {
+            input.placeholder = "yyyy-MM-dd";
+            input.maxLength = 10;
+
+            input.addEventListener("input", () => {
+                requestAnimationFrame(() => formatDate(input));
+            });
+        }
+
+        if(field.yearMonthFormat){
+            input.placeholder = "yyyy-MM";
+            input.maxLength = 8;
+
+            input.addEventListener("input", () => {
+                requestAnimationFrame(() => formatYearMonth(input));
+            })
         }
 
         input.name = field.name;
@@ -83,6 +101,32 @@ function openModal({title, fields= [], values = {}, buttons = [], showSave= true
 
     modal.hidden = false;
 }
+
+// 날짜 입력 시 하이픈 자동 생성 및 삭제
+function formatDate(input) {
+    let value = input.value.replace(/[^0-9]/g, '').slice(0, 8);
+
+    if (value.length > 4) {
+        value = value.slice(0, 4) + '-' + value.slice(4);
+    }
+    if (value.length > 7) {
+        value = value.slice(0, 7) + '-' + value.slice(7);
+    }
+
+    input.value = value;
+}
+
+// year, month만 입력받는 필드 하이픈 자동 생성, 삭제
+function formatYearMonth(input){
+    let value = input.value.replace(/[^0-9]/g, '').slice(0,6);
+
+    if(value.length > 4){
+        value = value.slice(0,4) + '-' + value.slice(4);
+    }
+
+    input.value = value;
+}
+
 
 // 필드별 오류 표시
 function showFieldErrors(errors){
@@ -130,12 +174,11 @@ function clearFieldErrors(){
     });
 }
 
-
-
 function closeModal() {
     document.getElementById("modal").hidden = true;
     modalSubmitHandler = null;
 }
+
 
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("modalForm");

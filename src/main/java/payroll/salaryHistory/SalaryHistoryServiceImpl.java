@@ -121,7 +121,7 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
                 dto.setEmpId(emp.getId());
                 dto.setPreviousHourlyWage(emp.getHourlyWage());
                 dto.setNewHourlyWage(Integer.parseInt(v.get(1)));
-                dto.setEffectiveDate(LocalDate.parse(v.get(2)));
+                dto.setEffectiveDate(v.get(2));
                 dto.setReason(v.get(3));
 
                 excelValidator.validateDTO(dto);

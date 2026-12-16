@@ -51,17 +51,11 @@ function addInsurance(){
         title: "공제율 등록",
         fields: [
             {
-                name: "year",
-                label: "반영 해",
-                type: "number",
+                name: "yearMonth",
+                label: "반영 연월",
+                type: "text",
+                yearMonthFormat: true,
                 required: true
-            },
-            {
-                name: "month",
-                label: "반영 월",
-                type: "number",
-                required: true
-
             },
             {
                 name: "nationalPensionRate",
@@ -99,7 +93,7 @@ function addInsurance(){
             },
         ],
         onSubmit: async data => {
-            await saveInsurance(data);
+            await saveInsurance();
             await loadInsuranceData();
         }
     })
@@ -131,15 +125,10 @@ async function editInsurance(insurance){
         title: "공제율 수정",
         fields: [
             {
-                name: "year",
-                label: "반영 연도",
-                type: "number",
-                required: true
-            },
-            {
-                name: "month",
-                label: "반영 월",
-                type: "number",
+                name: "yearMonth",
+                label: "반영 연월",
+                type: "text",
+                yearMonthFormat: true,
                 required: true
             },
             {
@@ -180,18 +169,18 @@ async function editInsurance(insurance){
         ],
         values: {
             ...insuranceData,
-            year: insuranceData.effectiveDate.slice(0,4),
-            month: Number(insuranceData.effectiveDate.slice(5,7))
+            yearMonth: insuranceData.effectiveDate.slice(0,7)
         },
         onSubmit: async data => {
-            await updateInsurance(insurance.id, data);
+            const [year, month] = insuranceData.effectiveDate.slice(0,7).split("-")
+            await updateInsurance(insurance.id, year, month, data);
             await loadInsuranceData(searchParams);
         }
     })
 }
 
-async function updateInsurance(id, data){
-    if(!confirm(`${data.year}년 ${data.month}월 공제율 정보를 수정하시겠습니까?`)) return;
+async function updateInsurance(id, year, month, data){
+    if(!confirm(`${year}년 ${month}월 공제율 정보를 수정하시겠습니까?`)) return;
 
     const response = await csrfFetch(`/api/insurance-rate/${id}`, {
         method: "PUT",

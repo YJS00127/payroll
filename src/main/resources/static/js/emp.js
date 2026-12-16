@@ -130,8 +130,8 @@ function addEmp() {
                 options: rankOptions,
                 required: true
             },
-            {name: "joiningDate", label: "입사일", type: "date", newRow: true, required: true},
-            {name: "birth", label: "생년월일", type: "date", required: true},
+            {name: "joiningDate", label: "입사일", type: "text", dateFormat: true, newRow: true, required: true},
+            {name: "birth", label: "생년월일", type: "text", dateFormat: true, required: true},
             {
                 name: "gender",
                 label: "성별",
@@ -209,8 +209,8 @@ async function editEmp(emp) {
                 options: rankOptions,
                 required: true
             },
-            {name: "joiningDate", label: "입사일", type: "date", required: true},
-            {name: "birth", label: "생년월일", type: "date", required: true},
+            {name: "joiningDate", label: "입사일", type: "text", dateFormat: true, required: true},
+            {name: "birth", label: "생년월일", type: "text", dateFormat: true, required: true},
             {
                 name: "gender",
                 label: "성별",

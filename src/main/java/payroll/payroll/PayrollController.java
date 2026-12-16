@@ -17,6 +17,7 @@ import payroll.payroll.dto.PayrollResponseDTO;
 import payroll.payroll.dto.PayrollSearchDTO;
 
 import java.nio.charset.StandardCharsets;
+import java.time.YearMonth;
 import java.util.List;
 
 @RestController
@@ -39,6 +40,8 @@ public class PayrollController {
     @GetMapping("/excel")
     public void downloadPayrollExcel(HttpServletResponse response){
 
+        String yearMonth = YearMonth.now().toString();
+
         response.setHeader(
                 HttpHeaders.CONTENT_DISPOSITION,
                 ContentDisposition.attachment()
@@ -48,7 +51,7 @@ public class PayrollController {
 
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
-        payrollService.downloadPayrollExcel(response);
+        payrollService.downloadPayrollExcel(yearMonth, response);
     }
 
     @PostMapping

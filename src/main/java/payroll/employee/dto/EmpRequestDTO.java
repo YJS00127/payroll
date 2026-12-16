@@ -3,10 +3,12 @@ package payroll.employee.dto;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
+import payroll.common.validation.ValidDate;
 import payroll.entity.Employee;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 
 @Getter
 @Setter
@@ -16,13 +18,14 @@ public class EmpRequestDTO {
     @NotBlank(message = "사원명을 입력해주세요")
     @Size(max = 50, message = "50자 이하로 입력해주세요")
     private String name;
-    @NotNull(message = "생년월일을 입력해주세요")
-    @Past(message = "생년월일을 다시 입력해주세요")
-    private LocalDate birth;
+    @NotBlank(message = "생년월일을 입력해주세요")
+    @ValidDate(message = "올바른 생년월일을 입력해주세요")
+    private String birth;
     @Pattern(regexp = "부장|차장|과장|대리|사원|인턴|알바", message = "직급을 선택해주세요")
     private String rank;
-    @NotNull(message = "입사일을 입력해주세요")
-    private LocalDate joiningDate;
+    @NotBlank(message = "입사일을 입력해주세요")
+    @ValidDate(message = "올바른 입사일을 입력해주세요")
+    private String joiningDate;
     @Pattern(regexp = "남|여", message = "성별을 입력해주세요")
     private String gender;
     private LocalDateTime createdAt;
@@ -39,14 +42,26 @@ public class EmpRequestDTO {
     @Min(value = 0, message = "급여를 다시 입력해주세요")
     private Integer initialMonthlyIncome;
 
+    public LocalDate getBirth(){
+        return LocalDate.parse(birth);
+    }
+
+    public LocalDate getJoiningDate(){
+        return LocalDate.parse(joiningDate);
+    }
+
 
     @AssertTrue(message = "입사일 기준 만 15세 이상이어야 합니다")
-    public boolean isValidBirth() {
+    public boolean isBirth() {
         if (birth == null || joiningDate == null) {
             return true;
         }
 
-        return !birth.plusYears(15).isAfter(joiningDate);
+        try {
+            return !getBirth().plusYears(15).isAfter(getJoiningDate());
+        } catch (DateTimeParseException e) {
+            return true;
+        }
     }
 
     public Employee toEntity(Long deptId, String code){
@@ -54,9 +69,9 @@ public class EmpRequestDTO {
                 .deptId(deptId)
                 .name(this.name)
                 .code(code)
-                .birth(this.birth)
+                .birth(LocalDate.parse(this.birth))
                 .rank(this.rank)
-                .joiningDate(this.joiningDate)
+                .joiningDate(LocalDate.parse(this.joiningDate))
                 .gender(this.gender)
                 .hourlyWage(this.hourlyWage)
                 .contractDailyWorkMinutes(this.contractDailyWorkMinutes * 60)

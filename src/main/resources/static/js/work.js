@@ -39,7 +39,7 @@ async function loadAttendanceData(page = searchAttendanceParams.get("page") ?? 0
         {name: "id", type: "checkbox", className: "attendance-record-checkbox"},
         {name: "empCode", label: "사원코드"},
         {name: "empName", label: "사원명"},
-        {name: "workDate", label: "근로 날짜", sortable: true},
+        {name: "workDate", label: "근로 날짜", validDate: true, sortable: true},
         {name: "workTime", label: "근로 시간"},
         {name: "totalWorkHour", label: "총 근로 시간", sortable: true, sortField: "workMinutes"},
         {name: "status", label: "근로 상태"},
@@ -150,7 +150,7 @@ async function addAttendance(){
                 fullWidth: true,
                 required: true
             },
-            {name: "workDate", label: "근로일", type: "date", required: true},
+            {name: "workDate", label: "근로일", type: "text", dateFormat: true, required: true},
             {
                 name: "status",
                 label: "근로 상태",
@@ -203,7 +203,7 @@ async function editAttendance(attendance){
     openModal({
         title: "근태 수정",
         fields: [
-            {name: "workDate", label: "근로일", type: "date", required: true},
+            {name: "workDate", label: "근로일", type: "text", dateFormat: true, required: true},
             {
                 name: "status",
                 label: "근로 상태",
@@ -216,14 +216,17 @@ async function editAttendance(attendance){
         ],
         values: attendanceData,
         onSubmit: async data => {
-            await updateAttendance(attendance.id, attendance.empName, data);
+            await updateAttendance(attendance.id, attendance.empName, attendance.workDate, {
+                ...data,
+                empCode: attendance.empCode
+            });
             await loadAttendanceData();
         }
     })
 }
 
-async function updateAttendance(id, name, data){
-    if(!confirm(`'${name}'의 ${data.workDate} 근태 정보를 수정하시겠습니까?`)) return;
+async function updateAttendance(id, name, workDate, data){
+    if(!confirm(`'${name}'의 ${workDate} 근태 정보를 수정하시겠습니까?`)) return;
 
     const response = await csrfFetch(`/api/attendance/${id}`, {
         method: "PUT",

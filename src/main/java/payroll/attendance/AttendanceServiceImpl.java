@@ -17,6 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 import payroll.attendance.dto.AttendanceRequestDTO;
 import payroll.attendance.dto.AttendanceResponseDTO;
 import payroll.attendance.dto.AttendanceSearchDTO;
+import payroll.attendance.dto.AttendanceUpdateRequestDTO;
 import payroll.common.dto.ResultDTO;
 import payroll.common.excel.ExcelRow;
 import payroll.common.excel.ExcelService;
@@ -158,7 +159,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                 AttendanceRequestDTO dto = new AttendanceRequestDTO();
 
                 dto.setEmpCode(v.get(0));
-                dto.setWorkDate(LocalDate.parse(v.get(1)));
+                dto.setWorkDate((v.get(1)));
                 dto.setCheckIn(StringUtils.hasText(v.get(2)) ? LocalTime.parse(v.get(2)) : null);
                 dto.setCheckOut(StringUtils.hasText(v.get(3)) ? LocalTime.parse(v.get(3)) : null);
                 dto.setStatus(v.get(4));

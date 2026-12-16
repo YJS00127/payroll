@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import payroll.entity.Employee;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,5 +42,22 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
 
     @Query("SELECT Max(e.code) FROM Employee e WHERE e.code LIKE CONCAT(:yearMonth, '%')")
     Optional<String> findMaxCode(@Param("yearMonth")String yearMonth);
+
+    @Query("""
+        SELECT e FROM Employee e
+        WHERE e.deleteYn = 'N'
+            AND e.joiningDate <= :endDate
+            AND (e.retirementDate IS NULL OR e.retirementDate >= :startDate)
+            AND NOT EXISTS(
+                SELECT p.id FROM PayrollHistory p
+                WHERE p.empId = e.id
+                    AND p.year = :year
+                    AND p.month = :month
+                    AND p.deleteYn = 'N'
+            )
+        ORDER BY e.code
+     """)
+    List<Employee> findNotInsertPayrollEmployee(@Param("year") int year, @Param("month") int month,
+                                                @Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 }
 

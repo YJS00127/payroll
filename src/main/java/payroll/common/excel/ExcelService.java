@@ -32,6 +32,33 @@ public class ExcelService {
         }
     }
 
+
+    // 급여 등록 양식 다운로드 (사번, 사원명, 연월 입력된 양식 다운로드)
+    public void downloadExcel(String sheetName, List<String> headers, List<List<String>> rows, HttpServletResponse response) {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet(sheetName);
+            Row headerRow = sheet.createRow(0);
+
+            for(int i = 0; i < headers.size(); i++) {
+                headerRow.createCell(i).setCellValue(headers.get(i));
+                sheet.setColumnWidth(i, 20 * 200);
+            }
+
+            for(int i = 0; i < rows.size(); i++){
+                Row row = sheet.createRow(i + 1);
+                List<String> values = rows.get(i);
+
+                for(int j = 0; j < values.size(); j++) {
+                    row.createCell(j).setCellValue(values.get(j));
+                }
+            }
+
+            workbook.write(response.getOutputStream());
+        } catch(IOException e) {
+            throw new IllegalArgumentException("엑셀 파일을 다운로드할 수 없습니다");
+        }
+    }
+
     // 엑셀 업로드
     public List<ExcelRow> readExcel(MultipartFile file, List<String> headers) {
         List<ExcelRow> rows = new ArrayList<>();

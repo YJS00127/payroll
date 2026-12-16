@@ -97,7 +97,7 @@ async function editHourlyWage(hourlyWage){
             {name: "empInfo", label: "사원정보", disabled: true},
             {name: "previousHourlyWage", label: "변경 전 시급", disabled: true, newRow: true},
             {name: "newHourlyWage", label: "변경 후 시급", type: "number", required: true},
-            {name: "effectiveDate", label: "변경일", type: "date", required: true},
+            {name: "effectiveDate", label: "변경일", type: "text", dateFormat: true, required: true},
             {name: "reason", label: "변경 사유", required: true}
         ], values: {
             ...hourlyWageData,
@@ -135,26 +135,27 @@ async function addSalaryHistory(name, data){
 }
 
 function editSelectedHourlyWage(){
-    openModal({
-        title: "시급 변경",
-        fields: [
-            {name: "hourlyWage", label: "변경 될 시급", type: "number", required: true},
-            {name: "effectiveDate", label: "변경일", type: "date", required: true},
-            {name: "reason", label: "변경 사유", required: true}
-        ], onSubmit: async data => {
-            await addSalaryHistories(data)
-            await loadHourlyWageData(searchHourlyWageParams);
-        }
-    })
-}
-
-async function addSalaryHistories(data){
     const ids = [...document.querySelectorAll(".hourly-wage-checkbox:checked")]
         .map(checkbox => Number(checkbox.value));
 
     if(ids.length === 0){
         throw new Error("선택된 사원이 없습니다")
     }
+
+    openModal({
+        title: "시급 변경",
+        fields: [
+            {name: "hourlyWage", label: "변경 될 시급", type: "number", required: true},
+            {name: "effectiveDate", label: "변경일", type: "text", dateFormat: true, required: true},
+            {name: "reason", label: "변경 사유", required: true}
+        ], onSubmit: async data => {
+            await addSalaryHistories(data, ids)
+            await loadHourlyWageData(searchHourlyWageParams);
+        }
+    })
+}
+
+async function addSalaryHistories(data, ids){
 
     if(!confirm(`${ids.length}명의 시급을 변경하시겠습니까?`)) return;
 

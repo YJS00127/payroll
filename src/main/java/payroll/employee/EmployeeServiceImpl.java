@@ -112,8 +112,8 @@ public class EmployeeServiceImpl implements EmployeeService{
                 dto.setName(v.get(0));
                 dto.setDeptCode(v.get(1));
                 dto.setRank(v.get(2));
-                dto.setJoiningDate(LocalDate.parse(v.get(3)));
-                dto.setBirth(LocalDate.parse(v.get(4)));
+                dto.setJoiningDate((v.get(3)));
+                dto.setBirth((v.get(4)));
                 dto.setGender(v.get(5));
                 dto.setHourlyWage(Integer.parseInt(v.get(6)));
                 dto.setInitialMonthlyIncome(Integer.parseInt(v.get(7)));

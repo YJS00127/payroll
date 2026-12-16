@@ -26,7 +26,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handlerIllegalArgumentException(
             IllegalArgumentException e) {
 
-        log.error("400 Bad Request : {}", e.getMessage());
+        log.error("400 Bad Request: {}", e.getMessage());
         ErrorResponse response = new ErrorResponse("fail", e.getMessage());
         return ResponseEntity.badRequest().body(response);
     }
@@ -36,7 +36,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handlerEntityNotFoundException(
             EntityNotFoundException e){
 
-        log.error("404 Not Found : {}", e.getMessage());
+        log.error("404 Not Found: {}", e.getMessage());
         ErrorResponse response = new ErrorResponse("fail", e.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
@@ -52,13 +52,22 @@ public class GlobalExceptionHandler {
             String field = switch (error.getField()){
                 case "validCheckIn" -> "checkIn";
                 case "validCheckOut" -> "checkOut";
+                case "validReasonNull", "validReason" -> "unpaidAllowanceReason";
                 default -> error.getField();
             };
 
-            errors.putIfAbsent(field, error.getDefaultMessage());
+            String code = error.getCode();
+
+            if("NotBlank".equals(code) ||
+                    "NotNull".equals(code) ||
+                    "NotEmpty".equals(code)){
+                errors.put(field, error.getDefaultMessage());
+            } else{
+                errors.putIfAbsent(field, error.getDefaultMessage());
+            }
         }
 
-        log.error("400 Bad Request : 입력값 검증 실패", e);
+        log.error("400 Bad Request: 입력값 검증 실패", e);
 
         return ResponseEntity.badRequest()
                 .body(new ErrorResponse("fail", "입력값을 확인해주세요", errors));
