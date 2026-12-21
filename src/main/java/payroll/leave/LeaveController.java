@@ -9,9 +9,11 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import payroll.common.dto.ResultDTO;
+import payroll.common.security.CustomUserDetails;
 import payroll.leave.dto.*;
 
 import java.nio.charset.StandardCharsets;
@@ -55,8 +57,9 @@ public class LeaveController {
     }
 
     @PostMapping
-    public ResponseEntity<ResultDTO> insertLeave(@RequestBody @Valid LeaveRequestDTO requestDTO){
-        return ResponseEntity.ok(leaveService.saveLeave(requestDTO));
+    public ResponseEntity<ResultDTO> insertLeave(@RequestBody @Valid LeaveRequestDTO requestDTO,
+                                                 @AuthenticationPrincipal CustomUserDetails userDetails){
+        return ResponseEntity.ok(leaveService.saveLeave(requestDTO, userDetails));
     }
 
     @PostMapping("/excel")

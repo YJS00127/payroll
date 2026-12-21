@@ -1,6 +1,7 @@
 package payroll.entity;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
 import org.hibernate.annotations.Comment;
 
@@ -12,7 +13,7 @@ import java.time.LocalDateTime;
 public class LeaveHistory {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "leave_history_seq")
-    @SequenceGenerator(name = "leave_history_seq", sequenceName = "leave_history_seq")
+    @SequenceGenerator(name = "leave_history_seq", sequenceName = "leave_history_seq", allocationSize = 1)
     private Long id;
 
     @Column(name = "emp_id")
@@ -39,6 +40,17 @@ public class LeaveHistory {
     private String userId;
 
     @Comment("row 생성일")
-    @Column(name = "created_at", insertable = false)
+    @Column(name = "created_at", insertable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @Builder
+    public LeaveHistory(Long empId, int year, int month, double accruedLeave,
+                        String accruedReason, String userId){
+        this.empId = empId;
+        this.year = year;
+        this.month = month;
+        this.accruedLeave = accruedLeave;
+        this.accruedReason = accruedReason;
+        this.userId = userId;
+    }
 }

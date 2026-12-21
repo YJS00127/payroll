@@ -19,10 +19,13 @@ import payroll.common.excel.ExcelRow;
 import payroll.common.excel.ExcelService;
 import payroll.common.excel.ExcelValidator;
 import payroll.common.leave.LeavePeriod;
+import payroll.common.security.CustomUserDetails;
 import payroll.entity.Employee;
+import payroll.entity.LeaveHistory;
 import payroll.entity.LeaveRecord;
 import payroll.leave.dto.*;
 import payroll.repository.EmployeeRepository;
+import payroll.repository.LeaveHistoryRepository;
 import payroll.repository.LeaveRecordRepository;
 
 import java.time.LocalDate;
@@ -38,6 +41,7 @@ public class LeaveServiceImpl implements LeaveService {
 
     private final LeaveRecordRepository leaveRecordRepository;
     private final EmployeeRepository employeeRepository;
+    private final LeaveHistoryRepository leaveHistoryRepository;
     private final ExcelService excelService;
     private final ExcelValidator excelValidator;
 
@@ -71,59 +75,66 @@ public class LeaveServiceImpl implements LeaveService {
     @Override
     @Transactional
     public void downloadLeaveRecordExcel(String type, String yearMonth, HttpServletResponse response) {
-        List<String> headers = List.of("사원코드", "사원명", "연도", "월", "발생 휴가 수");
+        List<String> headers = List.of("사원코드", "사원명", "연도", "월", "발생 휴가 일 수", "휴가 발생 사유");
+        if(type.equals("ANNUAL")) {
+            YearMonth targetMonth = YearMonth.parse(yearMonth);
 
-        YearMonth targetMonth = YearMonth.parse(yearMonth);
+            validateExcelPeriod(type, targetMonth);
 
-        validateExcelPeriod(type, targetMonth);
+            int year = targetMonth.getYear();
+            int month = targetMonth.getMonthValue();
 
-        int year = targetMonth.getYear();
-        int month = targetMonth.getMonthValue();
+            LocalDate baseDate = targetMonth.atDay(1);
+            LocalDate oneYearAgo = baseDate.minusYears(1);
 
-        LocalDate baseDate = targetMonth.atDay(1);
-        LocalDate oneYearAgo = baseDate.minusYears(1);
+            List<Employee> employees;
+            List<List<String>> rows = new ArrayList<>();
 
-        List<Employee> employees;
-
-        if("ANNUAL".equals(type)){
             employees = employeeRepository.findAnnualLeaveEmployees(year, oneYearAgo, baseDate);
-        } else{
-            employees = employeeRepository.findMonthlyLeaveEmployees(year, month, baseDate, oneYearAgo)
-                    .stream()
-                    .filter(emp -> isMonthlyLeaveEmployee(emp, targetMonth))
-                    .toList();
+
+            if (employees.isEmpty()) {
+                throw new IllegalArgumentException("등록할 휴가 대상 사원이 없습니다");
+            }
+
+            for (Employee emp : employees) {
+                rows.add(List.of(
+                        emp.getCode(),
+                        emp.getName(),
+                        String.valueOf(year),
+                        String.valueOf(month),
+                        "",
+                        "정기 연차 발생"
+                ));
+            }
+
+            excelService.downloadExcel("휴가 등록", headers, rows, response);
+
+            return;
         }
 
-        if(employees.isEmpty()){
-            throw new IllegalArgumentException("등록할 휴가 대상 사원이 없습니다");
-        }
-
-        List<List<String>> rows = new ArrayList<>();
-
-        for (Employee emp : employees) {
-            rows.add(List.of(
-                    emp.getCode(),
-                    emp.getName(),
-                    String.valueOf(year),
-                    String.valueOf(month),
-                    ""
-            ));
-        }
-
-        excelService.downloadExcel("휴가 등록", headers, rows, response);
+        excelService.downloadExcel("휴가 등록", headers, response);
     }
 
     @Override
     @Transactional
-    public ResultDTO saveLeave(LeaveRequestDTO requestDTO) {
+    public ResultDTO saveLeave(LeaveRequestDTO requestDTO, CustomUserDetails userDetails) {
 
         Employee emp = employeeRepository.findByCode(requestDTO.getEmpCode())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
-        LeaveRecord leaveRecord = createLeaveRecord(requestDTO, emp);
+        if(!leaveRecordRepository.existsByEmpIdAndYearAndMonthAndDeleteYn(emp.getId(), requestDTO.getYear(), requestDTO.getMonth(), "N")) {
 
+            LeaveRecord leaveRecord = createLeaveRecord(requestDTO, emp);
 
-        leaveRecordRepository.save(leaveRecord);
+            leaveRecordRepository.save(leaveRecord);
+            leaveHistoryRepository.save(leaveHistoryBuilder(emp, requestDTO, userDetails));
+        } else{
+            LeaveRecord leaveRecord = leaveRecordRepository.findByEmpIdAndYearAndMonth(emp.getId(), requestDTO.getYear(), requestDTO.getMonth())
+                    .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 휴가 정보입니다"));
+
+            leaveRecord.addLeave(requestDTO);
+            leaveHistoryRepository.save(leaveHistoryBuilder(emp, requestDTO, userDetails));
+        }
 
         return new ResultDTO("success", "휴가 정보 저장 성공");
     }
@@ -286,9 +297,7 @@ public class LeaveServiceImpl implements LeaveService {
         };
     }
 
-
-    private LeaveRecord createLeaveRecord(
-            LeaveRequestDTO requestDTO, Employee emp) {
+    private LeaveRecord createLeaveRecord(LeaveRequestDTO requestDTO, Employee emp) {
 
         Long empId = emp.getId();
 
@@ -297,11 +306,6 @@ public class LeaveServiceImpl implements LeaveService {
         );
 
         LocalDate previousDate = requestDate.minusMonths(1);
-
-        if (leaveRecordRepository.existsByEmpIdAndYearAndMonthAndDeleteYn(
-                empId, requestDTO.getYear(), requestDTO.getMonth(), "N")) {
-            throw new EntityExistsException("이미 존재하는 휴가 정보입니다");
-        }
 
         double carriedLeave = 0;
 
@@ -320,13 +324,19 @@ public class LeaveServiceImpl implements LeaveService {
         return requestDTO.toEntity(empId, carriedLeave);
     }
 
+    private LeaveHistory leaveHistoryBuilder(Employee emp, LeaveRequestDTO requestDTO, CustomUserDetails userDetails){
+        return LeaveHistory.builder()
+                .empId(emp.getId())
+                .year(requestDTO.getYear())
+                .month(requestDTO.getMonth())
+                .accruedLeave(requestDTO.getAccruedLeave())
+                .accruedReason(requestDTO.getAccruedReason())
+                .userId(userDetails.getUsername())
+                .build();
+    }
+
     // 엑셀 등록 유형 및 연월 검증
     private void validateExcelPeriod(String type, YearMonth targetMonth) {
-
-        if (!"ANNUAL".equals(type) && !"MONTHLY".equals(type)) {
-            throw new IllegalArgumentException("올바른 등록 유형을 선택해주세요");
-        }
-
         if ("ANNUAL".equals(type) && targetMonth.getMonthValue() != 1) {
             throw new IllegalArgumentException("정기 연차는 1월에만 등록할 수 있습니다");
         }

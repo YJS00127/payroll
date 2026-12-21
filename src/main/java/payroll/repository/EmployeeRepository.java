@@ -72,17 +72,4 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
     """)
     List<Employee> findAnnualLeaveEmployees(@Param("year") int year, @Param("oneYearAgo") LocalDate oneYearAgo, @Param("baseDate") LocalDate baseDate);
 
-
-    // 기타 휴가 발생 시 휴가 현황(leave_record) 엑셀 양식 다운로드 (월차 발생, 특근 보상휴가 발생 등)
-    @Query("""
-        SELECT e FROM Employee e
-        WHERE e.deleteYn = 'N'
-          AND e.joiningDate <= :endDate
-          AND (e.retirementDate IS NULL
-            OR e.retirementDate >= :startDate)
-        ORDER BY e.code
-    """)
-    List<Employee> findOtherLeaveEmployees(@Param("year") int year, @Param("month") int month,
-                                             @Param("startDate") LocalDate startDate, @Param("onYearAgo") LocalDate oneYearDate);
 }
-

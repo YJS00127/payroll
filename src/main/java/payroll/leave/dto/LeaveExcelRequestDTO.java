@@ -11,7 +11,7 @@ public class LeaveExcelRequestDTO {
 
     @NotBlank(message = "등록 유형을 선택해주세요")
     @Pattern(
-            regexp = "^(ANNUAL|MONTHLY)$",
+            regexp = "^(ANNUAL|OTHER)$",
             message = "올바른 등록 유형을 선택해주세요"
     )
     private String type;

@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Comment;
+import payroll.leave.dto.LeaveRequestDTO;
 import payroll.leave.dto.LeaveUpdateRequestDTO;
 
 @Getter
@@ -26,6 +27,10 @@ public class LeaveRecord {
     @Column(name = "month")
     private int month;
 
+    @Comment("발생 월차")
+    @Column(name = "accrued_leave")
+    private double accruedLeave;
+
     @Comment("총 월차")
     @Column(name = "total_leave")
     private double totalLeave;
@@ -42,10 +47,6 @@ public class LeaveRecord {
     @Column(name = "delete_yn", insertable = false)
     private String deleteYn;
 
-    @Comment("발생 월차")
-    @Column(name = "accrued_leave")
-    private double accruedLeave;
-
     @Builder
     public LeaveRecord(Long empId, int year, int month, double totalLeave,
                        double usedLeave, double accruedLeave){
@@ -56,6 +57,12 @@ public class LeaveRecord {
         this.accruedLeave = accruedLeave;
         this.usedLeave = usedLeave;
         this.remainingLeave = totalLeave - usedLeave;
+    }
+
+    public void addLeave(LeaveRequestDTO requestDTO){
+        this.accruedLeave += requestDTO.getAccruedLeave();
+        this.totalLeave += requestDTO.getAccruedLeave();
+        this.remainingLeave = this.totalLeave - this.usedLeave;
     }
 
     public void update(LeaveUpdateRequestDTO requestDTO){
