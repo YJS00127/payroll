@@ -17,11 +17,11 @@ public interface LeaveService {
 
     LeaveResponseDTO findLeaveById(Long id);
 
-    void downloadLeaveRecordExcel(HttpServletResponse response);
+    void downloadLeaveRecordExcel(String type, String yearMonth, HttpServletResponse response);
 
     ResultDTO saveLeave(LeaveRequestDTO requestDTO);
 
-    ResultDTO uploadLeaveRecordExcel(MultipartFile file);
+    ResultDTO uploadLeaveRecordExcel(MultipartFile file, String type);
 
     ResultDTO updateLeave(Long id, LeaveUpdateRequestDTO requestDTO);
 

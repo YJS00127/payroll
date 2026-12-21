@@ -99,8 +99,8 @@ async function addLeaveUsage(){
                     {value: "반반차", label: "반반차"}
                 ]
             },
-            {name: "startDate", label: "휴가 시작일", type: "text",dateFormat: true, required: true},
-            {name: "endDate", label: "휴가 종료일", type: "text", dateFormat: true, required: true}
+            {name: "startDate", label: "휴가 시작일", type: "text", placeholder: "yyyy-MM-dd", dateFormat: true, required: true},
+            {name: "endDate", label: "휴가 종료일", type: "text", placeholder: "yyyy-MM-dd", dateFormat: true, required: true}
         ],
         onSubmit: async data => {
             if (data.leaveType === "반차" || data.leaveType === "반반차") {
@@ -167,8 +167,8 @@ async function editLeaveUsage(leaveUsage){
                 ],
                 required: true
             },
-            {name: "startDate", label: "휴가 시작일", type: "text", dateFormat: true, required: true},
-            {name: "endDate", label: "휴가 종료일", type: "text", dateFormat: true, required: true}
+            {name: "startDate", label: "휴가 시작일", type: "text", placeholder: "yyyy-MM-dd", dateFormat: true, required: true},
+            {name: "endDate", label: "휴가 종료일", type: "text", placeholder: "yyyy-MM-dd", dateFormat: true, required: true}
         ], values: {
             ...leaveUsageData,
             empInfo: `${leaveUsageData.empName} (${leaveUsageData.empCode})`
@@ -330,6 +330,68 @@ function uploadLeaveRecordExcel(){
     })
 }
 
+function downloadLeaveRecordExcel(){
+    openModal({
+        title: "엑셀 양식 다운로드",
+        fields: [
+            {
+                name: "type",
+                label: "휴가 유형",
+                type: "select",
+                required: true,
+                options: [
+                    {label: "정기 연차", value: "ANNUAL"},
+                    {label: "기타 휴가", value: "OTHER"}
+                ]
+            },
+            {
+                name: "yearMonth",
+                label: "부여 시기",
+                type: "text",
+                yearMonthFormat: true,
+                required: true
+            }
+        ],
+        values: {
+            type: "ANNUAL"
+        },
+        onSubmit: async data => {
+            const yearMonth = data.type === "ANNUAL" && data.yearMonth ? data.yearMonth + "-01" : data.yearMonth;
+
+            const response = await fetch(`/api/leave-record/excel?type=${data.type}&yearMonth=${encodeURIComponent(yearMonth)}`)
+
+            if(!response.ok){
+                throw await response.json();
+            }
+
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `휴가 현황 등록 양식_${yearMonth}.xlsx`;
+            link.click();
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+    });
+
+    const type = document.querySelector(`.modal-field [name="type"]`);
+    const yearMonth = document.querySelector(`.modal-field [name="yearMonth"]`);
+
+    function updateDateField() {
+        const isAnnual = type.value === "ANNUAL";
+
+        yearMonth.placeholder = isAnnual ? "yyyy" : "yyyy-MM";
+        yearMonth.maxLength = isAnnual ? 4 : 7;
+        yearMonth.value = "";
+    }
+
+    type.addEventListener("change", updateDateField);
+    updateDateField();
+}
+
+
 // 휴가 현황 엑셀 다운로드
 async function uploadLeaveRecordExcelData(file){
     if(!file){
@@ -359,7 +421,7 @@ async function addLeaveRecord(){
         title: "휴가 정보 등록",
         fields: [
             {name: "empCode", label: "사원코드", required: true},
-            {name: "yearMonth", label: "기준연월", type: "text", yearMonthFormat: true, required: true},
+            {name: "yearMonth", label: "기준연월", type: "text", placeholder: "yyyy-MM-dd", yearMonthFormat: true, required: true},
             {name: "accruedLeave", label: "발생 휴가 수", type: "number", step: 0.25, required: true}
         ],
         onSubmit: async data => {

@@ -12,7 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import payroll.common.dto.ResultDTO;
-import payroll.common.excel.ExcelRequestDTO;
+import payroll.payroll.dto.PayrollExcelRequestDTO;
 import payroll.payroll.dto.PayrollRequestDTO;
 import payroll.payroll.dto.PayrollResponseDTO;
 import payroll.payroll.dto.PayrollSearchDTO;
@@ -38,7 +38,7 @@ public class PayrollController {
     }
 
     @GetMapping("/excel")
-    public void downloadPayrollExcel(@Valid @ModelAttribute ExcelRequestDTO requestDTO, HttpServletResponse response){
+    public void downloadPayrollExcel(@Valid @ModelAttribute PayrollExcelRequestDTO requestDTO, HttpServletResponse response){
 
         response.setHeader(
                 HttpHeaders.CONTENT_DISPOSITION,

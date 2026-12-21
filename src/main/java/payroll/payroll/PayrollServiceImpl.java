@@ -162,10 +162,13 @@ public class PayrollServiceImpl implements PayrollService {
 
     @Override
     @Transactional
-    public ResultDTO uploadPayrollExcel(MultipartFile file){
+    public ResultDTO uploadPayrollExcel(MultipartFile file) {
+
         List<String> headers = List.of(
-                "사원코드", "사원명", "연도", "월", "전월소급분", "미지급수당", "미지급수당 사유",
-                "식대", "기타수당", "퇴직정산소득세", "소득세");
+                "사원코드", "사원명", "연도", "월",
+                "전월소급분", "미지급수당", "미지급수당 사유",
+                "식대", "기타수당", "퇴직정산소득세", "소득세"
+        );
 
         List<ExcelRow> rows = excelService.readExcel(file, headers);
 
@@ -173,70 +176,55 @@ public class PayrollServiceImpl implements PayrollService {
             throw new IllegalArgumentException("등록할 급여 정보가 없습니다");
         }
 
-        List<PayrollHistory> payrolls = new ArrayList<>();
-        List<String> errors = new ArrayList<>();
-
         Set<String> payrollKeys = new HashSet<>();
+        Set<String> targetYearMonths = new HashSet<>();
 
-        String targetYearMonth = null;
+        List<PayrollHistory> payrolls = excelValidator.validateRows(rows, row -> {
 
-        for (ExcelRow row : rows) {
-            int rowNum = row.getRowNum();
+            List<String> v = row.getValues();
 
-            try {
-                List<String> v = row.getValues();
+            PayrollRequestDTO dto = PayrollRequestDTO.builder()
+                    .empCode(v.get(0))
+                    .yearMonth(String.format("%04d-%02d",
+                            Integer.parseInt(v.get(2)),
+                            Integer.parseInt(v.get(3))))
+                    .retroactivePay(Integer.parseInt(v.get(4)))
+                    .unpaidAllowance(Integer.parseInt(v.get(5)))
+                    .unpaidAllowanceReason(v.get(6))
+                    .dailyMealAllowance(Integer.parseInt(v.get(7)))
+                    .otherAllowance(Integer.parseInt(v.get(8)))
+                    .retirementIncomeTax(Integer.parseInt(v.get(9)))
+                    .incomeTax(Integer.parseInt(v.get(10)))
+                    .build();
 
-                PayrollRequestDTO dto = PayrollRequestDTO.builder()
-                        .empCode(v.get(0))
-                        .yearMonth(v.get(2) + "-" + v.get(3))
-                        .retroactivePay(Integer.parseInt(v.get(4)))
-                        .unpaidAllowance(Integer.parseInt(v.get(5)))
-                        .unpaidAllowanceReason(v.get(6))
-                        .dailyMealAllowance(Integer.parseInt(v.get(7)))
-                        .otherAllowance(Integer.parseInt(v.get(8)))
-                        .retirementIncomeTax(Integer.parseInt(v.get(9)))
-                        .incomeTax(Integer.parseInt(v.get(10)))
-                        .build();
+            // DTO 검증
+            excelValidator.validateDTO(dto);
 
-                excelValidator.validateDTO(dto);
-
-                // 동일한 산정연월인지 확인
-                if (targetYearMonth == null) {
-                    targetYearMonth = dto.getYearMonth();
-                }
-
-                if (!targetYearMonth.equals(dto.getYearMonth())) {
-                    throw new IllegalArgumentException("산정연월이 일치하지 않습니다");
-                }
-
-                // 엑셀 내부 중복 검증
-                String key = dto.getEmpCode() + "-" + dto.getYearMonth();
-
-                if (!payrollKeys.add(key)) {
-                    throw new IllegalArgumentException("엑셀 내 중복된 급여 기록입니다");
-                }
-
-                // 급여 검증 및 생성
-                PayrollHistory payroll = createPayrollHistory(dto);
-
-                payrolls.add(payroll);
-
-            } catch (NumberFormatException e) {
-                errors.add(rowNum + "행: 숫자 입력 항목을 확인해주세요");
-
-            } catch (IllegalArgumentException | EntityNotFoundException | EntityExistsException e) {
-                errors.add(rowNum + "행: " + e.getMessage());
-            }
-        }
-            // 전체 오류 반환
-            if (!errors.isEmpty()) {
-                throw new IllegalArgumentException(String.join("\n", errors));
+            // 산정연월 검증
+            if (!targetYearMonths.isEmpty() &&
+                    !targetYearMonths.contains(dto.getYearMonth())) {
+                throw new IllegalArgumentException("산정연월이 일치하지 않습니다");
             }
 
-            // 오류가 없는 경우에만 전체 저장
-            payrollHistoryRepository.saveAll(payrolls);
+            targetYearMonths.add(dto.getYearMonth());
 
-            return new ResultDTO("success", "급여 " + payrolls.size() + "건 저장 완료");
+            // 엑셀 내부 중복 검증
+            String key = dto.getEmpCode() + "-" + dto.getYearMonth();
+
+            if (!payrollKeys.add(key)) {
+                throw new IllegalArgumentException("엑셀 내 중복된 급여 기록입니다");
+            }
+
+            // 급여 검증 및 생성
+            return createPayrollHistory(dto);
+        });
+
+        payrollHistoryRepository.saveAll(payrolls);
+
+        return new ResultDTO(
+                "success",
+                "급여 " + payrolls.size() + "개 저장 완료"
+        );
     }
 
     @Override

@@ -1,4 +1,4 @@
-package payroll.common.excel;
+package payroll.payroll.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -7,7 +7,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class ExcelRequestDTO {
+public class PayrollExcelRequestDTO {
     @NotBlank(message = "급여 산정연월을 입력해주세요")
     @Pattern(
             regexp = "^(?!0000)[0-9]{4}-(0[1-9]|1[0-2])$",

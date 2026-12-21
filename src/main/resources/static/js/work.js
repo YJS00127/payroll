@@ -150,7 +150,7 @@ async function addAttendance(){
                 fullWidth: true,
                 required: true
             },
-            {name: "workDate", label: "근로일", type: "text", dateFormat: true, required: true},
+            {name: "workDate", label: "근로일", type: "text", placeholder: "yyyy-MM-dd", dateFormat: true, required: true},
             {
                 name: "status",
                 label: "근로 상태",
@@ -203,7 +203,7 @@ async function editAttendance(attendance){
     openModal({
         title: "근태 수정",
         fields: [
-            {name: "workDate", label: "근로일", type: "text", dateFormat: true, required: true},
+            {name: "workDate", label: "근로일", type: "text", placeholder: "yyyy-MM-dd", dateFormat: true, required: true},
             {
                 name: "status",
                 label: "근로 상태",

@@ -75,13 +75,8 @@ public class EmployeeServiceImpl implements EmployeeService{
     @Override
     @Transactional
     public ResultDTO saveEmp(EmpRequestDTO requestDTO) {
-        Long deptId = departmentRepository.findIdByCodeAndDeleteYn(requestDTO.getDeptCode())
-                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 부서입니다"));
-        Employee emp = requestDTO.toEntity(deptId, generateEmpCode(requestDTO.getJoiningDate()));
 
-        if(employeeRepository.existsByCode(emp.getCode())){
-            throw new EntityExistsException("해당 코드의 사원이 이미 존재합니다");
-        }
+        Employee emp = createEmp(requestDTO, new HashMap<>());
 
         employeeRepository.save(emp);
 
@@ -101,31 +96,29 @@ public class EmployeeServiceImpl implements EmployeeService{
             throw new IllegalArgumentException("등록할 사원 정보가 없습니다");
         }
 
-        for (ExcelRow row : rows) {
-            int rowNum = row.getRowNum();
+        Map<String, Integer> lastSequences = new HashMap<>();
 
-            try {
-                List<String> v = row.getValues();
+        List<Employee> employees = excelValidator.validateRows(rows, row -> {
+            List<String> v = row.getValues();
 
-                EmpRequestDTO dto = new EmpRequestDTO();
+            EmpRequestDTO dto = new EmpRequestDTO();
 
-                dto.setName(v.get(0));
-                dto.setDeptCode(v.get(1));
-                dto.setRank(v.get(2));
-                dto.setJoiningDate((v.get(3)));
-                dto.setBirth((v.get(4)));
-                dto.setGender(v.get(5));
-                dto.setHourlyWage(Integer.parseInt(v.get(6)));
-                dto.setInitialMonthlyIncome(Integer.parseInt(v.get(7)));
-                dto.setContractDailyWorkMinutes(Integer.parseInt(v.get(8)));
+            dto.setName(v.get(0));
+            dto.setDeptCode(v.get(1));
+            dto.setRank(v.get(2));
+            dto.setJoiningDate((v.get(3)));
+            dto.setBirth((v.get(4)));
+            dto.setGender(v.get(5));
+            dto.setHourlyWage(Integer.parseInt(v.get(6)));
+            dto.setInitialMonthlyIncome(Integer.parseInt(v.get(7)));
+            dto.setContractDailyWorkMinutes(Integer.parseInt(v.get(8)));
 
-                excelValidator.validateDTO(dto);
-                saveEmp(dto);
-            } catch (RuntimeException e) {
-                throw new IllegalArgumentException(rowNum + "행: " + e.getMessage(), e);
-            }
-        }
-        return new ResultDTO("success", "사원 " + rows.size() + "명 등록 성공");
+            excelValidator.validateDTO(dto);
+
+            return createEmp(dto, lastSequences);
+        });
+
+        return new ResultDTO("success", "사원 " + employees.size() + "명 등록 성공");
     }
 
     @Override
@@ -243,16 +236,41 @@ public class EmployeeServiceImpl implements EmployeeService{
         };
     }
 
-    private String generateEmpCode(LocalDate joiningDate){
+    private Employee createEmp(EmpRequestDTO requestDTO, Map<String, Integer> lastSequences){
+
+        Long deptId = departmentRepository.findIdByCodeAndDeleteYn(requestDTO.getDeptCode())
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 부서입니다"));
+
+        String empCode = generateEmpCode(requestDTO.getJoiningDate(), lastSequences);
+
+        Employee emp = requestDTO.toEntity(deptId, empCode);
+
+        if(employeeRepository.existsByCode(empCode)){
+            throw new EntityExistsException("해당 코드의 사원이 이미 존재합니다");
+        }
+
+        return emp;
+    }
+
+    private String generateEmpCode(LocalDate joiningDate, Map<String, Integer> lastSequences) {
+
         String yearMonth = joiningDate.format(DateTimeFormatter.ofPattern("yyMM"));
 
-        int seq = employeeRepository.findMaxCode(yearMonth)
-                .map(code -> Integer.parseInt(code.substring(4)))
-                .orElse(0) + 1;
+        Integer lastSeq = lastSequences.get(yearMonth);
 
-        if(seq > 999){
+        if (lastSeq == null) {
+            lastSeq = employeeRepository.findMaxCode(yearMonth)
+                    .map(code -> Integer.parseInt(code.substring(4)))
+                    .orElse(0);
+        }
+
+        int seq = lastSeq + 1;
+
+        if (seq > 999) {
             throw new IllegalArgumentException("해당 연월의 사원코드 생성 한도를 초과했습니다");
         }
+
+        lastSequences.put(yearMonth, seq);
 
         return yearMonth + String.format("%03d", seq);
     }

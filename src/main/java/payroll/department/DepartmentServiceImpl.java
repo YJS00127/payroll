@@ -125,5 +125,4 @@ public class DepartmentServiceImpl implements DepartmentService{
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }
-
 }

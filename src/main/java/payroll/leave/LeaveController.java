@@ -12,10 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import payroll.common.dto.ResultDTO;
-import payroll.leave.dto.LeaveRequestDTO;
-import payroll.leave.dto.LeaveResponseDTO;
-import payroll.leave.dto.LeaveSearchDTO;
-import payroll.leave.dto.LeaveUpdateRequestDTO;
+import payroll.leave.dto.*;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -39,16 +36,22 @@ public class LeaveController {
     }
 
     @GetMapping("/excel")
-    public void downloadLeaveRecordExcel(HttpServletResponse response){
+    public void downloadLeaveRecordExcel(@Valid @ModelAttribute LeaveExcelRequestDTO requestDTO,
+                                         HttpServletResponse response){
         response.setHeader(
                 HttpHeaders.CONTENT_DISPOSITION,
                 ContentDisposition.attachment()
                         .filename("휴가 현황 엑셀 등록 양식.xlsx", StandardCharsets.UTF_8)
                         .build().toString()
         );
+
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
-        leaveService.downloadLeaveRecordExcel(response);
+        leaveService.downloadLeaveRecordExcel(
+                requestDTO.getType(),
+                requestDTO.getYearMonth(),
+                response
+        );
     }
 
     @PostMapping
@@ -57,8 +60,9 @@ public class LeaveController {
     }
 
     @PostMapping("/excel")
-    public ResponseEntity<ResultDTO> uploadLeaveRecordExcel(MultipartFile file){
-        return ResponseEntity.ok(leaveService.uploadLeaveRecordExcel(file));
+    public ResponseEntity<ResultDTO> uploadLeaveRecordExcel(@RequestParam("file") MultipartFile file,
+                                                            @RequestParam("type") String type){
+        return ResponseEntity.ok(leaveService.uploadLeaveRecordExcel(file, type));
     }
 
     @PutMapping("/{id}")

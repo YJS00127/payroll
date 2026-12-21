@@ -147,7 +147,7 @@ function addPayroll(){
         title: "급여 등록",
         fields: [
             {name: "empCode", label: "사원코드", required: true},
-            {name: "yearMonth", label: "기준연월", type: "text", yearMonthFormat: true, required: true},
+            {name: "yearMonth", label: "기준연월", type: "text", placeholder: "yyyy-MM-dd", yearMonthFormat: true, required: true},
             {name: "retroactivePay", label: "전월소급분", type: "number", placeholder: "0"},
             {name: "unpaidAllowance", label: "미지급수당", type: "number", placeholder: "0"},
             {name: "unpaidAllowanceReason", label: "미지급수당 사유"},
@@ -192,14 +192,14 @@ async function editPayroll(payroll){
         title: "급여 수정",
         fields: [
             {name: "empInfo", label: "사원정보", disabled: true},
-            {name: "yearMonth", label: "기준연월", type: "text", yearMonthFormat: true, disabled: true},
-            {name: "retroactivePay", label: "전월소급분", type: "number"},
-            {name: "unpaidAllowance", label: "미지급수당", type: "number"},
+            {name: "yearMonth", label: "기준연월", type: "text", placeholder: "yyyy-MM-dd", yearMonthFormat: true, disabled: true},
+            {name: "retroactivePay", label: "전월소급분", type: "number", placeholder: "0"},
+            {name: "unpaidAllowance", label: "미지급수당", type: "number", placeholder: "0"},
             {name: "unpaidAllowanceReason", label: "미지급수당 사유"},
-            {name: "dailyMealAllowance", label: "식대", type: "number"},
-            {name: "otherAllowance", label: "기타수당", type: "number"},
-            {name: "retirementIncomeTax", label: "퇴직정산소득세", type: "number", newRow: true},
-            {name: "incomeTax", label: "소득세", type: "number"}
+            {name: "dailyMealAllowance", label: "식대", type: "number", placeholder: "0"},
+            {name: "otherAllowance", label: "기타수당", type: "number", placeholder: "0"},
+            {name: "retirementIncomeTax", label: "퇴직정산소득세", type: "number", placeholder: "0", newRow: true},
+            {name: "incomeTax", label: "소득세", type: "number", placeholder: "0"}
         ], values: {
             ...payrollData,
             empInfo: `${payrollData.empName} (${payrollData.empCode})`,
