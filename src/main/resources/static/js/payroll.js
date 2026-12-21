@@ -45,6 +45,41 @@ async function loadPayrollData(page=searchParams.get("page") ?? 0, params = sear
     document.getElementById("selectAll").checked = false;
 }
 
+function downloadPayrollExcel() {
+    openModal({
+        title: "급여 엑셀 양식 다운로드",
+        fields: [{
+            name: "yearMonth",
+            label: "급여 산정연월",
+            type: "text",
+            yearMonthFormat: true,
+            required: true
+        }],
+        onSubmit: async data => {
+            const response = await fetch(`/api/payroll/excel?yearMonth=${encodeURIComponent(data.yearMonth)}`);
+
+            if(!response.ok){
+                const result = await response.json();
+                const error = new Error(result.message);
+                error.errors = result.errors;
+
+                throw error;
+            }
+
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `급여대장_${data.yearMonth}.xlsx`;
+            link.click();
+
+            URL.revokeObjectURL(url);
+        }
+    })
+}
+
+
 function uploadPayrollExcel() {
     openModal({
         title: "급여 엑셀 업로드",

@@ -57,7 +57,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
             )
         ORDER BY e.code
      """)
-    List<Employee> findNotInsertPayrollEmployee(@Param("year") int year, @Param("month") int month,
+    List<Employee> findNotInsertPayrollEmployees(@Param("year") int year, @Param("month") int month,
                                                 @Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 }
 

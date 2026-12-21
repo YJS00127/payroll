@@ -235,8 +235,7 @@ async function editEmp(emp) {
                 name: "hourlyWage",
                 label: "시급",
                 type: "number",
-                disabled: true,
-                required: true
+                disabled: true
             },
         ],
         values: {

@@ -12,12 +12,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import payroll.common.dto.ResultDTO;
+import payroll.common.excel.ExcelRequestDTO;
 import payroll.payroll.dto.PayrollRequestDTO;
 import payroll.payroll.dto.PayrollResponseDTO;
 import payroll.payroll.dto.PayrollSearchDTO;
 
 import java.nio.charset.StandardCharsets;
-import java.time.YearMonth;
 import java.util.List;
 
 @RestController
@@ -38,20 +38,21 @@ public class PayrollController {
     }
 
     @GetMapping("/excel")
-    public void downloadPayrollExcel(HttpServletResponse response){
-
-        String yearMonth = YearMonth.now().toString();
+    public void downloadPayrollExcel(@Valid @ModelAttribute ExcelRequestDTO requestDTO, HttpServletResponse response){
 
         response.setHeader(
                 HttpHeaders.CONTENT_DISPOSITION,
                 ContentDisposition.attachment()
-                        .filename("급여 엑셀 등록 양식.xlsx", StandardCharsets.UTF_8)
+                        .filename(
+                                "급여 엑셀 등록 양식_" + requestDTO.getYearMonth() + ".xlsx",
+                                StandardCharsets.UTF_8
+                        )
                         .build().toString()
         );
 
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 
-        payrollService.downloadPayrollExcel(yearMonth, response);
+        payrollService.downloadPayrollExcel(requestDTO.getYearMonth(), response);
     }
 
     @PostMapping

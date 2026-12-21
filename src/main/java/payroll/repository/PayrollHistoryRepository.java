@@ -15,9 +15,6 @@ public interface PayrollHistoryRepository extends JpaRepository<PayrollHistory, 
     @Query(value = "SELECT SUM(gross_salary) FROM payroll_history WHERE emp_id = :empId AND year = :year AND delete_yn = 'N'", nativeQuery = true)
     Optional<Integer> sumYearGrossSalary(@Param("empId") Long empId, @Param("year") int year);
 
-    @Query(value = "SELECT SUM(health_insurance) FROM payroll_history WHERE emp_id = :empId AND year = :year", nativeQuery = true)
-    Optional<Integer> sumYearHealthInsurance(@Param("empId")Long empId, @Param("year")int year);
-
     @Query("SELECT p FROM PayrollHistory p WHERE p.id IN :ids AND p.deleteYn = 'N'")
     List<PayrollHistory> findByIds(@Param("ids") List<Long> ids);
 

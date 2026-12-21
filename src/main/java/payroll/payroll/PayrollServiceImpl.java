@@ -33,9 +33,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -125,61 +123,37 @@ public class PayrollServiceImpl implements PayrollService {
         int year = targetMonth.getYear();
         int month = targetMonth.getMonthValue();
 
+        LocalDate startDate = targetMonth.atDay(1);
+        LocalDate endDate = targetMonth.atEndOfMonth();
+
+        List<Employee> employees = employeeRepository.findNotInsertPayrollEmployees(year, month, startDate, endDate);
+
+        if(employees.isEmpty()) {
+            throw new IllegalArgumentException("등록할 급여 대상 사원이 없습니다");
+        }
         
         List<String> headers = List.of(
                 "사원코드", "사원명", "연도", "월", "전월소급분", "미지급수당", "미지급수당 사유",
                 "식대", "기타수당", "퇴직정산소득세", "소득세"
         );
 
-        excelService.downloadExcel("급여대장", headers, response);
+        List<List<String>> rows = new ArrayList<>();
+
+        for(Employee emp : employees){
+            rows.add(List.of(
+                    emp.getCode(), emp.getName(), String.valueOf(year), String.format("%02d", month),
+                    "", "", "", "", "", "", ""
+                    ));
+        }
+
+        excelService.downloadExcel("급여대장", headers, rows, response);
     }
 
     @Override
     @Transactional
     public ResultDTO savePayroll(PayrollRequestDTO requestDTO) {
-        Employee emp = employeeRepository.findByCode(requestDTO.getEmpCode())
-                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
-        if (payrollHistoryRepository.existsByEmpIdAndYearAndMonth(emp.getId(), requestDTO.getYear(), requestDTO.getMonth())) {
-            throw new EntityExistsException("이미 존재하는 급여 기록입니다");
-        }
 
-        LocalDate retirementDate = emp.getRetirementDate();
-
-        LocalDate requestDate = LocalDate.of(requestDTO.getYear(), requestDTO.getMonth(), 1);
-
-        if (retirementDate != null && requestDate.isAfter(retirementDate)) {
-            throw new IllegalArgumentException("퇴사 이후의 급여는 생성할 수 없습니다");
-        }
-
-        // 시급
-        int hourlyWage = emp.getHourlyWage();
-        // 지급항목
-        PayrollHistoryPaymentDTO payment = calculatePayment(requestDTO, emp, null);
-        // 급여합계
-        int grossSalary = payment.grossSalary();
-        // 공제항목
-        PayrollHistoryDeductionDTO deduction = calculateDeduction(requestDTO, grossSalary, emp);
-        // 공제합계
-        int totalDeduction = deduction.totalDeduction();
-        // 실수령액
-        int netSalary = grossSalary - totalDeduction;
-
-        PayrollHistory payroll = PayrollHistory.builder()
-                .empId(emp.getId()).hourlyWage(hourlyWage)
-                .basicSalary(payment.getBasicSalary()).weeklyHolidayPay(payment.getWeeklyHolidayPay())
-                .retroactivePay(payment.getRetroactivePay()).deductionAmount(payment.getDeductionAmount())
-                .monthlyLeavePay(payment.getMonthlyLeavePay()).dailyMealAllowance(payment.getDailyMealAllowance())
-                .overtimePay(payment.getOverTimePay()).unpaidAllowance(payment.getUnpaidAllowance())
-                .unpaidAllowanceReason(payment.getUnpaidAllowanceReason()).otherAllowance(payment.getOtherAllowance())
-                .holidayWorkPay(payment.getHolidayWorkPay())
-                .nationalPension(deduction.getNationalPension()).healthInsurance(deduction.getHealthInsurance())
-                .longTermCareInsurance(deduction.getLongTermCareInsurance()).employmentInsurance(deduction.getEmploymentInsurance())
-                .healthInsuranceAdjustment(deduction.getHealthInsuranceAdjustment()).longTermCareAdjustment(deduction.getLongTermCareAdjustment())
-                .retirementIncomeTax(deduction.getRetirementIncomeTax()).retirementLocalIncomeTax(deduction.getRetirementLocalIncomeTax())
-                .incomeTax(deduction.getIncomeTax()).localIncomeTax(deduction.getLocalIncomeTax())
-                .grossSalary(grossSalary).totalDeduction(totalDeduction).netSalary(netSalary)
-                .year(requestDTO.getYear()).month(requestDTO.getMonth())
-                .build();
+        PayrollHistory payroll = createPayrollHistory(requestDTO);
 
         payrollHistoryRepository.save(payroll);
 
@@ -190,7 +164,7 @@ public class PayrollServiceImpl implements PayrollService {
     @Transactional
     public ResultDTO uploadPayrollExcel(MultipartFile file){
         List<String> headers = List.of(
-                "사원코드", "연도", "월", "전월소급분", "미지급수당", "미지급수당 사유",
+                "사원코드", "사원명", "연도", "월", "전월소급분", "미지급수당", "미지급수당 사유",
                 "식대", "기타수당", "퇴직정산소득세", "소득세");
 
         List<ExcelRow> rows = excelService.readExcel(file, headers);
@@ -199,31 +173,70 @@ public class PayrollServiceImpl implements PayrollService {
             throw new IllegalArgumentException("등록할 급여 정보가 없습니다");
         }
 
+        List<PayrollHistory> payrolls = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
+
+        Set<String> payrollKeys = new HashSet<>();
+
+        String targetYearMonth = null;
+
         for (ExcelRow row : rows) {
             int rowNum = row.getRowNum();
 
-            try{
+            try {
                 List<String> v = row.getValues();
 
                 PayrollRequestDTO dto = PayrollRequestDTO.builder()
                         .empCode(v.get(0))
-                        .yearMonth(v.get(1) + "-" + v.get(2))
-                        .retroactivePay(Integer.parseInt(v.get(3)))
-                        .unpaidAllowance(Integer.parseInt(v.get(4)))
-                        .unpaidAllowanceReason(v.get(5))
-                        .dailyMealAllowance(Integer.parseInt(v.get(6)))
-                        .otherAllowance(Integer.parseInt(v.get(7)))
-                        .retirementIncomeTax(Integer.parseInt(v.get(8)))
-                        .incomeTax(Integer.parseInt(v.get(9)))
+                        .yearMonth(v.get(2) + "-" + v.get(3))
+                        .retroactivePay(Integer.parseInt(v.get(4)))
+                        .unpaidAllowance(Integer.parseInt(v.get(5)))
+                        .unpaidAllowanceReason(v.get(6))
+                        .dailyMealAllowance(Integer.parseInt(v.get(7)))
+                        .otherAllowance(Integer.parseInt(v.get(8)))
+                        .retirementIncomeTax(Integer.parseInt(v.get(9)))
+                        .incomeTax(Integer.parseInt(v.get(10)))
                         .build();
 
                 excelValidator.validateDTO(dto);
-                savePayroll(dto);
-            } catch(IllegalArgumentException e){
-                throw new IllegalArgumentException(rowNum + "행: " + e.getMessage());
+
+                // 동일한 산정연월인지 확인
+                if (targetYearMonth == null) {
+                    targetYearMonth = dto.getYearMonth();
+                }
+
+                if (!targetYearMonth.equals(dto.getYearMonth())) {
+                    throw new IllegalArgumentException("산정연월이 일치하지 않습니다");
+                }
+
+                // 엑셀 내부 중복 검증
+                String key = dto.getEmpCode() + "-" + dto.getYearMonth();
+
+                if (!payrollKeys.add(key)) {
+                    throw new IllegalArgumentException("엑셀 내 중복된 급여 기록입니다");
+                }
+
+                // 급여 검증 및 생성
+                PayrollHistory payroll = createPayrollHistory(dto);
+
+                payrolls.add(payroll);
+
+            } catch (NumberFormatException e) {
+                errors.add(rowNum + "행: 숫자 입력 항목을 확인해주세요");
+
+            } catch (IllegalArgumentException | EntityNotFoundException | EntityExistsException e) {
+                errors.add(rowNum + "행: " + e.getMessage());
             }
         }
-        return new ResultDTO("success", "급여 " + rows.size() + "개 저장 완료");
+            // 전체 오류 반환
+            if (!errors.isEmpty()) {
+                throw new IllegalArgumentException(String.join("\n", errors));
+            }
+
+            // 오류가 없는 경우에만 전체 저장
+            payrollHistoryRepository.saveAll(payrolls);
+
+            return new ResultDTO("success", "급여 " + payrolls.size() + "건 저장 완료");
     }
 
     @Override
@@ -328,6 +341,53 @@ public class PayrollServiceImpl implements PayrollService {
     }
 
 
+    private PayrollHistory createPayrollHistory(PayrollRequestDTO requestDTO) {
+
+        Employee emp = employeeRepository.findByCode(requestDTO.getEmpCode())
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
+
+        if (payrollHistoryRepository.existsByEmpIdAndYearAndMonth(emp.getId(), requestDTO.getYear(), requestDTO.getMonth())) {
+            throw new EntityExistsException("이미 존재하는 급여 기록입니다");
+        }
+
+        LocalDate retirementDate = emp.getRetirementDate();
+
+        LocalDate requestDate = LocalDate.of(requestDTO.getYear(), requestDTO.getMonth(), 1);
+
+        if (retirementDate != null && requestDate.isAfter(retirementDate)) {
+            throw new IllegalArgumentException("퇴사 이후의 급여는 생성할 수 없습니다");
+        }
+
+        // 시급
+        int hourlyWage = emp.getHourlyWage();
+        // 지급항목
+        PayrollHistoryPaymentDTO payment = calculatePayment(requestDTO, emp, null);
+        // 급여합계
+        int grossSalary = payment.grossSalary();
+        // 공제항목
+        PayrollHistoryDeductionDTO deduction = calculateDeduction(requestDTO, grossSalary, emp);
+        // 공제합계
+        int totalDeduction = deduction.totalDeduction();
+        // 실수령액
+        int netSalary = grossSalary - totalDeduction;
+
+        return PayrollHistory.builder()
+                .empId(emp.getId()).hourlyWage(hourlyWage)
+                .basicSalary(payment.getBasicSalary()).weeklyHolidayPay(payment.getWeeklyHolidayPay())
+                .retroactivePay(payment.getRetroactivePay()).deductionAmount(payment.getDeductionAmount())
+                .monthlyLeavePay(payment.getMonthlyLeavePay()).dailyMealAllowance(payment.getDailyMealAllowance())
+                .overtimePay(payment.getOverTimePay()).unpaidAllowance(payment.getUnpaidAllowance())
+                .unpaidAllowanceReason(payment.getUnpaidAllowanceReason()).otherAllowance(payment.getOtherAllowance())
+                .holidayWorkPay(payment.getHolidayWorkPay())
+                .nationalPension(deduction.getNationalPension()).healthInsurance(deduction.getHealthInsurance())
+                .longTermCareInsurance(deduction.getLongTermCareInsurance()).employmentInsurance(deduction.getEmploymentInsurance())
+                .healthInsuranceAdjustment(deduction.getHealthInsuranceAdjustment()).longTermCareAdjustment(deduction.getLongTermCareAdjustment())
+                .retirementIncomeTax(deduction.getRetirementIncomeTax()).retirementLocalIncomeTax(deduction.getRetirementLocalIncomeTax())
+                .incomeTax(deduction.getIncomeTax()).localIncomeTax(deduction.getLocalIncomeTax())
+                .grossSalary(grossSalary).totalDeduction(totalDeduction).netSalary(netSalary)
+                .year(requestDTO.getYear()).month(requestDTO.getMonth())
+                .build();
+    }
 
     private boolean isRetirement(LocalDate retirementDate,int year, int month){
         if(retirementDate == null){
@@ -400,7 +460,7 @@ public class PayrollServiceImpl implements PayrollService {
 
         // 특정 사원의 특정 달 근로 정보 (총 근로시간, 총 근로일, 주차일수, 주차시간 등)
         WorkHistory workHistory = workHistoryRepository.findByEmpIdAndYearAndMonth(empId, year, month)
-                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 근무기록입니다"));
+                .orElseThrow(() -> new EntityNotFoundException(year + "년 " + month + "월" + "에 근무기록이 존재하지 않습니다"));
 
         // 휴일 근로 수당 계산을 위한 특정 사원, 특정 달의 일단위 근로 정보
         List<AttendanceRecord> attendance = attendanceRecordRepository.findByEmpIdPeriod(empId, start, end);
