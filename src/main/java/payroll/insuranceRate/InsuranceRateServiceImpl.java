@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import payroll.common.deadLine.PayrollDeadline;
 import payroll.insuranceRate.dto.InsuranceRateRequestDTO;
 import payroll.insuranceRate.dto.InsuranceRateResponseDTO;
 import payroll.insuranceRate.dto.InsuranceRateSearchDTO;
@@ -17,6 +18,7 @@ import payroll.entity.InsuranceRateHistory;
 import payroll.repository.InsuranceRateHistoryRepository;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -25,6 +27,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class InsuranceRateServiceImpl implements InsuranceRateService{
     private final InsuranceRateHistoryRepository insuranceRateHistoryRepository;
+    private final PayrollDeadline payrollDeadline;
 
     @Override
     public Page<InsuranceRateResponseDTO> findInsuranceRate(InsuranceRateSearchDTO searchDTO, Pageable pageable){
@@ -49,6 +52,8 @@ public class InsuranceRateServiceImpl implements InsuranceRateService{
             throw new EntityExistsException("이미 반영 공제율이 존재합니다");
         }
 
+        payrollDeadline.validateEditable(YearMonth.from(effectiveDate));
+
         InsuranceRateHistory newInsuranceRate = requestDTO.toEntity();
 
         InsuranceRateHistory previousInsuranceRate = insuranceRateHistoryRepository.findRecentInsuranceRate()
@@ -68,7 +73,23 @@ public class InsuranceRateServiceImpl implements InsuranceRateService{
     public ResultDTO updateInsuranceRate(Long id,InsuranceRateRequestDTO requestDTO){
         InsuranceRateHistory previousInsuranceRate = insuranceRateHistoryRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 공제율 정보입니다"));
+
+        payrollDeadline.validateEditable(YearMonth.from(previousInsuranceRate.getEffectiveDate()));
+
+
         InsuranceRateHistory newInsuranceRate = requestDTO.toEntity();
+
+        // 적용일이 변경된 경우
+        if (!previousInsuranceRate.getEffectiveDate().equals(newInsuranceRate.getEffectiveDate())) {
+
+            // 변경할 적용연월 마감 검증
+            payrollDeadline.validateEditable(YearMonth.from(newInsuranceRate.getEffectiveDate()));
+
+            // 적용일 중복 검증
+            if (insuranceRateHistoryRepository.existsByEffectiveDate(newInsuranceRate.getEffectiveDate())) {
+                throw new EntityExistsException("이미 반영 공제율이 존재합니다");
+            }
+        }
 
         if(isSame(previousInsuranceRate, newInsuranceRate) &&
         previousInsuranceRate.getEffectiveDate().equals(newInsuranceRate.getEffectiveDate())){
@@ -85,6 +106,8 @@ public class InsuranceRateServiceImpl implements InsuranceRateService{
         InsuranceRateHistory insurance = insuranceRateHistoryRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 공제율 정보입니다"));
 
+        payrollDeadline.validateEditable(YearMonth.from(insurance.getEffectiveDate()));
+
         insuranceRateHistoryRepository.delete(insurance);
 
         return new ResultDTO("success", "공제율 삭제 성공");
@@ -94,6 +117,10 @@ public class InsuranceRateServiceImpl implements InsuranceRateService{
     @Transactional
     public ResultDTO deleteSelectedInsuranceRate(List<Long> ids){
         List<InsuranceRateHistory> insurances = insuranceRateHistoryRepository.findAllById(ids);
+
+        for(InsuranceRateHistory insurance : insurances){
+            payrollDeadline.validateEditable(YearMonth.from(insurance.getEffectiveDate()));
+        }
 
         if(insurances.size() != Set.copyOf(ids).size()){
             throw new IllegalArgumentException("존재하지 않는 공제율 정보가 포함되어있습니다");

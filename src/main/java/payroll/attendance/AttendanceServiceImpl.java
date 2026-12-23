@@ -17,7 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 import payroll.attendance.dto.AttendanceRequestDTO;
 import payroll.attendance.dto.AttendanceResponseDTO;
 import payroll.attendance.dto.AttendanceSearchDTO;
-import payroll.attendance.dto.AttendanceUpdateRequestDTO;
+import payroll.common.deadLine.PayrollDeadline;
 import payroll.common.dto.ResultDTO;
 import payroll.common.excel.ExcelRow;
 import payroll.common.excel.ExcelService;
@@ -32,6 +32,7 @@ import payroll.workHistory.WorkService;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -46,6 +47,8 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final HolidayService holidayService;
     private final ExcelService excelService;
     private final ExcelValidator excelValidator;
+    private final PayrollDeadline payrollDeadline;
+
 
     @Override
     public Page<AttendanceResponseDTO> getAttendance(AttendanceSearchDTO searchDTO,
@@ -164,6 +167,16 @@ public class AttendanceServiceImpl implements AttendanceService {
         int year = attendance.getWorkDate().getYear();
         int month = attendance.getWorkDate().getMonthValue();
 
+        // 마감일 검증
+        payrollDeadline.validateEditable(YearMonth.of(year, month));
+
+        YearMonth newMonth = YearMonth.from(requestDTO.getWorkDate());
+
+        if(!YearMonth.of(year, month).equals(newMonth)){
+            payrollDeadline.validateEditable(newMonth);
+        }
+        //
+
         Map<String, Integer> work = calculateWorkHour(requestDTO, emp);
 
         attendance.update(requestDTO, empId,
@@ -184,6 +197,8 @@ public class AttendanceServiceImpl implements AttendanceService {
         AttendanceRecord attendance = attendanceRecordRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("근로 정보가 존재하지 않습니다"));
 
+        payrollDeadline.validateEditable(YearMonth.from(attendance.getWorkDate()));
+
         attendanceRecordRepository.delete(attendance);
         attendanceRecordRepository.flush();
 
@@ -203,6 +218,17 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         if (attendances.size() != Set.copyOf(ids).size()) {
             throw new EntityNotFoundException("존재하지 않은 근로 정보입니다");
+        }
+
+        Set<YearMonth> targetMonths = new HashSet<>();
+
+        for (AttendanceRecord attendance : attendances) {
+
+            YearMonth targetMonth = YearMonth.from(attendance.getWorkDate());
+
+            if (targetMonths.add(targetMonth)) {
+                payrollDeadline.validateEditable(targetMonth);
+            }
         }
 
         attendanceRecordRepository.deleteAll(attendances);
@@ -268,6 +294,8 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
         LocalDate workDate = requestDTO.getWorkDate();
+
+        payrollDeadline.validateEditable(YearMonth.from(workDate));
 
         if (attendanceRecordRepository.existsByEmpIdAndWorkDate(emp.getId(), workDate)) {
             throw new EntityExistsException("이미 존재하는 근로 기록입니다");

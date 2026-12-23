@@ -10,7 +10,7 @@ import java.time.YearMonth;
 
 @Component
 @RequiredArgsConstructor
-public class PayrollDeadLine {
+public class PayrollDeadline {
     private final HolidayService holidayService;
 
     public LocalDate getDeadLine(YearMonth targetMonth){
