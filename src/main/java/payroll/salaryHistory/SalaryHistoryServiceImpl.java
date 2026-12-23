@@ -29,13 +29,11 @@ import payroll.salaryHistory.dto.SalaryHistoryResponseDTO;
 import payroll.salaryHistory.dto.SalaryHistorySearchDTO;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @RequiredArgsConstructor
 @Service
-public class SalaryHistoryServiceImpl implements SalaryHistoryService{
+public class SalaryHistoryServiceImpl implements SalaryHistoryService {
     private final SalaryHistoryRepository salaryHistoryRepository;
     private final EmployeeRepository employeeRepository;
     private final EmployeeService employeeService;
@@ -44,7 +42,7 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
 
     @Override
     public Page<SalaryHistoryResponseDTO> findSalaryHistory(SalaryHistorySearchDTO searchDTO,
-                                                            Pageable pageable){
+                                                            Pageable pageable) {
         Specification<SalaryHistory> spec = createSpec(searchDTO);
 
         return salaryHistoryRepository.findAll(spec, pageable)
@@ -60,7 +58,7 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
     }
 
     @Override
-    public SalaryHistoryResponseDTO findSalaryHistoryById(Long id){
+    public SalaryHistoryResponseDTO findSalaryHistoryById(Long id) {
         SalaryHistory salary = salaryHistoryRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 기록입니다"));
 
@@ -80,74 +78,97 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
     @Override
     @Transactional
     public ResultDTO saveSalaryHistory(SalaryHistoryRequestDTO requestDTO) {
-        if(requestDTO.getPreviousHourlyWage() == requestDTO.getNewHourlyWage()){
-            throw new IllegalArgumentException("변경될 급여를 다시 입력해주세요");
-        }
 
-        if(requestDTO.getReason() == null || requestDTO.getReason().isEmpty()){
-            throw new IllegalArgumentException("급여 변경 사유를 입력해주세요");
-        }
+        validateSalaryHistory(requestDTO);
 
         SalaryHistory salaryHistory = requestDTO.toEntity();
+
         salaryHistoryRepository.save(salaryHistory);
 
-        employeeService.updateHourlyWage(requestDTO.getEmpId(), requestDTO.getNewHourlyWage());
+        employeeService.updateHourlyWage(
+                requestDTO.getEmpId(),
+                requestDTO.getNewHourlyWage()
+        );
+
         return new ResultDTO("success", "급여 변경 성공");
     }
 
+//    @Override
+//    @Transactional
+//    public ResultDTO saveSalaryHistory(SalaryHistoryRequestDTO requestDTO) {
+//
+//        if(Objects.equals(requestDTO.getPreviousHourlyWage(), requestDTO.getNewHourlyWage())){
+//            throw new IllegalArgumentException("변경될 급여를 다시 입력해주세요");
+//        }
+//
+//        if(requestDTO.getReason() == null || requestDTO.getReason().isEmpty()){
+//            throw new IllegalArgumentException("급여 변경 사유를 입력해주세요");
+//        }
+//
+//        SalaryHistory salaryHistory = requestDTO.toEntity();
+//        salaryHistoryRepository.save(salaryHistory);
+//
+//        employeeService.updateHourlyWage(requestDTO.getEmpId(), requestDTO.getNewHourlyWage());
+//        return new ResultDTO("success", "급여 변경 성공");
+//    }
+
     @Override
     @Transactional
-    public ResultDTO uploadSalaryHistoryExcel(MultipartFile file){
+    public ResultDTO uploadSalaryHistoryExcel(MultipartFile file) {
         List<String> headers = List.of("사원코드", "변경될 시급", "변경일", "변경 사유");
 
         List<ExcelRow> rows = excelService.readExcel(file, headers);
 
-        if(rows.isEmpty()){
+        if (rows.isEmpty()) {
             throw new IllegalArgumentException("변경될 급여 정보가 없습니다");
         }
 
-        for(ExcelRow row : rows){
-            int rowNum = row.getRowNum();
+        Set<Long> empIds = new HashSet<>();
 
-            try{
-                List<String> v = row.getValues();
+        List<SalaryHistoryRequestDTO> salaries = excelValidator.validateRows(rows, row -> {
+            List<String> v = row.getValues();
 
-                Employee emp = employeeRepository.findByCodeAndDeleteYn(v.get(0))
-                        .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
+            Employee emp = employeeRepository.findByCodeAndDeleteYn(v.get(0))
+                    .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
-                SalaryHistoryRequestDTO dto = new SalaryHistoryRequestDTO();
+            SalaryHistoryRequestDTO dto = new SalaryHistoryRequestDTO();
 
+            dto.setEmpId(emp.getId());
+            dto.setPreviousHourlyWage(emp.getHourlyWage());
+            dto.setNewHourlyWage(Integer.parseInt(v.get(1)));
+            dto.setEffectiveDate(v.get(2));
+            dto.setReason(v.get(3));
 
-                dto.setEmpId(emp.getId());
-                dto.setPreviousHourlyWage(emp.getHourlyWage());
-                dto.setNewHourlyWage(Integer.parseInt(v.get(1)));
-                dto.setEffectiveDate(v.get(2));
-                dto.setReason(v.get(3));
+            excelValidator.validateDTO(dto);
 
-                excelValidator.validateDTO(dto);
+            validateSalaryHistory(dto);
 
-                saveSalaryHistory(dto);
-            } catch(IllegalArgumentException e){
-                throw new IllegalArgumentException(rowNum + " 행: " + e.getMessage());
+            if (!empIds.add(emp.getId())) {
+                throw new IllegalArgumentException("엑셀 내 중복된 사원이 존재합니다");
             }
-        }
+
+            return dto;
+        });
+
+        salaries.forEach(this::saveSalaryHistory);
+
         return new ResultDTO("success", rows.size() + "명 급여 변경 완료");
     }
 
     @Override
     @Transactional
-    public ResultDTO saveSalaryHistories(SalaryHistoriesRequestDTO requestDTO){
+    public ResultDTO saveSalaryHistories(SalaryHistoriesRequestDTO requestDTO) {
         List<Long> ids = requestDTO.getIds();
 
         List<Employee> employees = employeeRepository.findAllById(ids);
 
-        if(employees.size() != Set.copyOf(ids).size() ||
+        if (employees.size() != Set.copyOf(ids).size() ||
                 employees.stream().anyMatch(emp ->
-                        emp.getDeleteYn().equals("Y"))){
+                        emp.getDeleteYn().equals("Y"))) {
             throw new IllegalArgumentException("존재하지 않는 사원이 포함되어있습니다");
         }
 
-        for(Long id : ids){
+        for (Long id : ids) {
             int previousHourlyWage = employeeRepository.findHourlyWageById(id)
                     .orElseThrow(() -> new EntityNotFoundException("시급이 존재하지 않는 사원입니다"));
 
@@ -163,7 +184,7 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
 
     @Override
     @Transactional
-    public ResultDTO updateSalaryHistory(Long id, SalaryHistoryRequestDTO requestDTO){
+    public ResultDTO updateSalaryHistory(Long id, SalaryHistoryRequestDTO requestDTO) {
         SalaryHistory salaryHistory = salaryHistoryRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 변경 기록입니다"));
 
@@ -174,7 +195,7 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
 
     @Override
     @Transactional
-    public ResultDTO deleteSalaryHistory(Long id){
+    public ResultDTO deleteSalaryHistory(Long id) {
         SalaryHistory salaryHistory = salaryHistoryRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 급여 변경 기록입니다"));
 
@@ -185,12 +206,12 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
 
     @Override
     @Transactional
-    public ResultDTO delSelectedSalaryHistory(List<Long> ids){
+    public ResultDTO delSelectedSalaryHistory(List<Long> ids) {
         List<SalaryHistory> salaryHistories = salaryHistoryRepository.findAllById(ids);
 
-        if(salaryHistories.size() != Set.copyOf(ids).size() ||
+        if (salaryHistories.size() != Set.copyOf(ids).size() ||
                 salaryHistories.stream().anyMatch(salary ->
-                    salary.getDeleteYn().equals("Y"))){
+                        salary.getDeleteYn().equals("Y"))) {
             throw new IllegalArgumentException("존재하지 않는 급여 기록이 포함되어있습니다");
         }
 
@@ -200,8 +221,8 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
     }
 
 
-    private Specification<SalaryHistory> createSpec(SalaryHistorySearchDTO searchDTO){
-        return(root, query, cb) -> {
+    private Specification<SalaryHistory> createSpec(SalaryHistorySearchDTO searchDTO) {
+        return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
             Subquery<Long> subquery = query.subquery(Long.class);
@@ -214,7 +235,7 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
 
             predicates.add(cb.equal(root.get("deleteYn"), "N"));
 
-            if(StringUtils.hasText(searchDTO.getKeyword())){
+            if (StringUtils.hasText(searchDTO.getKeyword())) {
                 String keyword = "%" + searchDTO.getKeyword().trim() + "%";
 
                 List<Long> empIds = employeeRepository.findIdsByNameOrCode(keyword);
@@ -236,5 +257,16 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService{
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
+    }
+
+    private void validateSalaryHistory(SalaryHistoryRequestDTO requestDTO) {
+
+        if (Objects.equals(requestDTO.getPreviousHourlyWage(), requestDTO.getNewHourlyWage())) {
+            throw new IllegalArgumentException("변경될 급여를 다시 입력해주세요");
+        }
+
+        if (requestDTO.getReason() == null || requestDTO.getReason().isEmpty()) {
+            throw new IllegalArgumentException("급여 변경 사유를 입력해주세요");
+        }
     }
 }

@@ -20,8 +20,8 @@ public class LeaveRequestDTO {
     @Max(value = 70, message = "발생 월차를 다시 입력해주세요")
     @PositiveOrZero(message="발생 휴가는 음수가 될 수 없습니다")
     private Double accruedLeave;
-    @NotBlank(message = "휴가 발생 사유를 입력해주세요")
-    private String accruedReason;
+    @NotBlank(message = "휴가 변경 사유를 입력해주세요")
+    private String reason;
 
     public int getYear(){
         return Integer.parseInt(yearMonth.split("-")[0]);

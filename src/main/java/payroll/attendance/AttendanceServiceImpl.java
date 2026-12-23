@@ -32,6 +32,7 @@ import payroll.workHistory.WorkService;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
@@ -72,7 +73,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
-    public void downloadAttendanceExcel(HttpServletResponse response){
+    public void downloadAttendanceExcel(HttpServletResponse response) {
         List<String> headers = List.of(
                 "사원코드", "근로일", "출근 시간", "퇴근 시간", "근로 상태");
 
@@ -82,57 +83,10 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Override
     @Transactional
     public ResultDTO saveAttendance(AttendanceRequestDTO requestDTO) {
-        if(!StringUtils.hasText(requestDTO.getEmpCode())) {
-            throw new IllegalArgumentException("사원을 선택해주세요");
-        }
-
-        if(!requestDTO.getStatus().equals("휴가") && !requestDTO.getStatus().equals("결근") && !requestDTO.getStatus().equals("병가")){
-            if(requestDTO.getCheckIn() == null){
-                throw new IllegalArgumentException("출근 시간을 입력해주세요");
-            }
-            if(requestDTO.getCheckOut() == null){
-                throw new IllegalArgumentException("퇴근 시간을 입력해주세요");
-            }
-        }
-
-        Employee emp = employeeRepository.findByCodeAndDeleteYn(requestDTO.getEmpCode())
-                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
-
-
-        if(attendanceRecordRepository.existsByEmpIdAndWorkDate(emp.getId(), requestDTO.getWorkDate())) {
-            throw new EntityExistsException("이미 존재하는 근로 기록입니다");
-        }
-
-        Map<String, Integer> work = calculateWorkHour(requestDTO, emp);
-
-        AttendanceRecord attendance;
-
-        if(holidayService.isHoliday(requestDTO.getWorkDate())){
-            attendance = AttendanceRecord.builder()
-                    .empId(emp.getId())
-                    .workDate(requestDTO.getWorkDate())
-                    .checkIn(requestDTO.getCheckIn())
-                    .checkOut(requestDTO.getCheckOut())
-                    .workMinutes(work.get("workMinutes"))
-                    .overtimeWorkMinutes(work.get("overtimeWorkMinutes"))
-                    .holidayWorkMinutes(work.get("holidayWorkMinutes"))
-                    .deductionMinutes(work.get("deductionMinutes"))
-                    .status("휴일 근로")
-                    .build();
-        } else {
-            attendance = AttendanceRecord.builder()
-                    .empId(emp.getId())
-                    .workDate(requestDTO.getWorkDate())
-                    .checkIn(requestDTO.getCheckIn())
-                    .checkOut(requestDTO.getCheckOut())
-                    .workMinutes(work.get("workMinutes"))
-                    .overtimeWorkMinutes(work.get("overtimeWorkMinutes"))
-                    .holidayWorkMinutes(work.get("holidayWorkMinutes"))
-                    .status(requestDTO.getStatus())
-                    .build();
-        }
+        AttendanceRecord attendance = createAttendance(requestDTO);
 
         attendanceRecordRepository.save(attendance);
+
         workService.autoSaveWork(attendance);
 
         return new ResultDTO("success", "근로 정보 저장 성공");
@@ -140,51 +94,63 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     @Transactional
-    public ResultDTO uploadAttendanceExcel(MultipartFile file){
+    public ResultDTO uploadAttendanceExcel(MultipartFile file) {
         List<String> headers = List.of(
                 "사원코드", "근로일", "출근 시간", "퇴근 시간", "근로 상태");
 
         List<ExcelRow> rows = excelService.readExcel(file, headers);
 
-        if(rows.isEmpty()){
+        if (rows.isEmpty()) {
             throw new IllegalArgumentException("등록될 근태 정보가 없습니다");
         }
 
-        for(ExcelRow row : rows){
-            int rowNum = row.getRowNum();
+        Set<String> attendanceKeys = new HashSet<>();
 
-            try{
-                List<String> v = row.getValues();
+        List<AttendanceRecord> attendances = excelValidator.validateRows(rows, row -> {
+            List<String> v = row.getValues();
 
-                AttendanceRequestDTO dto = new AttendanceRequestDTO();
+            AttendanceRequestDTO dto = new AttendanceRequestDTO();
 
-                dto.setEmpCode(v.get(0));
-                dto.setWorkDate((v.get(1)));
-                dto.setCheckIn(StringUtils.hasText(v.get(2)) ? LocalTime.parse(v.get(2)) : null);
-                dto.setCheckOut(StringUtils.hasText(v.get(3)) ? LocalTime.parse(v.get(3)) : null);
-                dto.setStatus(v.get(4));
+            dto.setEmpCode(v.get(0));
+            dto.setWorkDate((v.get(1)));
+            dto.setCheckIn(parseExcelTime(v.get(2), "출근 시간"));
+            dto.setCheckOut(parseExcelTime(v.get(3), "퇴근 시간"));
+            dto.setStatus(v.get(4));
 
-                excelValidator.validateDTO(dto);
+            excelValidator.validateDTO(dto);
 
-                if(!dto.getStatus().equals("휴가") && !dto.getStatus().equals("결근") && !dto.getStatus().equals("병가")){
-                    if(dto.getCheckIn() == null){
-                        throw new IllegalArgumentException("출근 시간을 입력해주세요");
-                    }
-                    if(dto.getCheckOut() == null){
-                        throw new IllegalArgumentException("퇴근 시간을 입력해주세요");
-                    }
-                }
+            AttendanceRecord attendance = createAttendance(dto);
 
-                saveAttendance(dto);
+            String key = attendance.getEmpId() + "-" + attendance.getWorkDate();
+
+            if(!attendanceKeys.add(key)) {
+                throw new EntityExistsException("엑셀 내 중복된 근로 기록입니다");
             }
-            catch(IllegalArgumentException e){
-                throw new IllegalArgumentException(rowNum + "행: " + e.getMessage());
+
+            return attendance;
+        });
+
+        attendanceRecordRepository.saveAll(attendances);
+        attendanceRecordRepository.flush();
+
+        Set<String> updateTargets = new HashSet<>();
+
+        for (AttendanceRecord attendance : attendances) {
+
+            Long empId = attendance.getEmpId();
+            int year = attendance.getWorkDate().getYear();
+            int month = attendance.getWorkDate().getMonthValue();
+
+            String target = empId + "-" + year + "-" + month;
+
+            if (updateTargets.add(target)) {
+                workService.autoSaveWork(attendance);
             }
         }
-        return new ResultDTO("success", "근태 " + rows.size() + "개 등록 성공");
+
+        return new ResultDTO("success", "근태 " + attendances.size() + "건 등록 성공");
     }
-
-
+    
     @Override
     @Transactional
     public ResultDTO updateAttendance(Long id, AttendanceRequestDTO requestDTO) {
@@ -244,18 +210,17 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         Set<String> updateTargets = new HashSet<>();
 
-        for(AttendanceRecord attendance : attendances){
+        for (AttendanceRecord attendance : attendances) {
             long empId = attendance.getEmpId();
             int year = attendance.getWorkDate().getYear();
             int month = attendance.getWorkDate().getMonthValue();
 
             String target = empId + "-" + year + "-" + month;
 
-            if(updateTargets.add(target)){
+            if (updateTargets.add(target)) {
                 workService.autoUpdateWorkHistory(empId, year, month);
             }
         }
-
 
         return new ResultDTO("success", "근태 " + ids.size() + "건 삭제 성공");
     }
@@ -273,14 +238,13 @@ public class AttendanceServiceImpl implements AttendanceService {
 
             predicates.add(root.get("empId").in(subquery));
 
-            if(StringUtils.hasText(searchDTO.getKeyword())) {
+            if (StringUtils.hasText(searchDTO.getKeyword())) {
                 String keyword = "%" + searchDTO.getKeyword().trim() + "%";
 
                 List<Long> empIds = employeeRepository.findIdsByNameOrCode(keyword);
 
                 predicates.add(root.get("empId").in(empIds));
-            };
-
+            }
 
             if (searchDTO.getYear() != null) {
                 predicates.add(cb.equal(cb.function("YEAR", Integer.class, root.get("workDate")), searchDTO.getYear()));
@@ -298,7 +262,50 @@ public class AttendanceServiceImpl implements AttendanceService {
         };
     }
 
-    private Map<String, Integer> calculateWorkHour(AttendanceRequestDTO requestDTO, Employee emp){
+    private AttendanceRecord createAttendance(AttendanceRequestDTO requestDTO) {
+
+        Employee emp = employeeRepository.findByCodeAndDeleteYn(requestDTO.getEmpCode())
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
+
+        LocalDate workDate = requestDTO.getWorkDate();
+
+        if (attendanceRecordRepository.existsByEmpIdAndWorkDate(emp.getId(), workDate)) {
+            throw new EntityExistsException("이미 존재하는 근로 기록입니다");
+        }
+
+        Map<String, Integer> work = calculateWorkHour(requestDTO, emp);
+
+        String status = requestDTO.getStatus();
+
+        if (holidayService.isHoliday(workDate) && work.get("holidayWorkMinutes") > 0) {
+            status = "휴일 근로";
+        }
+
+        return AttendanceRecord.builder()
+                .empId(emp.getId())
+                .workDate(workDate)
+                .checkIn(requestDTO.getCheckIn())
+                .checkOut(requestDTO.getCheckOut())
+                .workMinutes(work.get("workMinutes"))
+                .overtimeWorkMinutes(work.get("overtimeWorkMinutes"))
+                .holidayWorkMinutes(work.get("holidayWorkMinutes"))
+                .deductionMinutes(work.get("deductionMinutes"))
+                .status(status)
+                .build();
+    }
+
+    private LocalTime parseExcelTime(String value, String fieldName) {
+        if (!StringUtils.hasText(value)) {
+            return null;
+        }
+        try {
+            return LocalTime.parse(value.trim());
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException(fieldName + " 형식을 확인해주세요");
+        }
+    }
+
+    private Map<String, Integer> calculateWorkHour(AttendanceRequestDTO requestDTO, Employee emp) {
         int workMinutes = 0;
         int overtimeWorkMinutes = 0;
         int holidayWorkMinutes = 0;
@@ -306,12 +313,12 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         int totalWorkMinutes = 0;
 
-        if(requestDTO.getStatus().equals("결근") || requestDTO.getStatus().equals("휴가") || requestDTO.getStatus().equals("병가")){
+        if (requestDTO.getStatus().equals("결근") || requestDTO.getStatus().equals("휴가") || requestDTO.getStatus().equals("병가")) {
             deductionMinutes = emp.getContractDailyWorkMinutes();
-        } else{
+        } else {
             totalWorkMinutes = (int) ChronoUnit.MINUTES.between(requestDTO.getCheckIn(), requestDTO.getCheckOut());
 
-            if(totalWorkMinutes <= 0){
+            if (totalWorkMinutes <= 0) {
                 throw new IllegalArgumentException("출퇴근 시간을 확인해주세요");
             }
         }
@@ -320,20 +327,20 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         int breakMinutes = 0;
 
-        if(totalWorkMinutes >= 480){
+        if (totalWorkMinutes >= 480) {
             breakMinutes = 60;
-        } else if(totalWorkMinutes >= 240){
+        } else if (totalWorkMinutes >= 240) {
             breakMinutes = 30;
         }
 
         int actualMinutes = totalWorkMinutes - breakMinutes;
 
-        if(workDate.getDayOfWeek() == DayOfWeek.SUNDAY ||
-                holidayService.isHoliday(workDate)){
+        if (workDate.getDayOfWeek() == DayOfWeek.SUNDAY ||
+                holidayService.isHoliday(workDate)) {
             holidayWorkMinutes = actualMinutes;
-        } else{
+        } else {
             workMinutes = Math.min(actualMinutes, emp.getContractDailyWorkMinutes());
-            overtimeWorkMinutes = Math.max(actualMinutes-workMinutes, 0);
+            overtimeWorkMinutes = Math.max(actualMinutes - workMinutes, 0);
         }
         return Map.of(
                 "workMinutes", workMinutes,

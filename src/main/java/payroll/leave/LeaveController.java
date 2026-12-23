@@ -64,24 +64,29 @@ public class LeaveController {
 
     @PostMapping("/excel")
     public ResponseEntity<ResultDTO> uploadLeaveRecordExcel(@RequestParam("file") MultipartFile file,
-                                                            @RequestParam("type") String type){
-        return ResponseEntity.ok(leaveService.uploadLeaveRecordExcel(file, type));
+                                                            @RequestParam("type") String type,
+                                                            @AuthenticationPrincipal CustomUserDetails userDetails){
+        return ResponseEntity.ok(leaveService.uploadLeaveRecordExcel(file, type, userDetails));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ResultDTO> updateLeave(@RequestBody @Valid LeaveUpdateRequestDTO requestDTO,
-                                                 @PathVariable Long id){
-        return ResponseEntity.ok(leaveService.updateLeave(id, requestDTO));
+                                                 @PathVariable Long id,
+                                                 @AuthenticationPrincipal CustomUserDetails userDetails){
+        return ResponseEntity.ok(leaveService.updateLeave(id, requestDTO, userDetails));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ResultDTO> deleteLeave(@PathVariable Long id){
-        return ResponseEntity.ok(leaveService.deleteLeave(id));
+    public ResponseEntity<ResultDTO> deleteLeave(@PathVariable Long id,
+                                                 @RequestBody String reason,
+                                                 @AuthenticationPrincipal CustomUserDetails userDetails){
+        return ResponseEntity.ok(leaveService.deleteLeave(id, reason, userDetails));
     }
 
     @DeleteMapping
-    public ResponseEntity<ResultDTO> deleteSelectedIds(@RequestBody List<Long> ids){
-        return ResponseEntity.ok(leaveService.deleteSelectedLeave(ids));
+    public ResponseEntity<ResultDTO> deleteSelectedIds(@RequestBody LeaveDeleteRequestDTO requestDTO,
+                                                       @AuthenticationPrincipal CustomUserDetails userDetails){
+        return ResponseEntity.ok(leaveService.deleteSelectedLeave(requestDTO, userDetails));
     }
 
 }

@@ -4,6 +4,7 @@ import lombok.Getter;
 import payroll.entity.SalaryHistory;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 public class SalaryHistoryResponseDTO {
@@ -14,7 +15,7 @@ public class SalaryHistoryResponseDTO {
     private int newHourlyWage;
     private LocalDate effectiveDate;
     private String reason;
-    private LocalDate updateAt;
+    private LocalDateTime updateAt;
 
     public SalaryHistoryResponseDTO(SalaryHistory salaryHistory,
                                     String empCode, String empName){

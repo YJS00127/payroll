@@ -52,6 +52,7 @@ function downloadPayrollExcel() {
             name: "yearMonth",
             label: "급여 산정연월",
             type: "text",
+            placeholder: "yyyy-MM",
             yearMonthFormat: true,
             required: true
         }],

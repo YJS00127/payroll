@@ -156,7 +156,6 @@ function editSelectedHourlyWage(){
 }
 
 async function addSalaryHistories(data, ids){
-
     if(!confirm(`${ids.length}명의 시급을 변경하시겠습니까?`)) return;
 
     const dtoData = {

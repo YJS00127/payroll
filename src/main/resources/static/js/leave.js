@@ -2,6 +2,12 @@ let searchUsageParams = new URLSearchParams();
 let searchRecordParams = new URLSearchParams();
 let searchHistoryParams = new URLSearchParams();
 
+const actionTypeOptions = [
+    {value: "CREATE", label: "등록"},
+    {value: "UPDATE", label: "수정"},
+    {value: "DELETE", label: "삭제"}
+];
+
 // 휴가 이력 조회
 async function loadLeaveUsageData(page= searchUsageParams.get("page") ?? 0, params = searchUsageParams){
     searchUsageParams = new URLSearchParams(params);
@@ -346,8 +352,9 @@ function downloadLeaveRecordExcel(){
             },
             {
                 name: "yearMonth",
-                label: "부여 시기",
+                label: "부여 연도",
                 type: "text",
+                placeholder: "ex) 2026",
                 yearMonthFormat: true,
                 required: true
             }
@@ -356,23 +363,8 @@ function downloadLeaveRecordExcel(){
             type: "ANNUAL"
         },
         onSubmit: async data => {
-            const yearMonth = data.type === "ANNUAL" && data.yearMonth ? data.yearMonth + "-01" : data.yearMonth;
-
-            const response = await fetch(`/api/leave-record/excel?type=${data.type}&yearMonth=${encodeURIComponent(yearMonth)}`)
-
-            if(!response.ok){
-                throw await response.json();
-            }
-
-            const blob = await response.blob();
-            const url = URL.createObjectURL(blob);
-
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = `휴가 현황 등록 양식_${yearMonth}.xlsx`;
-            link.click();
-
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            const yearMonth = data.type === "ANNUAL" && data.yearMonth ? data.yearMonth + "-01" : null;
+            await downloadLeaveRecordExcelData(data.type, yearMonth);
         }
     });
 
@@ -382,17 +374,49 @@ function downloadLeaveRecordExcel(){
     function updateDateField() {
         const isAnnual = type.value === "ANNUAL";
 
-        yearMonth.placeholder = isAnnual ? "yyyy" : "yyyy-MM";
-        yearMonth.maxLength = isAnnual ? 4 : 7;
-        yearMonth.value = "";
+        yearMonth.closest(".modal-field").style.display = isAnnual ? "" : "none";
+
+        yearMonth.disabled = !isAnnual;
+        yearMonth.required = isAnnual;
+        yearMonth.maxLength = 4;
+
+        if(!isAnnual){
+            yearMonth.value = "";
+        }
     }
 
     type.addEventListener("change", updateDateField);
     updateDateField();
 }
 
+async function downloadLeaveRecordExcelData(type, yearMonth){
+    const requestUrl = type === "ANNUAL" ?
+        `/api/leave-record/excel?type=${type}&yearMonth=${yearMonth}`
+        : `/api/leave-record/excel?type=${type}`;
 
-// 휴가 현황 엑셀 다운로드
+    const response = await fetch(requestUrl);
+
+    if(!response.ok){
+        const result = await response.json();
+        throw new Error(result.message);
+    }
+
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    const excelName = type === "ANNUAL" ? `휴가 현황 등록 양식_${yearMonth}.xlsx` : "휴가 현황 등록 양식.xlsx";
+
+    a.href = url;
+    a.download = excelName;
+    a.click();
+
+    URL.revokeObjectURL(url);
+}
+
+
+// 휴가 현황 엑셀 업로드
 async function uploadLeaveRecordExcelData(file){
     if(!file){
         throw new Error("선택한 파일이 없습니다");
@@ -421,8 +445,9 @@ async function addLeaveRecord(){
         title: "휴가 정보 등록",
         fields: [
             {name: "empCode", label: "사원코드", required: true},
-            {name: "yearMonth", label: "기준연월", type: "text", placeholder: "yyyy-MM-dd", yearMonthFormat: true, required: true},
-            {name: "accruedLeave", label: "발생 휴가 수", type: "number", step: 0.25, required: true}
+            {name: "yearMonth", label: "기준연월", type: "text", placeholder: "yyyy-MM", yearMonthFormat: true, required: true},
+            {name: "accruedLeave", label: "발생 휴가 일 수", type: "number", step: 0.25, required: true},
+            {name: "reason", label: "발생 사유", type: "text", required: true}
         ],
         onSubmit: async data => {
             await saveLeaveRecord(data)
@@ -459,10 +484,11 @@ async function editLeaveRecord(leaveRecord){
         title: "휴가 정보 수정",
         fields: [
             {name: "empInfo", label: "사원 정보", disabled: true},
-            {name: "yearMonth", label: "기준연월", type: "text", yearMonthFormat: true, required: true},
+            {name: "yearMonth", label: "기준연월", type: "text", placeholder: "yyyy-MM", yearMonthFormat: true, required: true},
             {name: "totalLeave", label: "총 휴가", type: "number", required: true, step: 0.25},
             {name: "accruedLeave", label: "발생 휴가", type: "number", required: true, step: 0.25},
-            {name: "usedLeave", label: "사용 휴가", type: "number", required: true, step: 0.25}
+            {name: "usedLeave", label: "사용 휴가", type: "number", required: true, step: 0.25},
+            {name: "reason", label: "휴가 발생 사유", type: "text", required: true}
         ], values: {
             ...recordData,
             empInfo: `${recordData.empName} (${recordData.empCode})`,
@@ -499,47 +525,121 @@ async function updateLeaveRecord(id, data){
 }
 
 // 휴가 현황 단건 삭제
-async function delLeaveRecord(id){
+async function delLeaveRecord(id) {
+    openModal({
+        title: "휴가 현황 삭제",
+        fields: [
+            {name: "reason", label: "삭제 사유", type: "text", placeholder: "휴가 삭제 사유", required: true}
+        ],
+        onSubmit: async data => {
+            await deleteLeaveRecordData(id, data);
+            await loadLeaveRecordData();
+        }
+    })
+}
+async function deleteLeaveRecordData(id, data){
     if(!confirm("해당 휴가 정보를 삭제하시겠습니까?")) return;
 
     const response = await csrfFetch(`/api/leave-record/${id}`, {
-        method: "DELETE"
+        method: "DELETE",
+        headers: {"Content-Type": "text/plain"},
+        body: data.reason
     });
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message || "휴가 정보 삭제 실패");
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);
     await loadLeaveRecordData();
 }
 
-// 휴가 현황 다건 삭제
 async function delSelectedLeaveRecord(){
-    if(!confirm("선택된 휴가 정보를 삭제하시겠습니까?")) return;
+    openModal({
+        title: "휴가 현황 삭제",
+        fields: [
+            {name: "reason", label: "삭제 사유", type: "text", placeholder: "휴가 삭제 사유", required: true}
+        ],
+        onSubmit: async data => {
+            await deleteSelectedLeaveRecordData(data);
+            await loadLeaveRecordData();
+        }
+    })
 
+}
+
+// 휴가 현황 다건 삭제
+async function deleteSelectedLeaveRecordData(data){
     const ids = [...document.querySelectorAll(".leave-record-checkbox:checked")]
         .map(checkbox => Number(checkbox.value))
+
+    if(!confirm(`휴가 정보 ${ids.length}건을 삭제하시겠습니까?`)) return;
 
     if(ids.length === 0){
         alert("삭제할 휴가 정보를 선택하세요");
         return
     }
 
+    const dtoData = {
+        ...data,
+        "ids": ids
+    }
+
     const response = await csrfFetch(`/api/leave-record`, {
         method: "DELETE",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(ids)
+        body: JSON.stringify(dtoData)
     })
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
-        throw new Error(result.message || "휴가 정보 삭제 실패");
+        const error = new Error(result.message);
+        error.errors = result.errors;
+
+        throw error;
     }
 
     alert(result.message);
     await loadLeaveRecordData();
+}
+
+async function loadLeaveHistoryData(page = searchHistoryParams.get("page") ?? 0, params = searchHistoryParams){
+    searchHistoryParams = new URLSearchParams(params);
+    searchHistoryParams.set("page", page);
+
+    const response = await csrfFetch(`/api/leave-history?${searchHistoryParams.toString()}`);
+    const pageData = await response.json();
+
+    const leaveLabels = {
+        TotalLeave: "총 휴가",
+        AccruedLeave: "발생 휴가",
+        UsedLeave: "사용 휴가"
+    };
+
+    const leaveHistoryData = pageData.content.map(history => ({
+        ...history,
+        yearMonth: `${history.year}-${String(history.month).padStart(2, "0")}`,
+        empInfo: `${history.empName} (${history.empCode})`,
+        createdAt: `${history.createdAt.split("T")[0]} | ${history.createdAt.split("T")[1]}`,
+        changedLeave: history.changedLeave.map(change =>
+            `${leaveLabels[change.field]}: ${change.previousLeave}일 → ${change.currentLeave}일`
+        ).join("\n"),
+    }));
+
+    renderTable(".leave-history-list", leaveHistoryData, [
+        {name: "yearMonth", label: "기준연월", sortable: true, sortField: ["year", "month"]},
+        {name: "empInfo"},
+        {name: "actionType"},
+        {name: "changedLeave"},
+        {name: "reason"},
+        {name: "createdAt", sortable: true}
+    ], searchHistoryParams, loadLeaveHistoryData);
+
+    createPagination(pageData, nextPage => loadLeaveHistoryData(nextPage), "leaveHistoryPagination");
 }
 
 // 탭별 체크박스 생성
@@ -582,4 +682,17 @@ document.addEventListener("DOMContentLoaded", () => {
         {name: "month", placeholder: "월"}
     ], params => loadLeaveRecordData(0, params), "leaveRecordSearchBox")
     loadLeaveRecordData();
+
+    createSearchBox([
+        {name: "keyword", placeholder: "사원명 또는 사원 코드로 검색"},
+        {name: "year", placeholder: "연도"},
+        {name: "month", placeholder: "월"},
+        {
+            name: "actionType",
+            type: "select",
+            placeholder: "변경 유형 전체",
+            options: actionTypeOptions
+        }
+    ], params => loadLeaveHistoryData(0, params), "leaveHistorySearchBox")
+    loadLeaveHistoryData();
 })

@@ -323,7 +323,11 @@ public class UserServiceImpl implements UserService{
             }
 
             if (searchDTO.getRole() != null) {
-                predicates.add(cb.equal(root.get("role"), searchDTO.getRole()));
+                if(searchDTO.getRole() == UserRole.ADMIN){
+                    predicates.add(root.get("role").in(UserRole.SUPER_ADMIN, UserRole.ADMIN));
+                } else {
+                    predicates.add(cb.equal(root.get("role"), searchDTO.getRole()));
+                }
             }
 
             query.orderBy(cb.asc(

@@ -14,13 +14,15 @@
     <div class="tabs">
         <button type="button" class="tab-button active" data-tab="leave-usage">휴가 이력</button>
         <button type="button" class="tab-button" data-tab="leave-record">휴가 현황</button>
+        <button type="button" class="tab-button" data-tab="leave-history">휴가 변경 이력</button>
     </div>
     <div id="leave-usage" class="tab-content active">
         <div id="leaveUsageSearchBox"></div>
         <div class="list-header">
             <div class="top-button" data-roles="SUPER_ADMIN,ADMIN,ATTENDANCE_MANAGER">
                 <a href="/api/leave-usage/excel" id="leaveUsageExcelDownload" class="excel-download">엑셀 양식 다운로드</a>
-                <button id="leaveUsageExcelUpload" class="excel-upload" onclick="uploadLeaveUsageExcel()">엑셀 업로드</button>
+                <button id="leaveUsageExcelUpload" class="excel-upload" onclick="uploadLeaveUsageExcel()">엑셀 업로드
+                </button>
                 <button id="deleteSelectedUsageBtn" onclick="delSelectedLeaveUsage()">일괄 삭제</button>
                 <button id="addUsageBtn" onclick="addLeaveUsage()">등록</button>
             </div>
@@ -45,9 +47,10 @@
         <div id="leaveRecordSearchBox"></div>
         <div class="list-header">
             <div class="top-button" data-roles="SUPER_ADMIN,ADMIN,ATTENDANCE_MANAGER">
-<!--                <a href="/api/leave-record/excel" id="leaveRecordExcelDownload" class="excel-download">엑셀 양식 다운로드</a>-->
-                <button id="leaveRecordExcelDownload" class="excel-download" onclick="downloadLeaveRecordExcel()">엑셀 양식 다운로드</button>
-                <button id="leaveRecordExcelUpload" class="excel-upload" onclick="uploadLeaveRecordExcel()">엑셀 업로드</button>
+                <button id="leaveRecordExcelDownload" class="excel-download"
+                        onclick="downloadLeaveRecordExcel()">엑셀 양식 다운로드</button>
+                <button id="leaveRecordExcelUpload" class="excel-upload"
+                        onclick="uploadLeaveRecordExcel()">엑셀 업로드</button>
                 <button id="deleteSelectedRecordBtn" onclick="delSelectedLeaveRecord()">일괄 삭제</button>
                 <button id="addRecordBtn" onclick="addLeaveRecord()">등록</button>
             </div>
@@ -71,13 +74,21 @@
         <div id="leaveRecordPagination" class="pagination"></div>
     </div>
     <div id="leave-history" class="tab-content">
+        <div id="leaveHistorySearchBox"></div>
         <table class="list-table">
             <thead>
             <tr>
-                <th></th>
+                <th>기준연월</th>
+                <th>사원정보</th>
+                <th>구분</th>
+                <th>변경 내용</th>
+                <th>변경 사유</th>
+                <th>변경 일시</th>
             </tr>
             </thead>
+            <tbody class="leave-history-list"></tbody>
         </table>
+        <div id="leaveHistoryPagination" class="pagination"></div>
     </div>
 </div>
 <div class="pagination"></div>

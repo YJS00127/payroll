@@ -7,9 +7,11 @@ import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -21,7 +23,6 @@ public class ExcelValidator {
 
     // DTO 유효성 검증
     public <T> void validateDTO(T dto) {
-
         Set<ConstraintViolation<T>> violations = validator.validate(dto);
 
         if (!violations.isEmpty()) {
@@ -52,6 +53,8 @@ public class ExcelValidator {
             } catch (NumberFormatException e) {
                 errors.add(rowNum + "행: 숫자 입력 항목을 확인해주세요");
 
+            } catch (DateTimeParseException e){
+                errors.add(rowNum + "행: 날짜 또는 시간 입력 형식을 확인해주세요");
             } catch (IllegalArgumentException |
                      EntityNotFoundException |
                      EntityExistsException e) {

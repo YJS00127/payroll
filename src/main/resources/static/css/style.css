@@ -393,6 +393,13 @@
     transition: color 0.15s, background-color 0.5s;
 }
 
+/* 휴가 변경 내역 줄바꿈*/
+.leave-history-list td:nth-child(4) {
+    white-space: pre-line;
+    text-align: left;
+    line-height: 1.8;
+}
+
 
 
 

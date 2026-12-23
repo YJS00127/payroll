@@ -6,10 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 import payroll.common.dto.ResultDTO;
 import payroll.common.security.CustomUserDetails;
-import payroll.leave.dto.LeaveRequestDTO;
-import payroll.leave.dto.LeaveResponseDTO;
-import payroll.leave.dto.LeaveSearchDTO;
-import payroll.leave.dto.LeaveUpdateRequestDTO;
+import payroll.leave.dto.*;
 
 import java.util.List;
 
@@ -22,11 +19,11 @@ public interface LeaveService {
 
     ResultDTO saveLeave(LeaveRequestDTO requestDTO, CustomUserDetails userDetails);
 
-    ResultDTO uploadLeaveRecordExcel(MultipartFile file, String type);
+    ResultDTO uploadLeaveRecordExcel(MultipartFile file, String type, CustomUserDetails userDetails);
 
-    ResultDTO updateLeave(Long id, LeaveUpdateRequestDTO requestDTO);
+    ResultDTO updateLeave(Long id, LeaveUpdateRequestDTO requestDTO, CustomUserDetails userDetails);
 
-    ResultDTO deleteLeave(Long id);
+    ResultDTO deleteLeave(Long id, String reason, CustomUserDetails userDetails);
 
-    ResultDTO deleteSelectedLeave(List<Long> ids);
+    ResultDTO deleteSelectedLeave(LeaveDeleteRequestDTO requestDTO, CustomUserDetails userDetails);
 }

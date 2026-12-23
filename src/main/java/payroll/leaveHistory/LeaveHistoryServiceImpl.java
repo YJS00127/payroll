@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import payroll.entity.Employee;
 import payroll.entity.LeaveHistory;
+import payroll.leaveHistory.dto.LeaveChangeDTO;
 import payroll.leaveHistory.dto.LeaveHistoryResponseDTO;
 import payroll.leaveHistory.dto.LeaveHistorySearchDTO;
 import payroll.repository.EmployeeRepository;
@@ -27,7 +28,7 @@ public class LeaveHistoryServiceImpl implements LeaveHistoryService{
     private final EmployeeRepository employeeRepository;
 
     @Override
-    public Page<LeaveHistoryResponseDTO> findLeaveHistory(Pageable pageable, LeaveHistorySearchDTO searchDTO){
+    public Page<LeaveHistoryResponseDTO> findLeaveHistory(LeaveHistorySearchDTO searchDTO, Pageable pageable){
         Specification<LeaveHistory> spec = createSpec(searchDTO);
 
         return leaveHistoryRepository.findAll(spec, pageable)
@@ -35,10 +36,19 @@ public class LeaveHistoryServiceImpl implements LeaveHistoryService{
                     Employee emp = employeeRepository.findById(leaveHistory.getEmpId())
                             .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
-                    String empName = emp.getName();
-                    String empCode = emp.getCode();
+                    List<LeaveChangeDTO> changes = new ArrayList<>();
 
-                    return new LeaveHistoryResponseDTO(leaveHistory, empCode, empName);
+                    if(leaveHistory.getPreviousTotalLeave() != leaveHistory.getCurrentTotalLeave()){
+                        changes.add(new LeaveChangeDTO("TotalLeave", leaveHistory.getPreviousTotalLeave(), leaveHistory.getCurrentTotalLeave()));
+                    }
+                    if(leaveHistory.getPreviousAccruedLeave() != leaveHistory.getCurrentAccruedLeave()){
+                        changes.add(new LeaveChangeDTO("AccruedLeave", leaveHistory.getPreviousAccruedLeave(), leaveHistory.getCurrentAccruedLeave()));
+                    }
+                    if(leaveHistory.getPreviousUsedLeave() != leaveHistory.getCurrentUsedLeave()){
+                        changes.add(new LeaveChangeDTO("UsedLeave", leaveHistory.getPreviousUsedLeave(), leaveHistory.getCurrentUsedLeave()));
+                    }
+
+                    return new LeaveHistoryResponseDTO(leaveHistory, emp, changes);
                 });
     }
 
@@ -69,6 +79,14 @@ public class LeaveHistoryServiceImpl implements LeaveHistoryService{
             if(searchDTO.getMonth() != null){
                 predicates.add(cb.equal(root.get("month"), searchDTO.getMonth()));
             }
+
+            if(searchDTO.getActionType() != null){
+                predicates.add(cb.equal(root.get("actionType"), searchDTO.getActionType()));
+            }
+
+            query.orderBy(
+                    cb.desc(root.get("createdAt"))
+            );
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };

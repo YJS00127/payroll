@@ -8,6 +8,7 @@ import org.hibernate.annotations.Comment;
 import payroll.salaryHistory.dto.SalaryHistoryRequestDTO;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Entity
@@ -41,7 +42,7 @@ public class SalaryHistory {
 
     @Comment("급여 수정일")
     @Column(name = "update_at", insertable = false, updatable = false)
-    private LocalDate updateAt;
+    private LocalDateTime updateAt;
 
     @Comment("삭제 여부")
     @Column(name = "delete_yn", insertable = false)

@@ -13,9 +13,8 @@ import java.time.LocalTime;
 @Getter
 @Setter
 public class AttendanceUpdateRequestDTO {
-
     @NotBlank(message = "근로일을 입력해주세요")
-    @ValidDate(condition = DateCondition.PAST_OR_PRESENT, message = "올바른 근로일을 입력해주세요")
+    @ValidDate(condition = DateCondition.PAST_OR_PRESENT, message = "근태는 미리 등록할 수 없습니다")
     private String workDate;
     private LocalTime checkIn;
     private LocalTime checkOut;

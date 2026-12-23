@@ -22,6 +22,8 @@ public class LeaveUpdateRequestDTO {
             message = "올바른 연월을 입력해주세요"
     )
     private String yearMonth;
+    @NotBlank(message = "수정 사유를 입력해주세요")
+    private String reason;
 
     public int getYear(){
         return Integer.parseInt(yearMonth.split("-")[0]);

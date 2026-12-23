@@ -65,11 +65,20 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
     @Query("""
         SELECT e FROM Employee e
         WHERE e.deleteYn = 'N'
-          AND e.joiningDate <= :oneYearAgo
-          AND (e.retirementDate IS NULL
-            OR e.retirementDate >= :baseDate)
-          ORDER BY e.code
-    """)
-    List<Employee> findAnnualLeaveEmployees(@Param("year") int year, @Param("oneYearAgo") LocalDate oneYearAgo, @Param("baseDate") LocalDate baseDate);
+            AND e.joiningDate <= :oneYearAgo
+            AND (e.retirementDate IS NULL OR e.retirementDate >= :baseDate)
+            AND NOT EXISTS (
+             SELECT 1 FROM LeaveHistory h
+             WHERE h.empId = e.id
+             AND h.year = :year
+             AND h.month = 1
+             AND h.reason = '정기 연차 발생'
+        )
+        ORDER BY e.code
+        """)
+    List<Employee> findAnnualLeaveEmployees(
+            @Param("year") int year,
+            @Param("oneYearAgo") LocalDate oneYearAgo,
+            @Param("baseDate") LocalDate baseDate);
 
 }

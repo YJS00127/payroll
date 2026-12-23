@@ -6,5 +6,5 @@ import payroll.leaveHistory.dto.LeaveHistoryResponseDTO;
 import payroll.leaveHistory.dto.LeaveHistorySearchDTO;
 
 public interface LeaveHistoryService {
-    Page<LeaveHistoryResponseDTO> findLeaveHistory(Pageable pageable, LeaveHistorySearchDTO searchDTO);
+    Page<LeaveHistoryResponseDTO> findLeaveHistory(LeaveHistorySearchDTO searchDTO, Pageable pageable);
 }

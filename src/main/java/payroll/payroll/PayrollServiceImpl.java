@@ -281,7 +281,6 @@ public class PayrollServiceImpl implements PayrollService {
         }
 
         for(PayrollHistory payroll : payrolls){
-            System.out.println("급여 확정일: " + payroll.getConfirmedAt());
             if(payroll.getConfirmedAt() != null){
                 throw new IllegalArgumentException("확정된 급여는 재집계 할 수 없습니다");
             }
