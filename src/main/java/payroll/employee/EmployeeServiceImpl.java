@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
+import payroll.common.deadLine.PayrollDeadline;
 import payroll.common.dto.ResultDTO;
 import payroll.common.excel.ExcelRow;
 import payroll.common.excel.ExcelService;
@@ -22,7 +23,9 @@ import payroll.employee.dto.*;
 import payroll.entity.*;
 import payroll.repository.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -33,8 +36,10 @@ public class EmployeeServiceImpl implements EmployeeService{
 
     private final EmployeeRepository employeeRepository;
     private final DepartmentRepository departmentRepository;
+    private final SalaryHistoryRepository salaryHistoryRepository;
     private final ExcelService excelService;
     private final ExcelValidator excelValidator;
+    private final PayrollDeadline payrollDeadline;
 
     @Override
     public Page<EmpResponseDTO> findAllEmp(EmpSearchDTO searchDTO, Pageable pageable){
@@ -142,6 +147,15 @@ public class EmployeeServiceImpl implements EmployeeService{
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
         employee.updateHourlyWage(hourlyWage);
+    }
+
+    @Override
+    @Transactional
+    public void updateContractDailyWorkMinutes(Long id, int contractDailyWorkMinutes){
+        Employee employee = employeeRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
+
+        employee.updateContractDailyWorkMinutes(contractDailyWorkMinutes);
     }
 
     @Override

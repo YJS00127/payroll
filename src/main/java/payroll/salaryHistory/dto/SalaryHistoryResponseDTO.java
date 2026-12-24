@@ -11,8 +11,9 @@ public class SalaryHistoryResponseDTO {
     private Long id;
     private String empCode;
     private String empName;
-    private int previousHourlyWage;
-    private int newHourlyWage;
+    private String changeType;
+    private double previousValue;
+    private double newValue;
     private LocalDate effectiveDate;
     private String reason;
     private LocalDateTime updateAt;
@@ -22,8 +23,9 @@ public class SalaryHistoryResponseDTO {
         this.id = salaryHistory.getId();
         this.empCode = empCode;
         this.empName = empName;
-        this.previousHourlyWage = salaryHistory.getPreviousHourlyWage();
-        this.newHourlyWage = salaryHistory.getNewHourlyWage();
+        this.changeType = salaryHistory.getChangeType();
+        this.previousValue = salaryHistory.getPreviousValue();
+        this.newValue = salaryHistory.getNewValue();
         this.effectiveDate = salaryHistory.getEffectiveDate();
         this.reason = salaryHistory.getReason();
         this.updateAt = salaryHistory.getUpdateAt();

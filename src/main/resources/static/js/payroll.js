@@ -225,7 +225,6 @@ async function editPayroll(payroll){
 }
 
 async function updatePayroll(data){
-    console.log("updatePayroll: ", data)
     if(!confirm(`'${data.empName}'의 ${data.year}년 ${data.month}월 급여 정보를 수정하시겠습니까?`)) return;
 
     const response = await csrfFetch(`/api/payroll/${data.id}`, {

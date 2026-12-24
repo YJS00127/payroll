@@ -25,6 +25,8 @@ public interface EmployeeService {
 
     void updateHourlyWage(Long id, int hourlyWage);
 
+    void updateContractDailyWorkMinutes(Long id, int contractDailyWorkMinutes);
+
     ResultDTO retirementEmp(Long id, LocalDate retirementDate);
 
     ResultDTO cancelRetirement(Long id);

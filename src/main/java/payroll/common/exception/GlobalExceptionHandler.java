@@ -53,6 +53,7 @@ public class GlobalExceptionHandler {
                 case "validCheckIn" -> "checkIn";
                 case "validCheckOut" -> "checkOut";
                 case "validReasonNull", "validReason" -> "unpaidAllowanceReason";
+                case "validHourlyWage", "validContractDailyWorkMinutes" -> "newValue";
                 default -> error.getField();
             };
 

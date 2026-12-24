@@ -18,7 +18,7 @@ async function loadLeaveUsageData(page= searchUsageParams.get("page") ?? 0, para
 
     const leaveUsageData = data.content.map(leaveUsage => ({
         ...leaveUsage,
-        leaveDate: `${leaveUsage.startDate} ~ ${leaveUsage.endDate}`
+        leaveDate: `${leaveUsage.startDate} - ${leaveUsage.endDate}`
     }))
 
     renderTable(".leave-usage-list", leaveUsageData, [
@@ -445,7 +445,7 @@ async function addLeaveRecord(){
         title: "휴가 정보 등록",
         fields: [
             {name: "empCode", label: "사원코드", required: true},
-            {name: "yearMonth", label: "기준연월", type: "text", placeholder: "yyyy-MM", yearMonthFormat: true, required: true},
+            {name: "yearMonth", label: "기준연월", type: "text", placeholder: "yyyy-MM", yearMonthFormat: true, required: true, disabled: true},
             {name: "accruedLeave", label: "발생 휴가 일 수", type: "number", step: 0.25, required: true},
             {name: "reason", label: "발생 사유", type: "text", required: true}
         ],
@@ -488,7 +488,7 @@ async function editLeaveRecord(leaveRecord){
             {name: "totalLeave", label: "총 휴가", type: "number", required: true, step: 0.25},
             {name: "accruedLeave", label: "발생 휴가", type: "number", required: true, step: 0.25},
             {name: "usedLeave", label: "사용 휴가", type: "number", required: true, step: 0.25},
-            {name: "reason", label: "휴가 발생 사유", type: "text", required: true}
+            {name: "reason", label: "휴가 수정 사유", type: "text", required: true}
         ], values: {
             ...recordData,
             empInfo: `${recordData.empName} (${recordData.empCode})`,
@@ -672,7 +672,7 @@ document.addEventListener("DOMContentLoaded", () => {
     createSearchBox([
         {name: "keyword", placeholder: "사원명 또는 사원코드로 검색"},
         {name: "startDate", type: "date", label: "시작일"},
-        {name: "endDate", type: "date", label: "~  종료일"}
+        {name: "endDate", type: "date", label: "-  종료일"}
     ], params => loadLeaveUsageData(0, params), "leaveUsageSearchBox")
     loadLeaveUsageData();
 

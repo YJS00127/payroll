@@ -99,12 +99,16 @@ public class Employee {
         this.joiningDate = requestDTO.getJoiningDate();
         this.contractDailyWorkMinutes = requestDTO.getContractDailyWorkHour()
                 .multiply(BigDecimal.valueOf(60))
-                .intValueExact();
+                .intValue();
         this.initialMonthlyIncome = requestDTO.getInitialMonthlyIncome();
     }
 
     public void updateHourlyWage(int hourlyWage){
         this.hourlyWage = hourlyWage;
+    }
+
+    public void updateContractDailyWorkMinutes(int contractDailyWorkMinutes){
+        this.contractDailyWorkMinutes = contractDailyWorkMinutes * 60;
     }
 
     public void updateRetirementDate(LocalDate retirementDate) {

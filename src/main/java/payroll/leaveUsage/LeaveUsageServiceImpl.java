@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
+import payroll.common.deadLine.PayrollDeadline;
 import payroll.common.dto.ResultDTO;
 import payroll.common.excel.ExcelRow;
 import payroll.common.excel.ExcelService;
@@ -46,6 +47,7 @@ public class LeaveUsageServiceImpl implements LeaveUsageService {
     private final ExcelService excelService;
     private final ExcelValidator excelValidator;
     private final HolidayService holidayService;
+    private final PayrollDeadline payrollDeadline;
 
     @Override
     public Page<LeaveUsageResponseDTO> findLeaveUsage(LeaveUsageSearchDTO searchDTO, Pageable pageable) {
@@ -235,6 +237,9 @@ public class LeaveUsageServiceImpl implements LeaveUsageService {
         double previousUsedDays = leaveUsage.getUsedDays();
         double newUsedDays = calculateUsedDays(newStartDate, newEndDate, newLeaveType);
 
+        validateLeaveDeadline(previousStartDate, previousEndDate);
+        validateLeaveDeadline(newStartDate, newEndDate);
+
         // 휴가 중복 확인
         if (leaveUsageRepository.existsLeaveUsage(empId, newStartDate, newEndDate, id) == 1) {
             throw new EntityExistsException("이미 해당 날짜에 휴가가 등록되어있습니다");
@@ -301,6 +306,8 @@ public class LeaveUsageServiceImpl implements LeaveUsageService {
 
         LocalDate startDate = leaveUsage.getStartDate();
         LocalDate endDate = leaveUsage.getEndDate();
+
+        validateLeaveDeadline(startDate, endDate);
 
         LeaveRecord leaveRecord = findAvailableLeaveRecord(emp, startDate, endDate);
 
@@ -404,6 +411,8 @@ public class LeaveUsageServiceImpl implements LeaveUsageService {
         LocalDate startDate = requestDTO.getStartDate();
         LocalDate endDate = requestDTO.getEndDate();
 
+        validateLeaveDeadline(startDate, endDate);
+
         LeaveRecord leaveRecord = findAvailableLeaveRecord(emp, startDate, endDate);
 
         if (leaveRecord.getRemainingLeave() < usedDays) {
@@ -506,5 +515,16 @@ public class LeaveUsageServiceImpl implements LeaveUsageService {
                         resetMonth.getYear(), resetMonth.getMonthValue(),
                         startDate.getYear(), startDate.getMonthValue())
                 .orElseThrow(() -> new EntityNotFoundException("휴가 현황을 먼저 등록해주세요"));
+    }
+
+    private void validateLeaveDeadline(LocalDate startDate, LocalDate endDate){
+        YearMonth month = YearMonth.from(startDate);
+        YearMonth endMonth = YearMonth.from(endDate);
+
+        while(!month.isAfter(endMonth)){
+            payrollDeadline.validateEditable(month);
+
+            month = month.plusMonths(1);
+        }
     }
 }

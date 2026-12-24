@@ -29,7 +29,7 @@ async function loadAttendanceData(page = searchAttendanceParams.get("page") ?? 0
         return{
             ...attendance,
             workTime: attendance.checkIn && attendance.checkOut
-                ? `${attendance.checkIn.slice(0, 5)} ~ ${attendance.checkOut.slice(0, 5)}` : "-",
+                ? `${attendance.checkIn.slice(0, 5)} - ${attendance.checkOut.slice(0, 5)}` : "-",
             totalWorkHour: `${Math.floor(totalMinutes / 60)}시간${totalMinutes % 60 === 0 ? "" : ` ${totalMinutes % 60}분`}`,
             status: attendance.holidayWorkMinutes > 0 ? "휴일근로" : attendance.status
         };

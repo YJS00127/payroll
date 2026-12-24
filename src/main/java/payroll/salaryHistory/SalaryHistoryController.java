@@ -12,13 +12,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import payroll.common.dto.ResultDTO;
-import payroll.salaryHistory.dto.SalaryHistoriesRequestDTO;
-import payroll.salaryHistory.dto.SalaryHistoryRequestDTO;
-import payroll.salaryHistory.dto.SalaryHistoryResponseDTO;
-import payroll.salaryHistory.dto.SalaryHistorySearchDTO;
+import payroll.salaryHistory.dto.*;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/salary")
@@ -33,7 +29,7 @@ public class SalaryHistoryController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<SalaryHistoryResponseDTO> getSalaryHistoryById(@PathVariable Long id){
+    public ResponseEntity<SalaryHistoryDetailResponseDTO> getSalaryHistoryById(@PathVariable Long id){
         return ResponseEntity.ok(salaryHistoryService.findSalaryHistoryById(id));
     }
 
@@ -63,20 +59,5 @@ public class SalaryHistoryController {
     @PostMapping("/selected")
     public ResponseEntity<ResultDTO> saveSalaryHistories(@RequestBody @Valid SalaryHistoriesRequestDTO requestDTO){
         return ResponseEntity.ok(salaryHistoryService.saveSalaryHistories(requestDTO));
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<ResultDTO> updateSalaryHistory(@PathVariable Long id, @RequestBody @Valid SalaryHistoryRequestDTO requestDTO){
-        return ResponseEntity.ok(salaryHistoryService.updateSalaryHistory(id, requestDTO));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<ResultDTO> deleteSalaryHistory(@PathVariable Long id){
-        return ResponseEntity.ok(salaryHistoryService.deleteSalaryHistory(id));
-    }
-
-    @DeleteMapping
-    public ResponseEntity<ResultDTO> delSelectedSalaryHistory(@RequestBody List<Long> ids){
-        return ResponseEntity.ok(salaryHistoryService.delSelectedSalaryHistory(ids));
     }
 }

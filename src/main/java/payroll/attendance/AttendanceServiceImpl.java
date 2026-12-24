@@ -289,7 +289,6 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     private AttendanceRecord createAttendance(AttendanceRequestDTO requestDTO) {
-
         Employee emp = employeeRepository.findByCodeAndDeleteYn(requestDTO.getEmpCode())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 

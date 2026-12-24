@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>급여 명세서</title>
+    <link href="/css/style.css" rel="stylesheet">
+    <link href="/css/modal.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragment/sidebar::sidebar}"></div>
+<div th:replace="~{fragment/modal::modal}"></div>
+<h1>마감 기한 관리</h1>
+<div class="app">
+    <div id="searchBox" class="search-box">
+        <select id="yearSelect"></select>
+    </div>
+    <div class="list-container">
+        <div class="list-header">
+            <table class="list-table">
+                <thead>
+                <tr>
+                    <th>기준연월</th>
+                    <th>마감기한</th>
+                    <th>마감 여부</th>
+                    <th>관리</th>
+                </tr>
+                </thead>
+                <tbody class = "deadline-list"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="/js/common/common.js"></script>
+<script src="/js/common/table.js"></script>
+<script src="/js/common/modal.js"></script>
+<script src="/js/common/csrf.js"></script>
+<script src="/js/deadline.js"></script>
+</body>
+</html>

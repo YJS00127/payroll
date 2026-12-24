@@ -37,11 +37,8 @@ public class PayrollDeadline {
         LocalDate deadLine = getDeadLine(targetMonth);
         LocalDate today = LocalDate.now();
 
-        System.out.println("deadLine: " + deadLine);
-        System.out.println("todat: " + today);
-
         if(today.isAfter(deadLine)){
-            throw new IllegalArgumentException(targetMonth + "근태 및 급여 관련 데이터의 수정 기한이 지났습니다. (마감일 : " + deadLine + ")");
+            throw new IllegalArgumentException(targetMonth + " 근태 및 급여 관련 데이터의 수정 기한이 지났습니다.\n(마감일 : " + deadLine + ")");
         }
     }
 }

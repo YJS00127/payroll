@@ -9,10 +9,10 @@
 <body>
 <div th:replace="~{fragment/sidebar::sidebar}"></div>
 <div th:replace="~{fragment/modal::modal}"></div>
-<h1>급여 변경</h1>
+<h1>근로조건 변경</h1>
 <div class="app">
     <div class="tabs">
-        <button type="button" class="tab-button active" data-tab="salary-edit">시급 변경</button>
+        <button type="button" class="tab-button active" data-tab="salary-edit">근로조건 변경</button>
         <button type="button" class="tab-button" data-tab="salary-history">변경 이력</button>
     </div>
     <div id="salary-edit" class="tab-content active">
@@ -29,11 +29,11 @@
             <thead>
             <tr>
                 <th><input type="checkbox" id="selectAll"></th>
-                <th>사원코드</th>
-                <th>사원명</th>
+                <th>사원정보</th>
                 <th>직급</th>
                 <th>입사일</th>
                 <th>시급</th>
+                <th>소정근로시간</th>
                 <th>관리</th>
             </tr>
             </thead>
@@ -50,11 +50,11 @@
         <table class="list-table">
             <thead>
             <tr>
-                <th>사원코드</th>
-                <th>사원명</th>
-                <th>변경일</th>
-                <th>변경 전 시급</th>
-                <th>변경 후 시급</th>
+                <th>사원정보</th>
+                <th>변경 종류</th>
+                <th>변경 전</th>
+                <th>변경 후</th>
+                <th>변경 적용일</th>
                 <th>변경 사유</th>
             </tr>
             </thead>

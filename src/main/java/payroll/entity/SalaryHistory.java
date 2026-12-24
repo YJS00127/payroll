@@ -24,23 +24,27 @@ public class SalaryHistory {
     @Column(name = "emp_id")
     private Long empId;
 
-    @Comment("변경 전 시급")
-    @Column(name = "previous_hourly_wage")
-    private int previousHourlyWage;
+    @Comment("변경 종류")
+    @Column(name = "change_type")
+    private String changeType;
 
-    @Comment("변경 시급")
-    @Column(name = "new_hourly_wage")
-    private int newHourlyWage;
+    @Comment("변경 전 값")
+    @Column(name = "previous_value")
+    private int previousValue;
 
-    @Comment("변경된 급여 적용일")
+    @Comment("변경 후 값")
+    @Column(name = "new_value")
+    private int newValue;
+
+    @Comment("변경 적용일")
     @Column(name = "effective_date")
     private LocalDate effectiveDate;
 
-    @Comment("급여 변경 사유")
+    @Comment("변경 사유")
     @Column(name = "reason")
     private String reason;
 
-    @Comment("급여 수정일")
+    @Comment("수정일")
     @Column(name = "update_at", insertable = false, updatable = false)
     private LocalDateTime updateAt;
 
@@ -49,16 +53,17 @@ public class SalaryHistory {
     private String deleteYn;
 
     @Builder
-    public SalaryHistory(Long empId, int previousHourlyWage, int newHourlyWage, LocalDate effectiveDate, String reason){
+    public SalaryHistory(Long empId, String changeType, int previousValue, int newValue, LocalDate effectiveDate, String reason){
         this.empId = empId;
-        this.previousHourlyWage = previousHourlyWage;
-        this.newHourlyWage = newHourlyWage;
+        this.changeType = changeType;
+        this.previousValue = previousValue;
+        this.newValue = newValue;
         this.effectiveDate = effectiveDate;
         this.reason = reason;
     }
 
     public void update(SalaryHistoryRequestDTO requestDTO){
-        this.newHourlyWage = requestDTO.getNewHourlyWage();
+        this.newValue = requestDTO.getNewValue();
         this.effectiveDate = requestDTO.getEffectiveDate();
         this.reason = requestDTO.getReason();
     }

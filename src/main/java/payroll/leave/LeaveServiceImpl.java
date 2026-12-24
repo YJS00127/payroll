@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
+import payroll.common.deadLine.PayrollDeadline;
 import payroll.common.dto.ResultDTO;
 import payroll.common.excel.ExcelRow;
 import payroll.common.excel.ExcelService;
@@ -43,6 +44,7 @@ public class LeaveServiceImpl implements LeaveService {
     private final LeaveHistoryRepository leaveHistoryRepository;
     private final ExcelService excelService;
     private final ExcelValidator excelValidator;
+    private final PayrollDeadline payrollDeadline;
 
     @Override
     public Page<LeaveResponseDTO> findLeaveAll(LeaveSearchDTO searchDTO,
@@ -210,6 +212,8 @@ public class LeaveServiceImpl implements LeaveService {
         LeaveRecord leaveRecord = leaveRecordRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("사원에 대한 휴가 정보가 존재하지 않습니다"));
 
+        payrollDeadline.validateEditable(YearMonth.of(leaveRecord.getYear(), leaveRecord.getMonth()));
+
         double previousTotalLeave = leaveRecord.getTotalLeave();
         double previousAccruedLeave = leaveRecord.getAccruedLeave();
         double previousUsedLeave = leaveRecord.getUsedLeave();
@@ -308,6 +312,8 @@ public class LeaveServiceImpl implements LeaveService {
     }
 
     private void saveLeaveRecord(Employee emp, LeaveRequestDTO requestDTO, CustomUserDetails userDetails){
+        payrollDeadline.validateEditable(YearMonth.of(requestDTO.getYear(), requestDTO.getMonth()));
+
         LeaveRecord leaveRecord = leaveRecordRepository.findByEmpIdAndYearAndMonth(emp.getId(), requestDTO.getYear(), requestDTO.getMonth())
                 .orElse(null);
 
@@ -373,6 +379,8 @@ public class LeaveServiceImpl implements LeaveService {
         if(leaveRecord.getDeleteYn().equals("Y")){
             throw new IllegalArgumentException("이미 삭제된 휴가 정보입니다");
         }
+
+        payrollDeadline.validateEditable(YearMonth.of(leaveRecord.getYear(), leaveRecord.getMonth()));
 
         leaveHistoryRepository.save(
                 LeaveHistory.builder()

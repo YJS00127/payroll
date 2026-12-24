@@ -9,4 +9,5 @@ public class SalaryHistorySearchDTO {
     private String keyword;
     private Integer year;
     private Integer month;
+    private String changeType;
 }
