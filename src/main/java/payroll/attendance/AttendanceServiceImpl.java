@@ -17,7 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 import payroll.attendance.dto.AttendanceRequestDTO;
 import payroll.attendance.dto.AttendanceResponseDTO;
 import payroll.attendance.dto.AttendanceSearchDTO;
-import payroll.common.deadLine.PayrollDeadline;
+import payroll.common.deadline.PayrollDeadline;
 import payroll.common.dto.ResultDTO;
 import payroll.common.excel.ExcelRow;
 import payroll.common.excel.ExcelService;

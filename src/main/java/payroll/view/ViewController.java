@@ -81,4 +81,9 @@ public class ViewController {
     public String user() {
         return "/user";
     }
+
+    @GetMapping("/deadline")
+    public String deadline(){
+        return "/deadline";
+    }
 }

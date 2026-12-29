@@ -37,7 +37,10 @@ function renderTable(tbodyClass, data, columns, params = null, reload = null){
                     }
 
                     button.type = "button";
-                    button.textContent = buttonInfo.label;
+
+                    button.textContent = typeof buttonInfo.label === "function"
+                        ? buttonInfo.label(item) : buttonInfo.label;
+
                     button.addEventListener("click", () => buttonInfo.onClick(item));
 
                     td.appendChild(button);

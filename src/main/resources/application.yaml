@@ -16,3 +16,6 @@ spring:
 
 holiday:
   api-key: ${HOLIDAY_API_KEY}
+
+payroll:
+  payment-day: 15

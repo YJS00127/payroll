@@ -50,8 +50,8 @@ public class SecurityConfig {
                 .requestMatchers("/user").
                 hasRole("SUPER_ADMIN")
 
-                // 부서 관리 페이지 권한
-                .requestMatchers("/dept").
+                // 부서 관리, 마감 관리 페이지 권한
+                .requestMatchers("/dept", "/deadline").
                 hasAnyRole("SUPER_ADMIN", "ADMIN")
 
                 // 급여 관리 페이지 권한
@@ -59,16 +59,16 @@ public class SecurityConfig {
                 .hasAnyRole("SUPER_ADMIN", "ADMIN", "PAYROLL_MANAGER")
 
                 // 근무 관리 페이지 권한
-                .requestMatchers("/work")
-                .hasAnyRole("SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER")
+//                .requestMatchers("/work")
+//                .hasAnyRole("SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER", "PAYROLL_MANAGER")
 
                 // 휴가 관리 페이지 권한
                 .requestMatchers("/leave")
                 .hasAnyRole("SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER", "PAYROLL_MANAGER")
 
-                // 사원 관리 페이지 권한
+                // 사원, 근무 관리 페이지 권한
                 .requestMatchers("/emp", "/work").
-                hasAnyRole("SUPER_ADMIN", "ADMIN", "PAYROLL_MANAGER", "ATTENDANCE_MANAGER")
+                hasAnyRole("SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER", "PAYROLL_MANAGER")
 
 
                 // ----------------API 접근 권한---------------- //
@@ -81,6 +81,10 @@ public class SecurityConfig {
                 // 사용자 관리
                 .requestMatchers("/api/user/**")
                 .hasRole("SUPER_ADMIN")
+
+                // 마감 관리
+                .requestMatchers("/api/deadline/**")
+                .hasAnyRole("SUPER_ADMIN", "ADMIN")
 
                 // 사원 조회 및 검색
                 .requestMatchers(HttpMethod.GET, "/api/emp")
@@ -96,7 +100,10 @@ public class SecurityConfig {
                 .requestMatchers("/api/dept/**")
                 .hasAnyRole("SUPER_ADMIN", "ADMIN")
 
-                // 근태 관리
+                // 근태 조회
+                .requestMatchers(HttpMethod.GET, "/api/attendance")
+                .hasAnyRole("SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER", "PAYROLL_MANAGER")
+                // 그 외 근태 관리 기능
                 .requestMatchers("/api/attendance/**")
                 .hasAnyRole("SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER")
 

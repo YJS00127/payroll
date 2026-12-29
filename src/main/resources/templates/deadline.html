@@ -9,31 +9,59 @@
 <body>
 <div th:replace="~{fragment/sidebar::sidebar}"></div>
 <div th:replace="~{fragment/modal::modal}"></div>
-<h1>마감 기한 관리</h1>
+<h1>마감 관리</h1>
 <div class="app">
-    <div id="searchBox" class="search-box">
-        <select id="yearSelect"></select>
+    <div class="tabs">
+        <button type="button" class="tab-button active" data-tab="deadline">마감 현황</button>
+        <button type="button" class="tab-button" data-tab="deadline-history">마감 이력</button>
     </div>
-    <div class="list-container">
-        <div class="list-header">
+    <div id="deadline" class="tab-content active">
+        <div class="search-box">
+            <select id="yearSelect"></select>
+        </div>
+        <div class="list-container">
+            <div class="list-header">
+                <table class="list-table">
+                    <thead>
+                    <tr>
+                        <th>기준연월</th>
+                        <th>마감기한</th>
+                        <th>마감 상태</th>
+                        <th>관리</th>
+                    </tr>
+                    </thead>
+                    <tbody class="deadline-list"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div id="deadline-history" class="tab-content">
+        <div id="deadlineHistorySearchBox"></div>
+        <div class="list-container">
             <table class="list-table">
                 <thead>
                 <tr>
                     <th>기준연월</th>
-                    <th>마감기한</th>
-                    <th>마감 여부</th>
-                    <th>관리</th>
+                    <th>처리 계정</th>
+                    <th>처리 사유</th>
+                    <th>변경 전 마감 기한</th>
+                    <th>변경 후 마감 기한</th>
+                    <th>처리 일시</th>
                 </tr>
                 </thead>
-                <tbody class = "deadline-list"></tbody>
+                <tbody class="deadline-history-list"></tbody>
             </table>
+            <div id="deadlineHistoryPagination" class="pagination"></div>
         </div>
     </div>
 </div>
 <script src="/js/common/common.js"></script>
+<script src="/js/common/tabs.js"></script>
 <script src="/js/common/table.js"></script>
 <script src="/js/common/modal.js"></script>
+<script src="/js/common/search.js"></script>
 <script src="/js/common/csrf.js"></script>
+<script src="/js/common/pagination.js"></script>
 <script src="/js/deadline.js"></script>
 </body>
 </html>

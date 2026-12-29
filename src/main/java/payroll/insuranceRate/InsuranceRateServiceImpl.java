@@ -9,7 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import payroll.common.deadLine.PayrollDeadline;
+import payroll.common.deadline.PayrollDeadline;
 import payroll.insuranceRate.dto.InsuranceRateRequestDTO;
 import payroll.insuranceRate.dto.InsuranceRateResponseDTO;
 import payroll.insuranceRate.dto.InsuranceRateSearchDTO;
