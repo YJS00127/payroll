@@ -3,9 +3,9 @@ let searchRecordParams = new URLSearchParams();
 let searchHistoryParams = new URLSearchParams();
 
 const actionTypeOptions = [
-    {value: "CREATE", label: "등록"},
-    {value: "UPDATE", label: "수정"},
-    {value: "DELETE", label: "삭제"}
+    {value: "CREATE", label: "휴가 생성"},
+    {value: "UPDATE", label: "휴가 수정"},
+    {value: "DELETE", label: "휴가 삭제"}
 ];
 
 // 휴가 이력 조회
@@ -28,6 +28,7 @@ async function loadLeaveUsageData(page= searchUsageParams.get("page") ?? 0, para
         {name: "leaveDate", label: "휴가 날짜", sortable: true, sortField: "startDate"},
         {name: "usedDays", label: "사용 휴가일수"},
         {name: "leaveType", label: "휴가 종류"},
+        {name: "attachment", label: "첨부 파일"},
         {
             type: "button",
             roles: ["SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER"],
@@ -106,7 +107,13 @@ async function addLeaveUsage(){
                 ]
             },
             {name: "startDate", label: "휴가 시작일", type: "text", placeholder: "yyyy-MM-dd", dateFormat: true, required: true},
-            {name: "endDate", label: "휴가 종료일", type: "text", placeholder: "yyyy-MM-dd", dateFormat: true, required: true}
+            {name: "endDate", label: "휴가 종료일", type: "text", placeholder: "yyyy-MM-dd", dateFormat: true, required: true},
+            {
+                name: "file",
+                label: "증빙자료",
+                type: "file",
+                accept: ".pdf,.jpg,.jpeg,.png"
+            }
         ],
         onSubmit: async data => {
             if (data.leaveType === "반차" || data.leaveType === "반반차") {
@@ -135,11 +142,23 @@ async function addLeaveUsage(){
 }
 
 async function saveLeaveUsage(data){
-    const response = await csrfFetch(`/api/leave-usage`,{
+    const {file, ...requestDTO} = data;
+
+    const formData = new FormData();
+
+    formData.append("data", new Blob(
+        [JSON.stringify(requestDTO)],
+        {type: "application/json"}
+    ));
+
+    if(file instanceof File && file.name){
+        formData.append("file", file);
+    }
+
+    const response = await csrfFetch(`/api/leave-usage`, {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(data)
-    })
+        body: formData
+    });
     const result = await response.json();
 
     if(!response.ok || result.result === "fail"){
@@ -174,7 +193,13 @@ async function editLeaveUsage(leaveUsage){
                 required: true
             },
             {name: "startDate", label: "휴가 시작일", type: "text", placeholder: "yyyy-MM-dd", dateFormat: true, required: true},
-            {name: "endDate", label: "휴가 종료일", type: "text", placeholder: "yyyy-MM-dd", dateFormat: true, required: true}
+            {name: "endDate", label: "휴가 종료일", type: "text", placeholder: "yyyy-MM-dd", dateFormat: true, required: true},
+            {
+                name: "file",
+                label: "증빙자료",
+                type: "file",
+                accept: ".pdf,.jpg,.jpeg,.png"
+            }
         ], values: {
             ...leaveUsageData,
             empInfo: `${leaveUsageData.empName} (${leaveUsageData.empCode})`
@@ -189,7 +214,8 @@ async function editLeaveUsage(leaveUsage){
                 empName: leaveUsage.empName,
                 empCode: leaveUsage.empCode
             });
-            await loadLeaveUsageData(searchUsageParams);
+
+            await loadLeaveUsageData();
         }
     })
 
@@ -213,10 +239,22 @@ async function editLeaveUsage(leaveUsage){
 async function updateLeaveUsage(id, data){
     if(!confirm(`'${data.empName}'의 신청된 휴가를 수정하시겠습니까?`)) return;
 
+    const {file, ...requestDTO} = data;
+
+    const formData = new FormData();
+
+    formData.append("data", new Blob(
+        [JSON.stringify(requestDTO)],
+        {type: "application/json"}
+    ));
+
+    if(file instanceof File && file.name){
+        formData.append("file", file);
+    }
+
     const response = await csrfFetch(`/api/leave-usage/${id}`, {
         method: "PUT",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(data)
+        body: formData
     });
     const result = await response.json();
 
@@ -285,7 +323,7 @@ async function loadLeaveRecordData(page=searchRecordParams.get("page") ?? 0, par
 
     const leaveRecordData = pageData.content.map(leaveRecord => ({
        ...leaveRecord,
-       yearMonth: `${leaveRecord.year}.${leaveRecord.month<10 ? `0${leaveRecord.month}` : `${leaveRecord.month}`}`
+       yearMonth: `${leaveRecord.year}-${String(leaveRecord.month).padStart(2, "0")}`
     }))
 
     renderTable(".leave-record-list", leaveRecordData, [
@@ -620,23 +658,30 @@ async function loadLeaveHistoryData(page = searchHistoryParams.get("page") ?? 0,
         UsedLeave: "사용 휴가"
     };
 
+    const actionTypeLabels = {
+        CREATE: "휴가 발생",
+        UPDATE: "휴가 수정",
+        DELETE: "휴가 삭제"
+    }
+
     const leaveHistoryData = pageData.content.map(history => ({
         ...history,
         yearMonth: `${history.year}-${String(history.month).padStart(2, "0")}`,
         empInfo: `${history.empName} (${history.empCode})`,
-        createdAt: `${history.createdAt.split("T")[0]} | ${history.createdAt.split("T")[1]}`,
+        actionTypeLabel: actionTypeLabels[history.actionType],
         changedLeave: history.changedLeave.map(change =>
             `${leaveLabels[change.field]}: ${change.previousLeave}일 → ${change.currentLeave}일`
         ).join("\n"),
+        createdAt: `${history.createdAt.split("T")[0]} | ${history.createdAt.split("T")[1]}`
     }));
 
     renderTable(".leave-history-list", leaveHistoryData, [
         {name: "yearMonth", label: "기준연월", sortable: true, sortField: ["year", "month"]},
-        {name: "empInfo"},
-        {name: "actionType"},
-        {name: "changedLeave"},
-        {name: "reason"},
-        {name: "createdAt", sortable: true}
+        {name: "empInfo", label: "사원정보"},
+        {name: "actionTypeLabel", label: "구분"},
+        {name: "changedLeave", label: "변경 내용"},
+        {name: "reason", label: "변경 사유"},
+        {name: "createdAt", label: "변경 일시", sortable: true}
     ], searchHistoryParams, loadLeaveHistoryData);
 
     createPagination(pageData, nextPage => loadLeaveHistoryData(nextPage), "leaveHistoryPagination");

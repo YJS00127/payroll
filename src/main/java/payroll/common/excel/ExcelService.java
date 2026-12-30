@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,12 +18,8 @@ public class ExcelService {
         try (Workbook workbook = new XSSFWorkbook()) {
 
             Sheet sheet = workbook.createSheet(sheetName);
-            Row headerRow = sheet.createRow(0);
 
-            for (int i = 0; i < headers.size(); i++) {
-                headerRow.createCell(i).setCellValue(headers.get(i));
-                sheet.setColumnWidth(i, 20 * 200);
-            }
+            createHeaderRow(sheet, headers);
 
             workbook.write(response.getOutputStream());
         } catch(IOException e){
@@ -37,12 +32,8 @@ public class ExcelService {
     public void downloadExcel(String sheetName, List<String> headers, List<List<String>> rows, HttpServletResponse response) {
         try (Workbook workbook = new XSSFWorkbook()) {
             Sheet sheet = workbook.createSheet(sheetName);
-            Row headerRow = sheet.createRow(0);
 
-            for(int i = 0; i < headers.size(); i++) {
-                headerRow.createCell(i).setCellValue(headers.get(i));
-                sheet.setColumnWidth(i, 20 * 200);
-            }
+            createHeaderRow(sheet, headers);
 
             for(int i = 0; i < rows.size(); i++){
                 Row row = sheet.createRow(i + 1);
@@ -57,6 +48,44 @@ public class ExcelService {
         } catch(IOException e) {
             throw new IllegalArgumentException("엑셀 파일을 다운로드할 수 없습니다");
         }
+    }
+
+    private void createHeaderRow(Sheet sheet, List<String> headers){
+        Workbook workbook = sheet.getWorkbook();
+
+        Font font = workbook.createFont();
+        font.setBold(true);
+//        font.setColor(IndexedColors.WHITE.getIndex());
+        font.setFontHeightInPoints((short) 11);
+
+        CellStyle headerStyle = workbook.createCellStyle();
+
+        headerStyle.setFont(font);
+
+        headerStyle.setFillForegroundColor(IndexedColors.LIGHT_CORNFLOWER_BLUE.getIndex());
+        headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        headerStyle.setAlignment(HorizontalAlignment.CENTER);
+        headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+
+        headerStyle.setBorderTop(BorderStyle.THIN);
+        headerStyle.setBorderBottom(BorderStyle.THIN);
+        headerStyle.setBorderLeft(BorderStyle.THIN);
+        headerStyle.setBorderRight(BorderStyle.THIN);
+
+        Row headerRow = sheet.createRow(0);
+        headerRow.setHeightInPoints(28);
+
+        for(int i = 0; i<headers.size(); i++){
+            Cell cell = headerRow.createCell(i);
+
+            cell.setCellValue(headers.get(i));
+            cell.setCellStyle(headerStyle);
+
+            sheet.setColumnWidth(i, 20*256);
+        }
+
+        sheet.createFreezePane(0, 1);
     }
 
     // 엑셀 업로드

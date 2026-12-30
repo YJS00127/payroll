@@ -19,3 +19,5 @@ holiday:
 
 payroll:
   payment-day: 15
+  attachment:
+    upload-dir: ./uploads/leave-usage

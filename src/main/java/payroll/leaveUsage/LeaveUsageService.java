@@ -18,11 +18,11 @@ public interface LeaveUsageService {
 
     void downloadLeaveUsageExcel(HttpServletResponse response);
 
-    ResultDTO saveLeaveUsage(LeaveUsageRequestDTO requestDTO);
+    ResultDTO saveLeaveUsage(LeaveUsageRequestDTO requestDTO, MultipartFile file);
 
     ResultDTO uploadLeaveUsageExcel(MultipartFile file);
 
-    ResultDTO updateLeaveUsage(Long id, LeaveUsageRequestDTO requestDTO);
+    ResultDTO updateLeaveUsage(Long id, LeaveUsageRequestDTO requestDTO, MultipartFile file);
 
     ResultDTO deleteLeaveUsage(Long id);
 

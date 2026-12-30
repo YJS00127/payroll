@@ -389,7 +389,7 @@ public class LeaveServiceImpl implements LeaveService {
                         .month(leaveRecord.getMonth())
                         .actionType(LeaveActionType.DELETE)
                         .previousTotalLeave(leaveRecord.getTotalLeave())
-                        .currentTotalLeave(0)
+                        .currentTotalLeave(leaveRecord.getTotalLeave() - leaveRecord.getAccruedLeave())
                         .previousAccruedLeave(leaveRecord.getAccruedLeave())
                         .currentAccruedLeave(0)
                         .previousUsedLeave(leaveRecord.getUsedLeave())

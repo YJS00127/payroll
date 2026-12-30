@@ -43,7 +43,7 @@ public class PayrollDeadline {
             return today.isAfter(deadlineDate) ? "마감" : "집계 중";
         }
 
-        if(!deadline.getAfterDeadline().isAfter(deadline.getBeforeDeadline())){
+        if (!deadline.getAfterDeadline().isAfter(deadline.getBeforeDeadline())) {
             return "마감";
         }
 
@@ -51,7 +51,7 @@ public class PayrollDeadline {
     }
 
     public void validateEditable(YearMonth targetMonth){
-        Deadline deadline = deadlineRepository.findFirstByYearMonth(targetMonth.getYear(), targetMonth.getMonthValue())
+        Deadline deadline = deadlineRepository.findFirstDeadlineByYearMonth(targetMonth.getYear(), targetMonth.getMonthValue())
                 .orElse(null);
 
         LocalDate deadlineDate = getDeadLine(targetMonth);

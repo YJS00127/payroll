@@ -6,9 +6,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 import payroll.common.dto.ResultDTO;
 import payroll.common.security.CustomUserDetails;
+import payroll.entity.LeaveUsageAttachment;
 import payroll.leave.dto.*;
-
-import java.util.List;
 
 public interface LeaveService {
     Page<LeaveResponseDTO> findLeaveAll(LeaveSearchDTO searchDTO, Pageable pageable);

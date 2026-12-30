@@ -7,11 +7,15 @@ import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 import payroll.common.deadline.PayrollDeadline;
@@ -25,17 +29,21 @@ import payroll.holiday.HolidayService;
 import payroll.leaveUsage.dto.LeaveUsageRequestDTO;
 import payroll.leaveUsage.dto.LeaveUsageResponseDTO;
 import payroll.leaveUsage.dto.LeaveUsageSearchDTO;
-import payroll.repository.AttendanceRecordRepository;
-import payroll.repository.EmployeeRepository;
-import payroll.repository.LeaveRecordRepository;
-import payroll.repository.LeaveUsageRepository;
+import payroll.repository.*;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class LeaveUsageServiceImpl implements LeaveUsageService {
@@ -43,10 +51,12 @@ public class LeaveUsageServiceImpl implements LeaveUsageService {
     private final EmployeeRepository employeeRepository;
     private final AttendanceRecordRepository attendanceRecordRepository;
     private final LeaveRecordRepository leaveRecordRepository;
+    private final LeaveUsageAttachmentRepository leaveUsageAttachmentRepository;
     private final ExcelService excelService;
     private final ExcelValidator excelValidator;
     private final HolidayService holidayService;
     private final PayrollDeadline payrollDeadline;
+    private final Environment environment;
 
     @Override
     public Page<LeaveUsageResponseDTO> findLeaveUsage(LeaveUsageSearchDTO searchDTO, Pageable pageable) {
@@ -82,7 +92,7 @@ public class LeaveUsageServiceImpl implements LeaveUsageService {
 
     @Override
     @Transactional
-    public ResultDTO saveLeaveUsage(LeaveUsageRequestDTO requestDTO) {
+    public ResultDTO saveLeaveUsage(LeaveUsageRequestDTO requestDTO, MultipartFile file) {
         Employee emp = employeeRepository.findByCodeAndDeleteYn(requestDTO.getEmpCode())
                 .orElseThrow(() -> new EntityNotFoundException("존재하지 않는 사원입니다"));
 
@@ -99,7 +109,12 @@ public class LeaveUsageServiceImpl implements LeaveUsageService {
 
         LeaveUsage leaveUsage = requestDTO.toEntity(empId, usedDays);
 
-        leaveUsageRepository.save(leaveUsage);
+        leaveUsage = leaveUsageRepository.save(leaveUsage);
+
+        if(file != null){
+            leaveUsageRepository.flush();
+            saveLeaveUsageAttachment(leaveUsage.getId(), file);
+        }
 
         // 근태 정보 저장
         startDate.datesUntil(endDate.plusDays(1))
@@ -129,7 +144,7 @@ public class LeaveUsageServiceImpl implements LeaveUsageService {
 
     @Override
     @Transactional
-    public ResultDTO uploadLeaveUsageExcel(MultipartFile file){
+    public ResultDTO uploadLeaveUsageExcel(MultipartFile file) {
 
         List<String> headers = List.of(
                 "사원코드", "휴가 시작일", "휴가 종료일", "휴가 종류");
@@ -211,13 +226,15 @@ public class LeaveUsageServiceImpl implements LeaveUsageService {
             return dto;
         });
 
-        leaveUsages.forEach(this::saveLeaveUsage);
+        // 수정: 첨부파일 없이 휴가 등록
+        leaveUsages.forEach(dto -> saveLeaveUsage(dto, null));
 
         return new ResultDTO("success", "휴가 " + leaveUsages.size() + "개 등록 성공");
     }
+
     @Override
     @Transactional
-    public ResultDTO updateLeaveUsage(Long id, LeaveUsageRequestDTO requestDTO) {
+    public ResultDTO updateLeaveUsage(Long id, LeaveUsageRequestDTO requestDTO, MultipartFile file) {
         LeaveUsage leaveUsage = leaveUsageRepository.findByIdAndDeleteYn(id, "N")
                 .orElseThrow(() -> new EntityNotFoundException("휴가 정보가 존재하지 않습니다"));
 
@@ -288,6 +305,18 @@ public class LeaveUsageServiceImpl implements LeaveUsageService {
         saveLeaveAttendance(empId, saveDates);
 
         leaveUsage.update(newStartDate, newEndDate, newUsedDays, newLeaveType);
+
+        if(file != null){
+            String previousStoragePath = leaveUsageAttachmentRepository.findById(id)
+                    .map(LeaveUsageAttachment::getStoragePath)
+                    .orElse(null);
+
+            saveLeaveUsageAttachment(id, file);
+
+            if(previousStoragePath != null){
+                registerAttachmentCommit(previousStoragePath);
+            }
+        }
 
         return new ResultDTO("success", "휴가 수정 완료");
     }
@@ -377,6 +406,144 @@ public class LeaveUsageServiceImpl implements LeaveUsageService {
             return cb.and(predicates.toArray(new Predicate[0]));
         });
     }
+
+    private void saveLeaveUsageAttachment(Long leaveUsageId, MultipartFile file){
+        if(file.isEmpty()){
+            throw new IllegalArgumentException("첨부 파일이 비어있습니다");
+        }
+
+        if(file.getSize() > 5 * 1024 * 1024){
+            throw new IllegalArgumentException("첨부 파일은 5MB을 초과할 수 없습니다");
+        }
+
+        String fileName = file.getOriginalFilename();
+
+        if(!StringUtils.hasText(fileName)){
+            throw new IllegalArgumentException("파일명이 존재하지 않습니다");
+        }
+
+        fileName = StringUtils.getFilename(fileName.replace('\\', '/'));
+
+        if(!StringUtils.hasText(fileName) || fileName.length() > 255
+                || fileName.contains("\r") || fileName.contains("\n")){
+            throw new IllegalArgumentException("올바르지 않은 파일명입니다");
+        }
+
+        String uploadDir = environment.getRequiredProperty("payroll.attachment.upload-dir");
+
+        try{
+            byte[] fileData = file.getBytes();
+
+            String contentType = detectAttachmentContentType(fileData);
+
+            String extension = switch (contentType) {
+                case "application/pdf" -> ".pdf";
+                case "image/jpeg" -> ".jpg";
+                case "image/png" -> ".png";
+                default -> throw new IllegalArgumentException("지원하지 않는 파일 유형입니다");
+            };
+
+            // UUID 파일명 생성
+            String storedFileName = UUID.randomUUID() + extension;
+
+            // 업로드 연월별 상대 경로 생성
+            String directory = YearMonth.now().format(DateTimeFormatter.ofPattern("yyyy/MM"));
+
+            String storagePath = directory + "/" + storedFileName;
+
+            Path targetPath = Path.of(uploadDir).resolve(storagePath)
+                    .toAbsolutePath().normalize();
+
+            if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+                throw new IllegalStateException("파일 저장 트랜잭션이 활성화되지 않았습니다");
+            }
+
+            // 디렉터리 및 파일 생성
+            Files.createDirectories(targetPath.getParent());
+            Files.createFile(targetPath);
+
+            // DB 롤백 시 실제 파일 삭제
+            registerAttachmentRollback(targetPath);
+
+            // 실제 파일 저장
+            Files.write(targetPath, fileData, StandardOpenOption.WRITE);
+
+            leaveUsageAttachmentRepository.save(
+                    LeaveUsageAttachment.builder()
+                            .leaveUsageId(leaveUsageId)
+                            .fileName(fileName)
+                            .storagePath(storagePath)
+                            .contentType(contentType)
+                            .fileSize(file.getSize())
+                            .build()
+            );
+        } catch (IOException e){
+            throw new IllegalArgumentException("첨부파일을 읽는 중 오류가 발생했습니다");
+        }
+    }
+
+    private String detectAttachmentContentType(byte[] fileData) {
+        if (Arrays.equals(Arrays.copyOf(fileData, 5),
+                "%PDF-".getBytes(StandardCharsets.US_ASCII))) {
+            return "application/pdf";
+        }
+
+        if (Arrays.equals(Arrays.copyOf(fileData, 3),
+                new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF})) {
+            return "image/jpeg";
+        }
+
+        if (Arrays.equals(Arrays.copyOf(fileData, 8),
+                new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A})) {
+            return "image/png";
+        }
+
+        throw new IllegalArgumentException("PDF, JPG, PNG 파일만 첨부할 수 있습니다");
+    }
+
+    private void registerAttachmentRollback(Path targetPath) {
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCompletion(int status) {
+                        if (status == STATUS_ROLLED_BACK) {
+                            try {
+                                Files.deleteIfExists(targetPath);
+                            } catch (IOException e) {
+                                log.warn("첨부파일 롤백 삭제 실패: {}", targetPath, e);
+                            }
+                        }
+                    }
+                }
+        );
+    }
+
+    private void registerAttachmentCommit(String storagePath) {
+        String uploadDir = environment.getRequiredProperty("payroll.attachment.upload-dir");
+
+        Path rootPath = Path.of(uploadDir).toAbsolutePath().normalize();
+        Path targetPath = rootPath.resolve(storagePath).normalize();
+
+        if (!targetPath.startsWith(rootPath) || targetPath.equals(rootPath)) {
+            throw new IllegalStateException("올바르지 않은 파일 저장 경로입니다");
+        }
+
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCompletion(int status) {
+                        if (status == STATUS_COMMITTED) {
+                            try {
+                                Files.deleteIfExists(targetPath);
+                            } catch (IOException e) {
+                                log.warn("기존 첨부파일 삭제 실패: {}", targetPath, e);
+                            }
+                        }
+                    }
+                }
+        );
+    }
+
 
     // 주말을 제외한 휴가 날짜 반환
     private Set<LocalDate> getLeaveDates(LocalDate startDate, LocalDate endDate) {

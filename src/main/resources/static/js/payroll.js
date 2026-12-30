@@ -9,7 +9,7 @@ async function loadPayrollData(page=searchParams.get("page") ?? 0, params = sear
 
     const payrollData = pageData.content.map(payroll => ({
         ...payroll,
-        payrollYearMonth: `${payroll.year}.${payroll.month<10 ? `0${payroll.month}` : `${payroll.month}`}`,
+        payrollYearMonth: `${payroll.year}-${String(payroll.month).padStart(2, "0")}`,
         grossSalary: `${payroll.grossSalary.toLocaleString("ko-KR")}원`,
         totalDeduction: `${payroll.totalDeduction.toLocaleString("ko-KR")}원`,
         netSalary: `${payroll.netSalary.toLocaleString("ko-KR")}원`

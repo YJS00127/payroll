@@ -7,13 +7,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import payroll.common.deadline.PayrollDeadline;
 import payroll.common.dto.ResultDTO;
 import payroll.common.security.CustomUserDetails;
-import payroll.deadline.dto.DeadlineHistoryResponseDTO;
-import payroll.deadline.dto.DeadlineHistorySearchDTO;
-import payroll.deadline.dto.DeadlineRequestDTO;
-import payroll.deadline.dto.DeadlineResponseDTO;
+import payroll.deadline.dto.*;
 import payroll.entity.Deadline;
 import payroll.repository.DeadlineRepository;
 
@@ -60,34 +58,46 @@ public class DeadlineServiceImpl implements DeadlineService{
     }
 
     @Override
+    @Transactional
     public ResultDTO extendDeadline(CustomUserDetails userDetails, DeadlineRequestDTO requestDTO){
         LocalDate afterDeadline = requestDTO.getAfterDeadline();
 
-        validExtendDeadline(afterDeadline, requestDTO);
+        Deadline deadline = deadlineRepository.findFirstDeadlineByYearMonth(requestDTO.getYear(), requestDTO.getMonth())
+                        .orElse(null);
 
-        LocalDate beforeDeadline = deadlineRepository.findRecentDeadlineByYearMonth(requestDTO.getYear(), requestDTO.getMonth())
-                        .orElse(payrollDeadline.getDeadLine(YearMonth.of(requestDTO.getYear(), requestDTO.getMonth())));
+        validExtendDeadline(afterDeadline, requestDTO, deadline);
+
+        LocalDate beforeDeadline = deadline != null ? deadline.getAfterDeadline()
+                : payrollDeadline.getDeadLine(YearMonth.of(requestDTO.getYear(), requestDTO.getMonth()));
 
         deadlineRepository.save(requestDTO.toEntity(userDetails, beforeDeadline));
 
-        return new ResultDTO("success", afterDeadline + "까지 마감 기한 연장");
+        return new ResultDTO("success", "마감 기한 연장: [" + afterDeadline + "]");
     }
 
     @Override
-    public ResultDTO reconfirmDeadline(CustomUserDetails userDetails, DeadlineRequestDTO requestDTO){
+    @Transactional
+    public ResultDTO reconfirmDeadline(CustomUserDetails userDetails, ReconfirmDeadlineRequestDTO requestDTO){
+        Deadline deadline = deadlineRepository.findFirstDeadlineByYearMonth(requestDTO.getYear(), requestDTO.getMonth())
+                .orElse(null);
 
-        LocalDate reconfirmDeadline = requestDTO.getAfterDeadline();
+        LocalDate reconfirmDeadline = LocalDate.now();
 
-        LocalDate beforeDeadline = deadlineRepository.findRecentDeadlineByYearMonth(requestDTO.getYear(), requestDTO.getMonth())
-                .orElse(payrollDeadline.getDeadLine(YearMonth.of(requestDTO.getYear(), requestDTO.getMonth())));
+        LocalDate deadlineDate = payrollDeadline.getDeadLine(YearMonth.of(requestDTO.getYear(), requestDTO.getMonth()));
 
-        if(reconfirmDeadline.isAfter(beforeDeadline)){
-            throw new IllegalArgumentException("이미 마감된 연월입니다");
+        if(reconfirmDeadline.isBefore(deadlineDate)){
+            throw new IllegalArgumentException("기본 마감일 이전에 마감할 수 없습니다");
         }
 
-        deadlineRepository.save(requestDTO.toEntity(userDetails, beforeDeadline));
+        if(!payrollDeadline.getStatus(deadlineDate, deadline).equals("마감 연장")){
+            throw new IllegalArgumentException("마감 연장 상태에서만 재마감할 수 있습니다");
+        }
 
-        return new ResultDTO("success", "재마감 완료");
+        LocalDate afterDeadline = deadline.getAfterDeadline();
+
+        deadlineRepository.save(requestDTO.toEntity(userDetails, afterDeadline));
+
+        return new ResultDTO("success", "재마감 완료: " + requestDTO.getYear() + "-" + requestDTO.getMonth());
     }
 
     @Override
@@ -110,13 +120,19 @@ public class DeadlineServiceImpl implements DeadlineService{
                 predicates.add(cb.equal(root.get("month"), searchDTO.getMonth()));
             }
 
+            query.orderBy(cb.desc(root.get("createdAt")));
+
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }
 
-    private void validExtendDeadline(LocalDate afterDeadline, DeadlineRequestDTO requestDTO){
-        if(afterDeadline.isBefore(payrollDeadline.getDeadLine(YearMonth.of(requestDTO.getYear(), requestDTO.getMonth())))){
-            throw new IllegalArgumentException("마감 연장일은 최초 마감일 이전일 수 없습니다");
+    private void validExtendDeadline(LocalDate afterDeadline, DeadlineRequestDTO requestDTO, Deadline deadline){
+        if(!afterDeadline.isAfter(payrollDeadline.getDeadLine(YearMonth.of(requestDTO.getYear(), requestDTO.getMonth())))){
+            throw new IllegalArgumentException("마감 연장일은 최초 마감일 이후여야 합니다");
+        }
+
+        if(deadline != null && !afterDeadline.isAfter(deadline.getAfterDeadline())){
+            throw new IllegalArgumentException("마감 연장일은 기존 마감일 이후여야합니다");
         }
 
         if(afterDeadline.isBefore(LocalDate.now())){
@@ -125,7 +141,7 @@ public class DeadlineServiceImpl implements DeadlineService{
 
         int paymentDay = environment.getRequiredProperty("payroll.payment-day", Integer.class);
 
-        LocalDate payDate = LocalDate.of(requestDTO.getYear(), requestDTO.getMonth(), paymentDay);
+        LocalDate payDate = LocalDate.of(requestDTO.getYear(), requestDTO.getMonth(), paymentDay).plusMonths(1);
 
         if(!afterDeadline.isBefore(payDate)){
             throw new IllegalArgumentException("마감 연장 기한은 급여 지급일 이전이어야 합니다");

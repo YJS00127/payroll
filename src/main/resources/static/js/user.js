@@ -204,8 +204,8 @@ async function loadUserHistoryData(page= searchUserHistoryParams.get("page") ?? 
         {name: "changeType", label: "수정 종류"},
         {name: "previousValue", label: "수정 전 값"},
         {name: "newValue", label: "수정 후 값"},
-        {name: "modifiedAt", label: "수정일"}
-    ])
+        {name: "modifiedAt", label: "수정일", sortable: true}
+    ], searchUserHistoryParams, loadUserHistoryData);
 
     createPagination(pageData, nextPage => loadUserHistoryData(nextPage), "userHistoryPagination");
 }

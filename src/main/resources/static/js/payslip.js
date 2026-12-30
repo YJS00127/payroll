@@ -19,7 +19,7 @@ async function loadPayslipData(page = searchParams.get("page") ?? 0, params = se
 
     const paySlipData = pageData.content.map(payslip => ({
         ...payslip,
-        yearMonth: `${payslip.year}.${payslip.month}`,
+        yearMonth: `${payslip.year}-${String(payslip.month).padStart(2, "0")}`,
         payrollStatus: `${payslip.paymentDate ? `지급 완료` : `${payslip.confirmedAt ? `급여 확정` : `미확정`}`}`,
         paymentDate: `${payslip.paymentDate || "-"}`
     }))

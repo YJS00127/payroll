@@ -361,7 +361,8 @@
 /* 수정 버튼 */
 .list-table .edit-btn,
 .list-table .preview-btn,
-.list-table .pw-reset-btn {
+.list-table .pw-reset-btn,
+.list-table .extend-deadline-btn {
     color: #685E50;
     background-color: #fff;
     border-color: #C9BBA8;
@@ -369,7 +370,8 @@
 
 .list-table .edit-btn:hover,
 .list-table .preview-btn:hover,
-.list-table .pw-reset-btn:hover {
+.list-table .pw-reset-btn:hover,
+.list-table .extend-deadline-btn:hover {
     color: #fff;
     background-color: #685E50;
     border-color: #C9BBA8;

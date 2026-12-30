@@ -19,14 +19,14 @@ public interface DeadlineRepository extends JpaRepository<Deadline, Long>, JpaSp
             WHERE year = :year AND month = :month
             ORDER BY created_at DESC, id DESC LIMIT 1
         """, nativeQuery = true)
-    Optional<Deadline> findFirstByYearMonth(@Param("year")int year, @Param("month")int month);
+    Optional<Deadline> findFirstDeadlineByYearMonth(@Param("year")int year, @Param("month")int month);
 
     @Query(value = """
         SELECT after_deadline FROM deadline_history
             WHERE year = :year AND month = :month
             ORDER BY created_at DESC, id DESC LIMIT 1
         """, nativeQuery = true)
-    Optional<LocalDate> findRecentDeadlineByYearMonth(@Param("year")int year, @Param("month")int month);
+    Optional<LocalDate> findRecentAfterDeadlineByYearMonth(@Param("year")int year, @Param("month")int month);
 
 
 }

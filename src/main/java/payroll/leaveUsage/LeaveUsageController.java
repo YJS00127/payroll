@@ -52,8 +52,9 @@ public class LeaveUsageController {
     }
 
     @PostMapping
-    public ResponseEntity<ResultDTO> createLeaveUsage(@RequestBody @Valid LeaveUsageRequestDTO requestDTO){
-        return ResponseEntity.ok(leaveUsageService.saveLeaveUsage(requestDTO));
+    public ResponseEntity<ResultDTO> createLeaveUsage(@RequestPart("data") @Valid LeaveUsageRequestDTO requestDTO,
+                                                      @RequestPart(value = "file", required = false) MultipartFile file) {
+        return ResponseEntity.ok(leaveUsageService.saveLeaveUsage(requestDTO, file));
     }
 
     @PostMapping("/excel")
@@ -64,8 +65,9 @@ public class LeaveUsageController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ResultDTO> updateLeaveUsage(@PathVariable Long id,
-                                                      @RequestBody @Valid LeaveUsageRequestDTO requestDTO){
-        return ResponseEntity.ok(leaveUsageService.updateLeaveUsage(id, requestDTO));
+                                                      @RequestPart("data") @Valid LeaveUsageRequestDTO requestDTO,
+                                                      @RequestPart(value = "file", required = false) MultipartFile file){
+        return ResponseEntity.ok(leaveUsageService.updateLeaveUsage(id, requestDTO, file));
     }
 
     @DeleteMapping("/{id}")
@@ -77,4 +79,5 @@ public class LeaveUsageController {
     public ResponseEntity<ResultDTO> deleteSelectedLeaveUsage(@RequestBody List<Long> ids){
         return ResponseEntity.ok(leaveUsageService.deleteSelectedLeaveUsage(ids));
     }
+
 }

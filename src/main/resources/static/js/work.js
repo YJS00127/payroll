@@ -300,7 +300,7 @@ async function loadWorkData(page=searchWorkHistoryParams.get("page") ?? 0,params
 
         return {
             ...work,
-            workYearMonth: `${work.year}.${work.month < 10 ? `0${work.month}` : `${work.month}`}`,
+            workYearMonth: `${work.year}-${String(work.month).padStart(2, "0")}`,
             totalWorkHour:
                 `${Math.floor(totalMinutes / 60)}시간${totalMinutes % 60 === 0 ? "" : ` ${totalMinutes % 60}분`}`,
             overtimeWorkHour: work.overtimeWorkMinutes !== 0 ?
