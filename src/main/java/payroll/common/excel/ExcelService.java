@@ -62,7 +62,7 @@ public class ExcelService {
 
         headerStyle.setFont(font);
 
-        headerStyle.setFillForegroundColor(IndexedColors.LIGHT_CORNFLOWER_BLUE.getIndex());
+        headerStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
         headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
         headerStyle.setAlignment(HorizontalAlignment.CENTER);
