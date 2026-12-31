@@ -17,7 +17,7 @@ async function loadAttendanceData(page = searchAttendanceParams.get("page") ?? 0
     searchAttendanceParams = new URLSearchParams(params);
     searchAttendanceParams.set("page", page);
 
-    const response = await fetch(`/api/attendance?${searchAttendanceParams.toString()}`);
+    const response = await apiFetch(`/api/attendance?${searchAttendanceParams.toString()}`);
     const pageData = await response.json();
 
     if (!response.ok) {
@@ -130,7 +130,7 @@ async function addAttendance(){
     let empOptions = [];
 
     if(keyword) {
-        const response = await fetch(`/api/emp?keyword=${keyword}`);
+        const response = await apiFetch(`/api/emp?keyword=${keyword}`);
         const empData = await response.json();
 
         empOptions = empData.content.map(emp => ({
@@ -198,7 +198,7 @@ async function saveAttendance(data){
 
 // 근태 수정
 async function editAttendance(attendance){
-    const response = await fetch(`/api/attendance/${attendance.id}`);
+    const response = await apiFetch(`/api/attendance/${attendance.id}`);
     const attendanceData = await response.json();
     openModal({
         title: "근태 수정",
@@ -292,7 +292,7 @@ async function loadWorkData(page=searchWorkHistoryParams.get("page") ?? 0,params
     searchWorkHistoryParams = new URLSearchParams(params);
     searchWorkHistoryParams.set("page", page);
 
-    const response = await fetch(`/api/work?${searchWorkHistoryParams.toString()}`);
+    const response = await apiFetch(`/api/work?${searchWorkHistoryParams.toString()}`);
     const pageData = await response.json();
 
     const workData = pageData.content.map(work => {

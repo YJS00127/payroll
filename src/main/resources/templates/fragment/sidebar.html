@@ -4,6 +4,9 @@
 <nav th:fragment="sidebar" class="sidebar">
     <link rel="stylesheet" th:href="@{/css/sidebar.css}">
 
+    <a th:href="@{/dashboard}"
+       data-roles="SUPER_ADMIN,ADMIN">대시보드</a>
+
     <a th:href="@{/emp}"
        data-roles="SUPER_ADMIN,ADMIN,PAYROLL_MANAGER,ATTENDANCE_MANAGER">사원 관리</a>
 

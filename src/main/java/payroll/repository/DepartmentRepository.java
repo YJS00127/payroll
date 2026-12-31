@@ -22,4 +22,13 @@ public interface DepartmentRepository extends JpaRepository<Department, Long>, J
 
     @Query("SELECT d.id FROM Department d WHERE d.code LIKE :keyword OR d.name LIKE :keyword")
     List<Long> findIdsByCodeOrName(@Param("keyword") String keyword);
+
+
+    // 대시보드
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM departments d
+        WHERE d.delete_yn = 'N'
+        """, nativeQuery = true)
+    long countDept();
 }

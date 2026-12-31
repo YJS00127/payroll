@@ -49,7 +49,6 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final ExcelValidator excelValidator;
     private final PayrollDeadline payrollDeadline;
 
-
     @Override
     public Page<AttendanceResponseDTO> getAttendance(AttendanceSearchDTO searchDTO,
                                                      Pageable pageable) {
@@ -77,8 +76,7 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     public void downloadAttendanceExcel(HttpServletResponse response) {
-        List<String> headers = List.of(
-                "사원코드", "근로일", "출근 시간", "퇴근 시간", "근로 상태");
+        List<String> headers = List.of("사원코드", "근로일", "출근 시간", "퇴근 시간", "근로 상태");
 
         excelService.downloadExcel("근태등록", headers, response);
     }
@@ -98,8 +96,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Override
     @Transactional
     public ResultDTO uploadAttendanceExcel(MultipartFile file) {
-        List<String> headers = List.of(
-                "사원코드", "근로일", "출근 시간", "퇴근 시간", "근로 상태");
+        List<String> headers = List.of("사원코드", "근로일", "출근 시간", "퇴근 시간", "근로 상태");
 
         List<ExcelRow> rows = excelService.readExcel(file, headers);
 
@@ -175,7 +172,6 @@ public class AttendanceServiceImpl implements AttendanceService {
         if(!YearMonth.of(year, month).equals(newMonth)){
             payrollDeadline.validateEditable(newMonth);
         }
-        //
 
         Map<String, Integer> work = calculateWorkHour(requestDTO, emp);
 

@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Comment;
 import payroll.leave.LeaveActionType;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Getter

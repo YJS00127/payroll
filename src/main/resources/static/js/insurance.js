@@ -4,7 +4,7 @@ async function loadInsuranceData(page=searchParams.get("page") ?? 0, params = se
     searchParams = new URLSearchParams(params);
     searchParams.set("page", page);
 
-    const response = await fetch(`/api/insurance-rate?${searchParams.toString()}`);
+    const response = await apiFetch(`/api/insurance-rate?${searchParams.toString()}`);
     const pageData = await response.json();
 
     const insuranceData = pageData.content.map(insurance => ({
@@ -118,7 +118,7 @@ async function saveInsurance(data){
 }
 
 async function editInsurance(insurance){
-    const response = await fetch(`/api/insurance-rate/${insurance.id}`)
+    const response = await apiFetch(`/api/insurance-rate/${insurance.id}`)
     const insuranceData = await response.json();
 
     openModal({

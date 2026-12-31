@@ -69,7 +69,7 @@ public class SalaryHistoryServiceImpl implements SalaryHistoryService {
 
     @Override
     public void downloadSalaryHistoryExcel(HttpServletResponse response) {
-        List<String> headers = List.of("사원코드", "변경 종류(시급, 소정근로시간)", "변경 값", "변경 적용일", "변경 사유");
+        List<String> headers = List.of("사원코드", "변경 종류", "변경 값", "변경 적용일", "변경 사유");
 
         excelService.downloadExcel("급여 변경", headers, response);
     }

@@ -181,39 +181,66 @@ function closeModal() {
 
 
 document.addEventListener("DOMContentLoaded", () => {
+
     const form = document.getElementById("modalForm");
     const modal = document.getElementById("modal");
 
     if (!form || !modal) return;
+
     form.noValidate = true;
 
-    document.getElementById("modalCancel")
-        .addEventListener("click", closeModal);
+    const saveBtn = document.getElementById("modalSave");
+    const cancelBtn = document.getElementById("modalCancel");
+
+    cancelBtn.addEventListener("click", closeModal);
 
     form.addEventListener("submit", async event => {
+
         event.preventDefault();
+
+        if (saveBtn.disabled || typeof modalSubmitHandler !== "function") {
+            return;
+        }
+
         clearFieldErrors();
 
         const data = Object.fromEntries(new FormData(form));
 
         form.querySelectorAll('input[type="checkbox"]').forEach(input => {
+
             data[input.name] = input.checked;
         });
 
-        const saveBtn = document.getElementById("modalSave");
-        saveBtn.disabled = true;
+        cancelBtn.disabled = true;
 
         try {
-            await modalSubmitHandler(data);
-            closeModal();
+
+            await withPendingButton(saveBtn, async () => {
+
+                await modalSubmitHandler(data);
+
+                closeModal();
+
+            }, "저장 중...");
+
         } catch (error) {
-            if(error.errors && Object.keys(error.errors).length > 0){
+
+            if (error.name === "SessionExpiredError") {
+                return;
+            }
+
+            if (error.errors && Object.keys(error.errors).length > 0) {
+
                 showFieldErrors(error.errors);
-            } else{
+
+            } else {
+
                 alert(error.message);
             }
+
         } finally {
-            saveBtn.disabled = false;
+
+            cancelBtn.disabled = false;
         }
     });
 });

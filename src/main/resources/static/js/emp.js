@@ -4,7 +4,7 @@ async function loadEmpData(page = searchParams.get("page") ?? 0, params = search
     searchParams = new URLSearchParams(params);
     searchParams.set("page", page);
 
-    const response = await fetch(`/api/emp?${searchParams.toString()}`);
+    const response = await apiFetch(`/api/emp?${searchParams.toString()}`);
     const pageData = await response.json();
 
     const isRetire = searchParams.get("empState") === "퇴직";
@@ -187,7 +187,7 @@ async function saveEmp(data){
 
 // 사원 수정 팝업
 async function editEmp(emp) {
-    const response = await fetch(`/api/emp/${emp.id}`);
+    const response = await apiFetch(`/api/emp/${emp.id}`);
     const empData = await response.json();
 
     openModal( {
@@ -346,7 +346,7 @@ async function delSelectedEmp(){
 
 // 최초 페이지 로딩
 document.addEventListener("DOMContentLoaded", async () => {
-    const response = await fetch("/api/dept");
+    const response = await apiFetch("/api/dept");
     const deptData = await response.json();
 
     deptOptions = deptData.content.map(dept => ({

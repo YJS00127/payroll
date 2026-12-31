@@ -16,7 +16,7 @@ async function loadHourlyWageData(page = searchHourlyWageParams.get("page") ?? 0
     searchHourlyWageParams = new URLSearchParams(params);
     searchHourlyWageParams.set("page", page);
 
-    const response = await fetch(`/api/emp?${searchHourlyWageParams.toString()}`);
+    const response = await apiFetch(`/api/emp?${searchHourlyWageParams.toString()}`);
     const pageData = await response.json();
 
     const empData = pageData.content.map(data => ({
@@ -139,7 +139,7 @@ function createSalaryChangeTabs(onChange) {
 }
 
 async function editHourlyWage(emp) {
-    const response = await fetch(`/api/emp/${emp.id}`);
+    const response = await apiFetch(`/api/emp/${emp.id}`);
     const empData = await response.json();
 
     let changeType = "시급";
@@ -277,7 +277,7 @@ async function loadSalaryData(page = searchSalaryHistoryParams.get("page") ?? 0,
     searchSalaryHistoryParams = new URLSearchParams(params);
     searchSalaryHistoryParams.set("page", page);
 
-    const response = await fetch(`/api/salary?${searchSalaryHistoryParams.toString()}`);
+    const response = await apiFetch(`/api/salary?${searchSalaryHistoryParams.toString()}`);
     const pageData = await response.json();
 
     const salaryData = pageData.content.map(data => ({

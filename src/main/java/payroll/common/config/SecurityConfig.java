@@ -1,16 +1,25 @@
 package payroll.common.config;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import payroll.common.security.CustomAuthenticationProvider;
 import payroll.common.security.LoginFailureHandler;
 import payroll.common.security.LoginSuccessHandler;
+
+import java.io.IOException;
 
 @Configuration
 @EnableMethodSecurity
@@ -57,10 +66,6 @@ public class SecurityConfig {
                 // 급여 관리 페이지 권한
                 .requestMatchers("/salary", "/insurance", "/payroll")
                 .hasAnyRole("SUPER_ADMIN", "ADMIN", "PAYROLL_MANAGER")
-
-                // 근무 관리 페이지 권한
-//                .requestMatchers("/work")
-//                .hasAnyRole("SUPER_ADMIN", "ADMIN", "ATTENDANCE_MANAGER", "PAYROLL_MANAGER")
 
                 // 휴가 관리 페이지 권한
                 .requestMatchers("/leave")
@@ -142,6 +147,36 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
         );
 
+        LoginUrlAuthenticationEntryPoint loginEntryPoint = new LoginUrlAuthenticationEntryPoint("/login");
+
+        AccessDeniedHandlerImpl accessDeniedHandler = new AccessDeniedHandlerImpl();
+
+        http.exceptionHandling(exception -> exception
+
+                .authenticationEntryPoint((request, response, e) -> {
+                    if(isProtectedApiRequest(request)){
+                        writeApiError(response, 401, "로그인이 필요하거나 세션이 만료되었습니다");
+                    } else{
+                        loginEntryPoint.commence(request, response, e);
+                    }
+                })
+
+                .accessDeniedHandler(((request, response, e) -> {
+                    if(!isProtectedApiRequest(request)){
+                        accessDeniedHandler.handle(request, response, e);
+                        return;
+                    }
+
+                    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+                    if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken){
+                        writeApiError(response, 401, "로그인이 필요하거나 세션이 만료되었습니다");
+                    } else{
+                        writeApiError(response, 403, "접근 권한이 없거나 유효하지 않은 요청입니다");
+                    }
+                }))
+        );
+
         http.formLogin(form -> form
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
@@ -158,5 +193,28 @@ public class SecurityConfig {
                 );
 
         return http.build();
+    }
+
+    // 인증이 필요한 API 요청 여부
+    private boolean isProtectedApiRequest(HttpServletRequest request) {
+
+        String path = request.getServletPath();
+
+        return path.startsWith("/api/")
+                && !path.equals("/api/csrf")
+                && !path.equals("/api/setup");
+    }
+
+    // API 오류 응답 생성
+    private void writeApiError(HttpServletResponse response,
+                               int status, String message) throws IOException {
+
+        response.setStatus(status);
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+
+        response.getWriter().write(
+                "{\"message\":\"" + message + "\"}"
+        );
     }
 }

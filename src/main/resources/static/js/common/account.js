@@ -1,5 +1,5 @@
 async function openAccount(){
-    const response = await fetch(`/api/user/account`);
+    const response = await apiFetch(`/api/user/account`);
     const userData = await response.json();
 
     if(!response.ok){

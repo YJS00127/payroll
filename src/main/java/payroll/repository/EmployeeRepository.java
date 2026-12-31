@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.parameters.P;
 import payroll.entity.Employee;
 
 import java.time.LocalDate;
@@ -36,9 +37,6 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
 
     @Query("SELECT e.id FROM Employee e WHERE e.deptId = :deptId")
     List<Long> findIdsByDeptId(@Param("deptId") Long deptId);
-
-    @Query("SELECT e.hourlyWage FROM Employee e WHERE e.id = :id")
-    Optional<Integer> findHourlyWageById(@Param("id") Long id);
 
     @Query("SELECT Max(e.code) FROM Employee e WHERE e.code LIKE CONCAT(:yearMonth, '%')")
     Optional<String> findMaxCode(@Param("yearMonth")String yearMonth);
@@ -81,4 +79,45 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long>, JpaSp
             @Param("oneYearAgo") LocalDate oneYearAgo,
             @Param("baseDate") LocalDate baseDate);
 
+
+    // 대시보드
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM employees e
+        WHERE e.delete_yn = 'N'
+            AND e.joining_date <= CURRENT_DATE
+            AND (e.retirement_date IS NULL OR e.retiremnet_date >= CURRENT_DATE)
+    """, nativeQuery = true)
+    long countActiveEmp();
+
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM employees e
+        WHERE e.delete_yn = 'N'
+            AND YEAR(e.joining_date) = YEAR(CURRENT_DATE)
+            AND MONTH(e.joining_date) = MONTH(CURRENT_DATE)
+            AND e.joining_date <= CURRENT_DATE    
+        """, nativeQuery = true)
+    long countNewEmp();
+
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM employees e
+        WHERE e.delete_yn = 'N'
+            AND YEAR(e.retirement_date) = YEAR(CURRENT_DATE)
+            AND MONTH(e.retirement_date) = MONTH(CURRENT_DATE)
+            AND e.retirement_date < CURRENT_DATE
+        """, nativeQuery = true)
+    long countRetirementEmp();
+
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM employees e
+        WHERE e.delete_yn = 'N'
+            AND e.joining_date <= :endDate
+            AND (e.retirement_date IS NULL
+                    OR e.retirement_date >= :startDate)
+        """, nativeQuery = true)
+    long countPayrollTarget(@Param("startDate") LocalDate startDate,
+                            @Param("endDate") LocalDate endDate);
 }

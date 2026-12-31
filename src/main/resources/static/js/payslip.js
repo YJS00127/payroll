@@ -14,7 +14,7 @@ async function loadPayslipData(page = searchParams.get("page") ?? 0, params = se
     searchParams = new URLSearchParams(params);
     searchParams.set("page", page);
 
-    const response = await fetch(`/api/payslip?${searchParams.toString()}`)
+    const response = await apiFetch(`/api/payslip?${searchParams.toString()}`)
     const pageData = await response.json();
 
     const paySlipData = pageData.content.map(payslip => ({
@@ -185,7 +185,7 @@ function previewPayslip(id){
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-    const response = await fetch(`/api/dept`);
+    const response = await apiFetch(`/api/dept`);
     const deptData = await response.json();
 
     deptOptions = deptData.content.map(dept => ({

@@ -13,7 +13,7 @@ async function loadLeaveUsageData(page= searchUsageParams.get("page") ?? 0, para
     searchUsageParams = new URLSearchParams(params);
     searchUsageParams.set("page", page);
 
-    const response = await fetch(`/api/leave-usage?${searchUsageParams.toString()}`)
+    const response = await apiFetch(`/api/leave-usage?${searchUsageParams.toString()}`)
     const data = await response.json();
 
     const leaveUsageData = data.content.map(leaveUsage => ({
@@ -174,7 +174,7 @@ async function saveLeaveUsage(data){
 
 // 휴가 이력 수정
 async function editLeaveUsage(leaveUsage){
-    const response = await fetch(`/api/leave-usage/${leaveUsage.id}`);
+    const response = await apiFetch(`/api/leave-usage/${leaveUsage.id}`);
     const leaveUsageData = await response.json();
 
     openModal({
@@ -318,7 +318,7 @@ async function loadLeaveRecordData(page=searchRecordParams.get("page") ?? 0, par
     searchRecordParams = new URLSearchParams(params);
     searchRecordParams.set("page", page);
 
-    const response = await fetch(`/api/leave-record?${searchRecordParams.toString()}`)
+    const response = await apiFetch(`/api/leave-record?${searchRecordParams.toString()}`)
     const pageData = await response.json();
 
     const leaveRecordData = pageData.content.map(leaveRecord => ({
@@ -432,7 +432,7 @@ async function downloadLeaveRecordExcelData(type, yearMonth){
         `/api/leave-record/excel?type=${type}&yearMonth=${yearMonth}`
         : `/api/leave-record/excel?type=${type}`;
 
-    const response = await fetch(requestUrl);
+    const response = await apiFetch(requestUrl);
 
     if(!response.ok){
         const result = await response.json();
@@ -515,7 +515,7 @@ async function saveLeaveRecord(data){
 
 // 휴가 현황 수정
 async function editLeaveRecord(leaveRecord){
-    const response = await fetch(`/api/leave-record/${leaveRecord.id}`)
+    const response = await apiFetch(`/api/leave-record/${leaveRecord.id}`)
     const recordData = await response.json();
 
     openModal({

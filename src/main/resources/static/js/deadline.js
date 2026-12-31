@@ -1,40 +1,51 @@
 let searchDeadlineParams = new URLSearchParams();
 
-async function loadDeadlineData(){
-    const year = document.getElementById("yearSelect").value;
+async function loadDeadlineData() {
+    await withTableLoading(".deadline-list", async () => {
 
-    const response = await fetch(`/api/deadline/${year}`);
-    const listData = await response.json();
+        const year = document.getElementById("yearSelect").value;
 
-    const deadlineData = listData.map(deadline => ({
-        ...deadline,
-        yearMonth: `${deadline.year}-${String(deadline.month).padStart(2, "0")}`,
-        deadline: `${deadline.afterDeadline ? deadline.afterDeadline : deadline.deadlineDate}`,
-    }))
+        const response = await apiFetch(`/api/deadline/${year}`);
+        const listData = await response.json();
 
-    renderTable(".deadline-list", deadlineData, [
-        {name: "yearMonth", label: "기준연월"},
-        {name: "deadline", label: "마감기한"},
-        {name: "status", label: "마감 상태"},
-        {
-            type: "button",
-            buttons: [
-                {
-                    label: deadline => (deadline.status === "마감" || deadline.status === "집계 중")
-                        ? "마감 연장" : "재마감",
-                    className: "extend-deadline-btn",
-                    onClick: deadline => (deadline.status === "마감" || deadline.status === "집계 중")
-                        ? extendDeadline(deadline) : reclose(deadline)
-                }
-            ]}
+        const deadlineData = listData.map(deadline => ({
+            ...deadline,
+            yearMonth: `${deadline.year}-${String(deadline.month).padStart(2, "0")}`,
+            deadline: `${deadline.afterDeadline ? deadline.afterDeadline : deadline.deadlineDate}`,
+        }))
+
+        renderTable(".deadline-list", deadlineData, [
+            {name: "yearMonth", label: "기준연월"},
+            {name: "deadline", label: "마감기한"},
+            {name: "status", label: "마감 상태"},
+            {
+                type: "button",
+                buttons: [
+                    {
+                        label: deadline => (deadline.status === "마감" || deadline.status === "집계 중")
+                            ? "마감 연장" : "재마감",
+                        className: "extend-deadline-btn",
+                        onClick: deadline => (deadline.status === "마감" || deadline.status === "집계 중")
+                            ? extendDeadline(deadline) : reclose(deadline)
+                    }
+                ]
+            }
         ]);
+    })
 }
 
-function extendDeadline(deadline){
+function extendDeadline(deadline) {
     openModal({
         title: `${deadline.yearMonth} 마감 기한 연장`,
         fields: [
-            {name: "afterDeadline", label: "연장 기한", type: "text", placeholder: "yyyy-MM-dd", dateFormat: true, required: true},
+            {
+                name: "afterDeadline",
+                label: "연장 기한",
+                type: "text",
+                placeholder: "yyyy-MM-dd",
+                dateFormat: true,
+                required: true
+            },
             {name: "reason", label: "연장 사유", type: "text", placeholder: "연장 사유를 입력해주세요", required: true}
         ],
         onSubmit: async data => {
@@ -48,7 +59,7 @@ function extendDeadline(deadline){
     })
 }
 
-async function saveDeadlineRow(data){
+async function saveDeadlineRow(data) {
     const response = await csrfFetch(`/api/deadline/extend-deadline`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
@@ -56,7 +67,7 @@ async function saveDeadlineRow(data){
     });
     const result = await response.json();
 
-    if(!response.ok || result.result === "fail"){
+    if (!response.ok || result.result === "fail") {
         const error = new Error(result.message);
         error.errors = result.errors;
 
@@ -83,7 +94,7 @@ function reclose(deadline) {
     })
 }
 
-async function reconfirmDeadline(data){
+async function reconfirmDeadline(data) {
     const response = await csrfFetch(`/api/deadline/reconfirm-deadline`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
@@ -91,7 +102,7 @@ async function reconfirmDeadline(data){
     });
     const result = await response.json();
 
-    if(!response.ok || result.result === "fail"){
+    if (!response.ok || result.result === "fail") {
         const error = new Error(result.message);
         error.errors = result.errors;
 
@@ -99,20 +110,19 @@ async function reconfirmDeadline(data){
     }
 
     alert(result.message)
-    loadDeadlineData();
 }
 
-async function loadDeadlineHistoryData(page= searchDeadlineParams.get("page") ?? 0, params = searchDeadlineParams){
+async function loadDeadlineHistoryData(page = searchDeadlineParams.get("page") ?? 0, params = searchDeadlineParams) {
     searchDeadlineParams = new URLSearchParams(params);
     searchDeadlineParams.set("page", page);
 
-    const response = await fetch(`/api/deadline/history?${searchDeadlineParams.toString()}`);
+    const response = await apiFetch(`/api/deadline/history?${searchDeadlineParams.toString()}`);
     const pageData = await response.json();
 
     const deadlineHistoryData = pageData.content.map(deadlineHistory => ({
         ...deadlineHistory,
         yearMonth: `${deadlineHistory.year}-${String(deadlineHistory.month).padStart(2, "0")}`,
-        createdAt: `${deadlineHistory.createdAt.slice(0,10)} | ${deadlineHistory.createdAt.slice(11,16)}`
+        createdAt: `${deadlineHistory.createdAt.slice(0, 10)} | ${deadlineHistory.createdAt.slice(11, 16)}`
     }));
 
     renderTable(".deadline-history-list", deadlineHistoryData, [
@@ -127,11 +137,11 @@ async function loadDeadlineHistoryData(page= searchDeadlineParams.get("page") ??
     createPagination(pageData, nextPage => loadDeadlineHistoryData(nextPage));
 }
 
-function createYearOptions(){
+function createYearOptions() {
     const yearSelect = document.getElementById("yearSelect");
     const currentYear = new Date().getFullYear();
 
-    for(let year = currentYear; year >= 2020; year--){
+    for (let year = currentYear; year >= 2020; year--) {
         const option = document.createElement("option");
         option.value = year;
         option.textContent = `${year}년`;

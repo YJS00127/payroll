@@ -5,7 +5,7 @@ async function loadDeptData(page = searchParams.get("page") ?? 0, params = searc
     searchParams = new URLSearchParams(params);
     searchParams.set("page", page);
 
-    const response = await fetch(`/api/dept?${searchParams.toString()}`)
+    const response = await apiFetch(`/api/dept?${searchParams.toString()}`)
     const pageData = await response.json();
 
     renderTable(".dept-list", pageData.content, [
@@ -79,7 +79,7 @@ async function saveDept(data){
 
 // 부서 정보 수정
 async function editDept(dept){
-    const response = await fetch(`/api/dept/${dept.id}`);
+    const response = await apiFetch(`/api/dept/${dept.id}`);
     const deptData = await response.json();
 
     openModal({

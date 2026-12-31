@@ -6,7 +6,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 import payroll.common.dto.ResultDTO;
 import payroll.common.security.CustomUserDetails;
-import payroll.entity.LeaveUsageAttachment;
 import payroll.leave.dto.*;
 
 public interface LeaveService {

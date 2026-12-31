@@ -1,6 +1,7 @@
 package payroll.common.deadline;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 import payroll.entity.Deadline;
 import payroll.holiday.HolidayService;
@@ -15,6 +16,7 @@ import java.time.YearMonth;
 public class PayrollDeadline {
     private final HolidayService holidayService;
     private final DeadlineRepository deadlineRepository;
+    private final Environment environment;
 
     public LocalDate getDeadLine(YearMonth targetMonth){
         LocalDate date = targetMonth.plusMonths(1).atDay(1);
@@ -60,5 +62,21 @@ public class PayrollDeadline {
         if(getStatus(deadlineDate, deadline).equals("마감")){
             throw new IllegalArgumentException(targetMonth + " 근태 및 급여 관련 데이터의 수정 기한이 지났습니다");
         }
+    }
+
+    public LocalDate getPaymentDate(YearMonth targetMonth) {
+
+        int paymentDay = environment.getRequiredProperty("payroll.payment-day", Integer.class);
+        
+        LocalDate paymentDate = targetMonth.plusMonths(1).atDay(paymentDay);
+
+        while (paymentDate.getDayOfWeek() == DayOfWeek.SATURDAY
+                || paymentDate.getDayOfWeek() == DayOfWeek.SUNDAY
+                || holidayService.isHoliday(paymentDate)) {
+
+            paymentDate = paymentDate.minusDays(1);
+        }
+
+        return paymentDate;
     }
 }

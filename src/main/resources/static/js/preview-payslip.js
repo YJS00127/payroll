@@ -1,7 +1,7 @@
 const id = location.pathname.split("/").pop();
 
 async function loadPayslipData(id){
-    const response = await fetch(`/api/payslip/${id}`)
+    const response = await apiFetch(`/api/payslip/${id}`)
     const data = await response.json();
 
     const payrollData = data.payroll;

@@ -23,4 +23,35 @@ public interface PayrollHistoryRepository extends JpaRepository<PayrollHistory, 
 
     @Query("SELECT p FROM PayrollHistory p WHERE p.id IN :ids AND p.deleteYn = 'N' ORDER BY p.year ASC, p.month ASC, p.empId ASC")
     List<PayrollHistory> findByIdsOrderByDate(@Param("ids") List<Long> ids);
+
+
+    // 대시보드
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM payroll_history p
+        WHERE p.delete_yn = 'N'
+            AND p.year = :year
+            AND p.month = :month  
+        """, nativeQuery = true)
+    long countPayrollTarget(@Param("year") int year, @Param("month") int month);
+
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM payroll_history p
+        WHERE p.delete_yn = 'N'
+            AND p.year = :year
+            AND p.month = :month
+            AND p.confirmed_at IS NOT NULL
+        """, nativeQuery = true)
+    long countConfirmedPayroll(@Param("year") int year, @Param("month") int month);
+
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM payroll_history p
+        WHERE p.delete_yn = 'N'
+            AND p.year = :year
+            AND p.month = :month
+            AND p.payment_date IS NOT NULL
+        """, nativeQuery = true)
+    long countPaidPayroll(@Param("year") int year, @Param("month") int month);
 }

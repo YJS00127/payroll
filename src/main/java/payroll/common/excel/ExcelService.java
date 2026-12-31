@@ -10,42 +10,42 @@ import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ExcelService {
     // 엑셀 양식 다운로드
     public void downloadExcel(String sheetName, List<String> headers, HttpServletResponse response) {
-        try (Workbook workbook = new XSSFWorkbook()) {
-
-            Sheet sheet = workbook.createSheet(sheetName);
-
-            createHeaderRow(sheet, headers);
-
-            workbook.write(response.getOutputStream());
-        } catch(IOException e){
-            throw new IllegalArgumentException("엑셀 파일을 다운로드할 수 없습니다");
-        }
+        downloadExcel(sheetName, headers, List.of(), Map.of(), response);
     }
 
 
     // 급여 등록 양식 다운로드 (사번, 사원명, 연월 입력된 양식 다운로드)
     public void downloadExcel(String sheetName, List<String> headers, List<List<String>> rows, HttpServletResponse response) {
+        downloadExcel(sheetName, headers, rows, Map.of(), response);
+    }
+
+    public void downloadExcel(String sheetName, List<String> headers, List<List<String>> rows, Map<String, String> comments, HttpServletResponse response) {
+
         try (Workbook workbook = new XSSFWorkbook()) {
+
             Sheet sheet = workbook.createSheet(sheetName);
 
             createHeaderRow(sheet, headers);
+            createHeaderComments(sheet, headers, comments);
 
-            for(int i = 0; i < rows.size(); i++){
+            for (int i = 0; i < rows.size(); i++) {
                 Row row = sheet.createRow(i + 1);
                 List<String> values = rows.get(i);
 
-                for(int j = 0; j < values.size(); j++) {
+                for (int j = 0; j < values.size(); j++) {
                     row.createCell(j).setCellValue(values.get(j));
                 }
             }
 
             workbook.write(response.getOutputStream());
-        } catch(IOException e) {
+
+        } catch (IOException e) {
             throw new IllegalArgumentException("엑셀 파일을 다운로드할 수 없습니다");
         }
     }
@@ -55,7 +55,6 @@ public class ExcelService {
 
         Font font = workbook.createFont();
         font.setBold(true);
-//        font.setColor(IndexedColors.WHITE.getIndex());
         font.setFontHeightInPoints((short) 11);
 
         CellStyle headerStyle = workbook.createCellStyle();
@@ -86,6 +85,44 @@ public class ExcelService {
         }
 
         sheet.createFreezePane(0, 1);
+    }
+
+    // 엑셀 헤더 메모 생성
+    private void createHeaderComments(Sheet sheet, List<String> headers, Map<String, String> comments) {
+        if (comments.isEmpty()) {
+            return;
+        }
+
+        Workbook workbook = sheet.getWorkbook();
+
+        CreationHelper helper = workbook.getCreationHelper();
+        Drawing<?> drawing = sheet.createDrawingPatriarch();
+
+        for (Map.Entry<String, String> entry : comments.entrySet()) {
+
+            int columnIndex = headers.indexOf(entry.getKey());
+
+            if (columnIndex == -1) {
+                throw new IllegalArgumentException(
+                        "존재하지 않는 헤더입니다: " + entry.getKey()
+                );
+            }
+
+            ClientAnchor anchor = helper.createClientAnchor();
+
+            anchor.setCol1(columnIndex + 1);
+            anchor.setCol2(columnIndex + 4);
+            anchor.setRow1(0);
+            anchor.setRow2(5);
+
+            Comment comment = drawing.createCellComment(anchor);
+
+            comment.setAuthor("입력 안내");
+            comment.setString(helper.createRichTextString(entry.getValue()));
+            comment.setVisible(false);
+
+            sheet.getRow(0).getCell(columnIndex).setCellComment(comment);
+        }
     }
 
     // 엑셀 업로드

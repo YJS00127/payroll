@@ -1,7 +1,7 @@
 let currentRole = null;
 
 async function loadAuthority(){
-    const response = await fetch(`/api/user/account/role`);
+    const response = await apiFetch(`/api/user/account/role`);
 
     if(!response.ok){
         throw new Error("사용자 권한 조회에 실패했습니다");

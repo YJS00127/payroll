@@ -4,7 +4,7 @@ async function loadPayrollData(page=searchParams.get("page") ?? 0, params = sear
     searchParams = new URLSearchParams(params);
     searchParams.set("page", page);
 
-    const response = await fetch(`/api/payroll?${searchParams.toString()}`);
+    const response = await apiFetch(`/api/payroll?${searchParams.toString()}`);
     const pageData = await response.json();
 
     const payrollData = pageData.content.map(payroll => ({
@@ -57,7 +57,7 @@ function downloadPayrollExcel() {
             required: true
         }],
         onSubmit: async data => {
-            const response = await fetch(`/api/payroll/excel?yearMonth=${encodeURIComponent(data.yearMonth)}`);
+            const response = await apiFetch(`/api/payroll/excel?yearMonth=${encodeURIComponent(data.yearMonth)}`);
 
             if(!response.ok){
                 const result = await response.json();
@@ -186,7 +186,7 @@ async function savePayroll(data){
 }
 
 async function editPayroll(payroll){
-    const response = await fetch(`/api/payroll/${payroll.id}`);
+    const response = await apiFetch(`/api/payroll/${payroll.id}`);
     const payrollData = await response.json();
 
     openModal({

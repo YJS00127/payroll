@@ -17,7 +17,6 @@ import payroll.common.security.CustomUserDetails;
 import payroll.leave.dto.*;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/leave-record")

@@ -21,7 +21,7 @@ async function loadUserData(page= searchUserParams.get("page") ?? 0, params = se
     searchUserParams = new URLSearchParams(params);
     searchUserParams.set("page", page);
 
-    const response = await fetch(`/api/user?${searchUserParams.toString()}`);
+    const response = await apiFetch(`/api/user?${searchUserParams.toString()}`);
     const pageData = await response.json();
 
     const userData = pageData.content.map(user => ({
@@ -188,7 +188,7 @@ async function loadUserHistoryData(page= searchUserHistoryParams.get("page") ?? 
     searchUserHistoryParams = new URLSearchParams(params);
     searchUserHistoryParams.set("page", page);
 
-    const response = await fetch(`/api/user/history?${searchUserHistoryParams.toString()}`);
+    const response = await apiFetch(`/api/user/history?${searchUserHistoryParams.toString()}`);
     const pageData = await response.json();
 
     const userHistoryData = pageData.content.map(userHistory => ({
@@ -214,7 +214,7 @@ async function loadLoginHistoryData(page=searchLoginHistoryParams.get("page") ??
     searchLoginHistoryParams = new URLSearchParams(params);
     searchLoginHistoryParams.set("page", page);
 
-    const response = await fetch(`/api/user/login-history?${searchLoginHistoryParams.toString()}`)
+    const response = await apiFetch(`/api/user/login-history?${searchLoginHistoryParams.toString()}`)
     const pageData = await response.json();
 
     const loginHistoryData = pageData.content.map(loginHistory => ({

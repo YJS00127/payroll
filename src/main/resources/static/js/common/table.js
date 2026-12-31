@@ -61,6 +61,72 @@ function renderTable(tbodyClass, data, columns, params = null, reload = null){
     }
 }
 
+// 테이블 조회 시 로딩 상태 표시
+async function withTableLoading(tbodyClass, action) {
+
+    const tbody = document.querySelector(tbodyClass);
+
+    const headers = tbody.closest("table").querySelectorAll("thead th");
+
+    const visibleColumnCount = Array.from(headers).filter(th =>
+        !th.hidden && getComputedStyle(th).display !== "none"
+    ).length;
+
+    // 기존 테이블 본문 높이 유지 (최소 240px)
+    const loadingHeight = Math.max(
+        tbody.getBoundingClientRect().height, 200
+    );
+
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+
+    td.colSpan = Math.max(visibleColumnCount, 1);
+    td.className = "table-loading";
+    td.style.height = `${loadingHeight}px`;
+
+    td.innerHTML = `
+        <div class="table-loading-content">
+            <div class="loading-spinner"></div>
+            <span>데이터를 불러오는 중입니다.</span>
+        </div>
+    `;
+
+    tr.appendChild(td);
+
+    const loadingTimer = setTimeout(() => {
+
+        tbody.innerHTML = "";
+        tbody.appendChild(tr);
+
+    }, 100);
+
+    tbody.appendChild(tr);
+
+    try {
+
+        const result = await action();
+
+        tr.remove();
+
+        return result;
+
+    } catch (error) {
+        if (error.name === "SessionExpiredError") {
+            tr.remove();
+            return;
+        }
+
+        td.textContent = "데이터를 불러오지 못했습니다.";
+
+        tbody.replaceChildren(tr);
+
+        throw error;
+
+    } finally {
+        clearTimeout(loadingTimer);
+    }
+}
+
 
 // 테이블 헤더 설정
 function renderTableHeaders(headers, columns, params, reload){

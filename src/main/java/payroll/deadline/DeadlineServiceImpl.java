@@ -139,11 +139,11 @@ public class DeadlineServiceImpl implements DeadlineService{
             throw new IllegalArgumentException("마감 연장일은 현재 날짜 이전일 수 없습니다");
         }
 
-        int paymentDay = environment.getRequiredProperty("payroll.payment-day", Integer.class);
+        YearMonth paymentYearMonth = YearMonth.of(requestDTO.getYear(), requestDTO.getMonth());
 
-        LocalDate payDate = LocalDate.of(requestDTO.getYear(), requestDTO.getMonth(), paymentDay).plusMonths(1);
+        LocalDate paymentDate = payrollDeadline.getPaymentDate(paymentYearMonth);
 
-        if(!afterDeadline.isBefore(payDate)){
+        if(!afterDeadline.isBefore(paymentDate)){
             throw new IllegalArgumentException("마감 연장 기한은 급여 지급일 이전이어야 합니다");
         }
     }
